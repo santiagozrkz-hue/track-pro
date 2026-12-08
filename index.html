@@ -99,6 +99,17 @@ nav.tabs a.on{color:var(--yel)}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{font-size:12px;fill:var(--mut)}
 .li.tap{cursor:pointer}
+.top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px 12px}
+.top .pos{font-family:"Saira Condensed";font-weight:800;font-size:30px;width:1.3em;text-align:center;color:var(--mut);transform:skewX(-9deg)}
+.top.r1 .pos{color:var(--yel)}.top.r2 .pos{color:#c9d2da}.top.r3 .pos{color:#d08a4a}
+.top .mph{width:88px;height:58px;border-radius:10px;object-fit:cover;background:var(--bg3);display:grid;place-items:center;overflow:hidden}
+.top .mph svg{width:72px;height:46px}
+.top .who{display:flex;gap:8px;align-items:center;min-width:0}
+.top .who .av{width:30px;height:30px;font-size:16px}
+.top .t{font-family:"Saira Condensed";font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;line-height:1}
+.top .t small{display:block;font-family:Saira;font-weight:400;font-size:12px;color:var(--mut)}
+.top.me{outline:2px solid var(--yel)}
+@media(max-width:420px){.top{grid-template-columns:auto minmax(0,1fr) auto}.top .mph{display:none}}
 img.av{object-fit:cover;background:var(--bg3)}
 .mthumb{width:64px;height:44px;border-radius:8px;object-fit:cover;flex:none}
 .motophoto{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:var(--bg3)}
@@ -149,8 +160,10 @@ footer.credit b{color:var(--ink)}
   <div class="pad wrap">
     <h2>Ranking</h2>
     <label style="margin-top:10px">Segmento<select id="rkSegSel"></select></label>
-    <p class="mut small" style="margin:6px 0 0">Mejor tiempo de cada piloto entre tú y tus amigos. Toca una pasada para ver sus métricas.</p>
+    <p class="mut small" style="margin:6px 0 0" id="rkNote">Mejor tiempo de cada piloto. Toca la pasada de un amigo para ver sus métricas.</p>
+    <div class="seg" id="rkScope"><button data-s="all" class="on">Todos los pilotos</button><button data-s="friends">Mis amigos</button></div>
     <div class="seg" id="rkSeg"><button data-f="all" class="on">Todas las motos</button><button data-f="kove">Solo Kove 450 RR</button></div>
+    <h3 style="margin:14px 0 0">Top 10 mejores tiempos</h3>
     <div class="podium" id="podium"></div>
     <div class="list" id="rank"></div>
     <h3 style="margin:24px 0 10px">Actividad de amigos</h3>
@@ -392,7 +405,7 @@ $('shX').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').className=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').className=''});
 const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz';
-async function openRun(id){const {data}=await sb.from('runs').select(RUNCOLS+',track,profiles(username,name,avatar_url,moto_url)').eq('id',id).maybeSingle();if(data)showRun(data,data.profiles)}
+async function openRun(id){const {data}=await sb.from('runs').select(RUNCOLS+',track,profiles(username,name,avatar_url,moto_url)').eq('id',id).maybeSingle();if(data)showRun(data,data.profiles);else toast('Agrega a este piloto como amigo para ver sus métricas')}
 
 let mineCache=[];
 async function renderMine(){
@@ -408,17 +421,28 @@ let rkFilter='all',rkSeg=ls.get('tp.rkSeg',null);
 function fillRkSel(){if(!rkSeg||!segById(rkSeg))rkSeg=SEGS[0].id;$('rkSegSel').innerHTML=SEGS.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===rkSeg?' selected':'')+'>'+esc(s.name)+'</option>').join('')}
 $('rkSegSel').onchange=e=>{rkSeg=e.target.value;ls.set('tp.rkSeg',rkSeg);renderRanking()};
 $('rkSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkFilter=b.dataset.f;[...$('rkSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderRanking()};
+let rkScope='all';
+$('rkScope').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkScope=b.dataset.s;[...$('rkScope').children].forEach(x=>x.classList.toggle('on',x===b));renderRanking()};
 async function renderRanking(){
   fillRkSel();
   if(!needAuth('podium'))return;
   const {data,error}=await sb.from('runs').select('id,user_id,sec,km,moto,created_at,avg_kmh,max_kmh,profiles(username,name,avatar_url,moto_url)').eq('segment',rkSeg).order('sec').limit(500);
   if(error){$('rank').innerHTML='<div class="empty">No se pudo cargar el ranking.</div>';return}
-  const best={};(data||[]).forEach(r=>{if(rkFilter==='kove'&&!isKoveTxt(r.moto))return;if(!best[r.user_id])best[r.user_id]=r});
-  const rows=Object.values(best).sort((a,b)=>a.sec-b.sec);
+  let rows;
+  if(rkScope==='all'){
+    const {data:t,error:e2}=await sb.rpc('top10',{seg:rkSeg,solo_kove:rkFilter==='kove'});
+    if(e2){$('rank').innerHTML='<div class="empty">No se pudo cargar el top 10.</div>';return}
+    rows=(t||[]).map(r=>({id:r.run_id,user_id:r.user_id,sec:r.sec,moto:r.moto,avg_kmh:r.avg_kmh,profiles:{username:r.username,name:r.name,avatar_url:r.avatar_url,moto_url:r.moto_url}}));
+  }else{
+    const best={};(data||[]).forEach(r=>{if(rkFilter==='kove'&&!isKoveTxt(r.moto))return;if(!best[r.user_id])best[r.user_id]=r});
+    rows=Object.values(best).sort((a,b)=>a.sec-b.sec).slice(0,10);
+  }
   const nm=r=>r.profiles?.name||r.profiles?.username||'Piloto';
-  const top=[rows[1],rows[0],rows[2]];
-  $('podium').innerHTML=rows.length?top.map((r,i)=>r?'<div class="pod p'+[2,1,3][i]+' tap" data-run="'+r.id+'">'+av(nm(r),i===1?56:44,r.profiles?.avatar_url)+'<div class="n">'+esc(nm(r))+'</div><b>'+fmt(r.sec)+'</b><div class="sub">'+esc(r.moto||'')+'</div></div>':'<div></div>').join(''):'';
-  $('rank').innerHTML=rows.length?rows.map((r,i)=>'<div class="li tap'+(r.user_id===me.id?' me':'')+'" data-run="'+r.id+'"><span class="pos">'+(i+1)+'</span>'+av(nm(r),0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(nm(r))+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div><div class="sub">@'+esc(r.profiles?.username||'')+' · '+esc(r.moto||'')+'</div></div><div class="t">'+fmt(r.sec)+'<small>'+(r.avg_kmh?nf(r.avg_kmh)+' km/h':'')+'</small></div></div>').join(''):'<div class="empty">Todavía no hay tiempos en este segmento.</div>';
+  const mph=r=>okUrl(r.profiles?.moto_url)?'<img class="mph" src="'+esc(r.profiles.moto_url)+'" alt="Moto de '+esc(nm(r))+'" loading="lazy">':'<span class="mph">'+bikeSvg(isKoveTxt(r.moto)?'#ff5a1f':'#f6c400')+'</span>';
+  $('podium').innerHTML='';
+  $('rank').innerHTML=rows.length?rows.map((r,i)=>'<div class="top tap r'+(i+1)+(r.user_id===me.id?' me':'')+'" data-run="'+r.id+'" data-uid="'+esc(r.user_id)+'"><span class="pos">'+(i+1)+'</span>'+mph(r)+
+    '<div><div class="who">'+av(nm(r),0,r.profiles?.avatar_url)+'<span class="nm">'+esc(nm(r))+'</span></div><div class="sub" style="margin-top:4px">'+esc(r.moto||'Sin moto')+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div></div>'+
+    '<div class="t">'+fmt(r.sec)+'<small>'+(r.avg_kmh?nf(r.avg_kmh)+' km/h':'')+'</small></div></div>').join(''):'<div class="empty">Todavía no hay tiempos en este segmento.</div>';
   const feed=(data||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).filter(r=>r.user_id!==me.id).slice(0,15);
   $('feed').innerHTML=feed.length?feed.map(r=>'<div class="li tap" data-run="'+r.id+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(nm(r))+' bajó en '+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div></div>').join(''):'<div class="empty">Cuando tus amigos hagan pasadas, aparecen aquí.</div>';
 }

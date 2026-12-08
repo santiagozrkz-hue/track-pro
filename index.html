@@ -307,11 +307,12 @@ let watch=null,phase='idle',active=null,tStart=0,prev=null,gates={},raf=0,lock=n
 function setPhase(p,msg){phase=p;$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg}
 function warn(m){$('warn').style.display=m?'block':'none';$('warn').textContent=m||''}
 /* Puerta por aproximación máxima: dentro del radio busca la lectura más cercana; el cruce es su instante. */
-function gateCheck(key,fix,d,r){
+/* aux: distancia a la meta al entrar a la puerta; sirve para saber el sentido de marcha */
+function gateCheck(key,fix,d,r,aux){
   let g=gates[key];
-  if(!g){if(d<=r)gates[key]={t:fix.t,d};return null}
+  if(!g){if(d<=r)gates[key]={t:fix.t,d,e:aux};return null}
   if(d<g.d){g.t=fix.t;g.d=d;return null}
-  if(d>g.d+5||d>r){delete gates[key];return g.t}
+  if(d>g.d+5||d>r){delete gates[key];return {t:g.t,e:g.e}}
   return null;
 }
 function onFix(p){
@@ -325,15 +326,17 @@ function onFix(p){
   const s=shownSeg(),dS=dist(fix,A(s)),dF=dist(fix,B(s));$('dS').textContent=mOrKm(dS);$('dF').textContent=mOrKm(dF);
   if(phase==='armed'){
     const cands=segPick==='auto'?SEGS:[segById(segPick)||SEGS[0]];
-    for(const sg of cands){const t0=gateCheck('S:'+sg.id,fix,dist(fix,A(sg)),sg.gate_radius_m||40);
-      if(t0!==null&&dist(fix,B(sg))<dist(A(sg),B(sg))+300){active=sg;tStart=t0;track=[];ls.set('tp.live',{seg:sg.id,tStart,track:[],at:Date.now()});gates={};renderSegChips();setPhase('run','Entraste a '+sg.name+'. ¡Cronometrando!');tick();break}}
+    for(const sg of cands){const dB=dist(fix,B(sg)),g0=gateCheck('S:'+sg.id,fix,dist(fix,A(sg)),sg.gate_radius_m||40,dB);
+      /* Solo arranca si cruzó la salida acercándose a la meta (evita confundir subida con bajada) */
+      const t0=g0&&dB<g0.e-15&&dB<dist(A(sg),B(sg))+300?g0.t:null;
+      if(t0!==null){active=sg;tStart=t0;track=[];ls.set('tp.live',{seg:sg.id,tStart,track:[],at:Date.now()});gates={};renderSegChips();setPhase('run','Entraste a '+sg.name+'. ¡Cronometrando!');tick();break}}
   }
   if(phase==='run'){
     track.push([+(t-tStart).toFixed(2),+fix.lat.toFixed(6),+fix.lon.toFixed(6),c.altitude!=null?+c.altitude.toFixed(1):null,+sp.toFixed(1),Math.round(c.accuracy)]);
     ls.set('tp.live',{seg:active.id,tStart,track,at:Date.now()});
     const D=dist(A(active),B(active)),dFa=dist(fix,B(active));
     progress=Math.max(progress,1-dFa/D);$('prog').style.width=(progress*100).toFixed(1)+'%';drawRoute();
-    const tf=gateCheck('F:'+active.id,fix,dFa,active.gate_radius_m||40);if(tf!==null)finish(tf-tStart);
+    const gf=gateCheck('F:'+active.id,fix,dFa,active.gate_radius_m||40,0);if(gf)finish(gf.t-tStart);
   }
   prev=fix;
 }

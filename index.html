@@ -99,6 +99,13 @@ nav.tabs a.on{color:var(--yel)}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{font-size:12px;fill:var(--mut)}
 .li.tap{cursor:pointer}
+img.av{object-fit:cover;background:var(--bg3)}
+.mthumb{width:64px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.motophoto{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:var(--bg3)}
+.upl{position:relative;display:inline-block;cursor:pointer}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;min-height:0}
+.upl .cam{position:absolute;right:-2px;bottom:-2px;background:var(--yel);color:#111;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1}
+.photoBox{position:relative;border-radius:14px;overflow:hidden;margin-bottom:10px}
 footer.credit{text-align:center;color:var(--mut);font-size:13px;padding:22px 16px 8px}
 footer.credit b{color:var(--ink)}
 #onb{position:fixed;inset:0;z-index:40;display:none;overflow:auto;background:radial-gradient(120% 70% at 75% 0%,#ff4d00 0%,#5a1405 35%,#0a0a0c 70%)}
@@ -204,7 +211,10 @@ const dist=(a,b)=>{const R=6371000,k=Math.PI/180,dLa=(b.lat-a.lat)*k,dLo=(b.lon-
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)};
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
-const av=(name,size)=>'<span class="av" style="background:hsl('+hue(name)+' 80% 62%)'+(size?';width:'+size+'px;height:'+size+'px':'')+'">'+esc((name||'?').trim().charAt(0).toUpperCase())+'</span>';
+const avTxt=(name,size)=>'<span class="av" style="background:hsl('+hue(name)+' 80% 62%)'+(size?';width:'+size+'px;height:'+size+'px':'')+'">'+esc((name||'?').trim().charAt(0).toUpperCase())+'</span>';
+const okUrl=u=>typeof u==='string'&&u.startsWith(SUPA_URL+'/storage/v1/object/public/fotos/');
+const av=(name,size,url)=>okUrl(url)?'<img class="av" src="'+esc(url)+'" alt="" loading="lazy"'+(size?' style="width:'+size+'px;height:'+size+'px"':'')+'>':avTxt(name,size);
+const thumb=u=>okUrl(u)?'<img class="mthumb" src="'+esc(u)+'" alt="Moto" loading="lazy">':'';
 const isKove=(b,m)=>b===MOTO_DESTACADA.marca&&m===MOTO_DESTACADA.modelo;
 const isKoveTxt=t=>(t||'').startsWith('Kove 450 RR');
 const motoTxt=p=>p&&p.moto_brand?(p.moto_brand+' '+(p.moto_model||'')).trim():'Sin moto';
@@ -234,6 +244,7 @@ function bikeSvg(col){return '<svg viewBox="0 0 96 60" aria-hidden="true"><circl
 function renderMotoCard(){
   const p=profile||{};const k=isKove(p.moto_brand,p.moto_model);
   $('motoCard').className='card moto'+(k?' feat':'');
+  if(okUrl(p.moto_url)){$('motoCard').className='card'+(k?' feat':'');$('motoCard').innerHTML='<img class="motophoto" src="'+esc(p.moto_url)+'" alt="Tu moto"><div style="margin-top:10px"><span class="small mut">Tu moto</span><b style="display:block;font-family:Saira Condensed;font-size:22px">'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'')+'</div>';return}
   $('motoCard').innerHTML=bikeSvg(k?'#ff5a1f':'#f6c400')+'<div class="grow"><span class="small mut">Tu moto</span><b>'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'<a href="#perfil" class="small" style="color:var(--yel)">Elegir moto</a>')+'</div>';
 }
 
@@ -381,7 +392,7 @@ $('shX').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').className=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').className=''});
 const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz';
-async function openRun(id){const {data}=await sb.from('runs').select(RUNCOLS+',track,profiles(username,name)').eq('id',id).maybeSingle();if(data)showRun(data,data.profiles)}
+async function openRun(id){const {data}=await sb.from('runs').select(RUNCOLS+',track,profiles(username,name,avatar_url,moto_url)').eq('id',id).maybeSingle();if(data)showRun(data,data.profiles)}
 
 let mineCache=[];
 async function renderMine(){
@@ -400,34 +411,34 @@ $('rkSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkFilter=
 async function renderRanking(){
   fillRkSel();
   if(!needAuth('podium'))return;
-  const {data,error}=await sb.from('runs').select('id,user_id,sec,km,moto,created_at,avg_kmh,max_kmh,profiles(username,name)').eq('segment',rkSeg).order('sec').limit(500);
+  const {data,error}=await sb.from('runs').select('id,user_id,sec,km,moto,created_at,avg_kmh,max_kmh,profiles(username,name,avatar_url,moto_url)').eq('segment',rkSeg).order('sec').limit(500);
   if(error){$('rank').innerHTML='<div class="empty">No se pudo cargar el ranking.</div>';return}
   const best={};(data||[]).forEach(r=>{if(rkFilter==='kove'&&!isKoveTxt(r.moto))return;if(!best[r.user_id])best[r.user_id]=r});
   const rows=Object.values(best).sort((a,b)=>a.sec-b.sec);
   const nm=r=>r.profiles?.name||r.profiles?.username||'Piloto';
   const top=[rows[1],rows[0],rows[2]];
-  $('podium').innerHTML=rows.length?top.map((r,i)=>r?'<div class="pod p'+[2,1,3][i]+' tap" data-run="'+r.id+'">'+av(nm(r),i===1?56:44)+'<div class="n">'+esc(nm(r))+'</div><b>'+fmt(r.sec)+'</b><div class="sub">'+esc(r.moto||'')+'</div></div>':'<div></div>').join(''):'';
-  $('rank').innerHTML=rows.length?rows.map((r,i)=>'<div class="li tap'+(r.user_id===me.id?' me':'')+'" data-run="'+r.id+'"><span class="pos">'+(i+1)+'</span>'+av(nm(r))+'<div class="grow"><div class="nm">'+esc(nm(r))+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div><div class="sub">@'+esc(r.profiles?.username||'')+' · '+esc(r.moto||'')+'</div></div><div class="t">'+fmt(r.sec)+'<small>'+(r.avg_kmh?nf(r.avg_kmh)+' km/h':'')+'</small></div></div>').join(''):'<div class="empty">Todavía no hay tiempos en este segmento.</div>';
+  $('podium').innerHTML=rows.length?top.map((r,i)=>r?'<div class="pod p'+[2,1,3][i]+' tap" data-run="'+r.id+'">'+av(nm(r),i===1?56:44,r.profiles?.avatar_url)+'<div class="n">'+esc(nm(r))+'</div><b>'+fmt(r.sec)+'</b><div class="sub">'+esc(r.moto||'')+'</div></div>':'<div></div>').join(''):'';
+  $('rank').innerHTML=rows.length?rows.map((r,i)=>'<div class="li tap'+(r.user_id===me.id?' me':'')+'" data-run="'+r.id+'"><span class="pos">'+(i+1)+'</span>'+av(nm(r),0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(nm(r))+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div><div class="sub">@'+esc(r.profiles?.username||'')+' · '+esc(r.moto||'')+'</div></div><div class="t">'+fmt(r.sec)+'<small>'+(r.avg_kmh?nf(r.avg_kmh)+' km/h':'')+'</small></div></div>').join(''):'<div class="empty">Todavía no hay tiempos en este segmento.</div>';
   const feed=(data||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).filter(r=>r.user_id!==me.id).slice(0,15);
-  $('feed').innerHTML=feed.length?feed.map(r=>'<div class="li tap" data-run="'+r.id+'">'+av(nm(r))+'<div class="grow"><div class="nm">'+esc(nm(r))+' bajó en '+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div></div>').join(''):'<div class="empty">Cuando tus amigos hagan pasadas, aparecen aquí.</div>';
+  $('feed').innerHTML=feed.length?feed.map(r=>'<div class="li tap" data-run="'+r.id+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(nm(r))+' bajó en '+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div></div>').join(''):'<div class="empty">Cuando tus amigos hagan pasadas, aparecen aquí.</div>';
 }
 $('v-ranking').onclick=e=>{const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
 
 /* ===== Amigos ===== */
 async function renderFriends(){
   if(!needAuth('reqs'))return;
-  const {data}=await sb.from('friendships').select('id,status,requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model)');
+  const {data}=await sb.from('friendships').select('id,status,requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url)');
   const all=data||[];
   const inc=all.filter(f=>f.status==='pending'&&f.addressee===me.id);
   const out=all.filter(f=>f.status==='pending'&&f.requester===me.id);
   const acc=all.filter(f=>f.status==='accepted');
-  const person=(p,btns)=>'<div class="li">'+av(p.name||p.username)+'<div class="grow"><div class="nm">'+esc(p.name||p.username)+'</div><div class="sub">@'+esc(p.username)+' · '+esc(motoTxt(p))+'</div></div>'+btns+'</div>';
+  const person=(p,btns)=>'<div class="li">'+av(p.name||p.username,0,p.avatar_url)+'<div class="grow"><div class="nm">'+esc(p.name||p.username)+'</div><div class="sub">@'+esc(p.username)+' · '+esc(motoTxt(p))+'</div></div>'+thumb(p.moto_url)+btns+'</div>';
   $('reqs').innerHTML=(inc.map(f=>person(f.req,'<button data-acc="'+f.id+'">Aceptar</button><button class="sec" data-del="'+f.id+'" aria-label="Rechazar">✕</button>')).join('')+out.map(f=>person(f.add,'<span class="small mut">Enviada</span>')).join(''))||'<div class="empty">No tienes solicitudes pendientes.</div>';
   $('friends').innerHTML=acc.length?acc.map(f=>person(f.requester===me.id?f.add:f.req,'<button class="ghost" data-del="'+f.id+'" aria-label="Quitar amigo">Quitar</button>')).join(''):'<div class="empty">Busca a tus amigos por su usuario para empezar a comparar tiempos.</div>';
 }
 $('findForm').onsubmit=async e=>{e.preventDefault();if(!needAuth('found'))return;
   const q=$('findQ').value.trim().replace(/^@/,'');if(q.length<2)return;
-  const {data}=await sb.from('profiles').select('id,username,name,moto_brand,moto_model').ilike('username','%'+q.replace(/[%_]/g,'')+'%').neq('id',me.id).limit(10);
+  const {data}=await sb.from('profiles').select('id,username,name,moto_brand,moto_model,avatar_url,moto_url').ilike('username','%'+q.replace(/[%_]/g,'')+'%').neq('id',me.id).limit(10);
   $('found').innerHTML=(data||[]).length?data.map(p=>'<div class="li">'+av(p.name||p.username)+'<div class="grow"><div class="nm">'+esc(p.name||p.username)+'</div><div class="sub">@'+esc(p.username)+' · '+esc(motoTxt(p))+'</div></div><button data-add="'+esc(p.id)+'">Agregar</button></div>').join(''):'<div class="empty">No encontré a nadie con ese usuario.</div>';
 };
 document.addEventListener('click',async e=>{
@@ -445,11 +456,12 @@ function renderPerfil(){
   if(!sb){box.innerHTML='<h2>Perfil</h2><p class="mut">No se pudo cargar la conexión con el servidor.</p>';return}
   if(!me){box.innerHTML='<h2>Perfil</h2><p class="mut">Crea tu cuenta o entra para guardar tus tiempos y agregar amigos.</p><button id="openOnb" style="width:100%">Crear cuenta o entrar</button><button class="ghost" id="tutB" style="width:100%;margin-top:10px">Cómo evitar que el celular se bloquee</button>';$('openOnb').onclick=openOnb;$('tutB').onclick=showTutorial;return}
   const p=profile||{};
-  box.innerHTML='<div class="row" style="margin-bottom:14px">'+av(p.name||p.username||'?',64)+'<div class="grow"><h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut">@'+esc(p.username||'')+'</div></div></div>'+
+  box.innerHTML='<div class="row" style="margin-bottom:14px"><label class="upl" title="Cambiar foto de perfil">'+av(p.name||p.username||'?',72,p.avatar_url)+'<span class="cam">+</span><input type="file" id="avFile" accept="image/*" aria-label="Subir foto de perfil"></label>'+'<div class="grow"><h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut">@'+esc(p.username||'')+'</div></div></div>'+
    '<form id="pf" style="display:grid;gap:12px">'+
    '<label>Nombre<input id="pName" maxlength="40" value="'+esc(p.name||'')+'"></label>'+
    '<label>Usuario (así te encuentran tus amigos)<input id="pUser" maxlength="20" pattern="[a-z0-9_.]{3,20}" value="'+esc(p.username||'')+'" autocapitalize="none"></label>'+
    '<div class="card feat"><div class="moto">'+bikeSvg('#ff5a1f')+'<div class="grow"><b>Kove 450 RR</b><span class="small mut">La moto del grupo</span></div><button type="button" class="hot" id="pickKove">Es la mía</button></div></div>'+
+   '<div class="card"><div class="photoBox">'+(okUrl(p.moto_url)?'<img class="motophoto" src="'+esc(p.moto_url)+'" alt="Tu moto">':'<div class="motophoto" style="display:grid;place-items:center">'+bikeSvg('#f6c400')+'</div>')+'</div><label class="upl" style="display:block"><span class="sec" style="display:block;text-align:center;background:var(--bg3);border-radius:12px;padding:12px;font-weight:700;color:var(--ink)">'+(okUrl(p.moto_url)?'Cambiar foto de la moto':'Subir foto de la moto')+'</span><input type="file" id="motoFile" accept="image/*" aria-label="Subir foto de la moto"></label></div>'+
    '<label>Marca<select id="pBrand">'+brandOpts(p.moto_brand)+'</select></label>'+
    '<input id="pBrandO" placeholder="Escribe la marca" style="display:none" maxlength="30" aria-label="Otra marca">'+
    '<label>Referencia<select id="pModel"></select></label>'+
@@ -467,9 +479,25 @@ function renderPerfil(){
     const row={id:me.id,name:$('pName').value.trim(),username:$('pUser').value.trim().toLowerCase(),moto_brand:b||null,moto_model:m||null};
     const {error}=await sb.from('profiles').upsert(row);
     if(error){toast(error.code==='23505'?'Ese usuario ya está tomado':'No se pudo guardar');return}
-    profile=row;ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard()};
+    profile={...profile,...row};ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard()};
   $('tutB').onclick=showTutorial;
+  $('avFile').onchange=e=>uploadPhoto(e.target.files[0],'avatar',512);
+  $('motoFile').onchange=e=>uploadPhoto(e.target.files[0],'moto',1200);
   $('logout').onclick=async()=>{await sb.auth.signOut();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
+}
+/* Fotos: se reducen en el teléfono antes de subirlas (máx. ~1200 px, JPEG) */
+function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.85)};img.onerror=()=>rej(new Error('img'));img.src=u})}
+async function uploadPhoto(file,kind,max){
+  if(!file||!me)return;toast('Subiendo foto…');
+  try{
+    const blob=await shrink(file,max);const path=me.id+'/'+kind+'-'+Date.now()+'.jpg';
+    const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;
+    const url=sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;const col=kind==='avatar'?'avatar_url':'moto_url';
+    const old=profile&&profile[col];
+    const {error:e2}=await sb.from('profiles').update({[col]:url}).eq('id',me.id);if(e2)throw e2;
+    if(okUrl(old)){const op=old.split('/object/public/fotos/')[1];if(op)sb.storage.from('fotos').remove([decodeURIComponent(op)])}
+    profile={...profile,[col]:url};ls.set('tp.profile',profile);toast(kind==='avatar'?'Foto de perfil actualizada':'Foto de la moto actualizada');renderPerfil();renderMotoCard();
+  }catch(err){toast('No se pudo subir la foto. Prueba con otra imagen.')}
 }
 function authHtml(){return '<div class="auth"><h2>Únete a Track Pro</h2><p class="mut" style="margin:0">Crea tu cuenta para agregar amigos y comparar tiempos.</p>'+
   '<div class="seg" id="aSeg"><button type="button" data-m="up" class="on">Crear cuenta</button><button type="button" data-m="in">Ya tengo cuenta</button></div>'+

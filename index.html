@@ -99,6 +99,18 @@ nav.tabs a.on{color:var(--yel)}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{font-size:12px;fill:var(--mut)}
 .li.tap{cursor:pointer}
+footer.credit{text-align:center;color:var(--mut);font-size:13px;padding:22px 16px 8px}
+footer.credit b{color:var(--ink)}
+#onb{position:fixed;inset:0;z-index:40;display:none;overflow:auto;background:radial-gradient(120% 70% at 75% 0%,#ff4d00 0%,#5a1405 35%,#0a0a0c 70%)}
+#onb.on{display:block}
+#onb .in{max-width:440px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 24px;min-height:100%;display:flex;flex-direction:column;gap:16px}
+#onb .brand{font-family:"Saira Condensed";font-weight:800;font-size:56px;line-height:.9;transform:skewX(-9deg);text-shadow:0 4px 24px #000}
+#onb .brand span{color:var(--yel)}
+#onb .tag{color:#ffd9c2;margin:0}
+#onb .auth{background:#0d0d10e6;border-radius:18px;padding:18px;margin:0}
+.tut ol{padding-left:1.3em;margin:8px 0}
+.tut li{margin-bottom:8px}
+.tut .tip{background:var(--bg2);border-left:4px solid var(--yel);border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -160,6 +172,13 @@ nav.tabs a.on{color:var(--yel)}
   <div class="pad wrap" id="perfilBox"></div>
 </section>
 
+<footer class="credit">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
+<div id="onb" role="dialog" aria-modal="true" aria-label="Crear cuenta"><div class="in">
+  <div class="brand">Track <span>Pro</span></div>
+  <p class="tag">Cronometra tus bajadas por segmentos, compite con tus amigos y mira tus métricas.</p>
+  <div id="onbAuth"></div>
+  <footer class="credit" style="margin-top:auto">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
+</div></div>
 <nav class="tabs" id="tabs">
   <a href="#correr" data-v="correr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6"/></svg>Correr</a>
   <a href="#ranking" data-v="ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 20V11h4v9M13 20V5h4v15"/></svg>Ranking</a>
@@ -319,6 +338,7 @@ async function keepAwake(){try{lock=await navigator.wakeLock.request('screen')}c
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watch!==null)keepAwake()});
 $('on').onclick=()=>{
   if(!('geolocation' in navigator)){warn('Este navegador no da acceso al GPS.');return}
+  if(!ls.get('tp.tutDone',0)&&!ls.get('tp.live',null))showTutorial();
   watch=navigator.geolocation.watchPosition(onFix,e=>warn('No se pudo leer el GPS: '+e.message+'. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:0,timeout:15000});
   keepAwake();prev=null;gates={};fixTimes=[];progress=0;$('prog').style.width='0';$('on').disabled=true;$('off').disabled=false;
   setPhase('armed','GPS activo. El reloj arranca solo al cruzar la salida'+(segPick==='auto'?' de cualquier segmento.':'.'));
@@ -423,7 +443,7 @@ function modelOpts(b,sel){const l=MOTOS[b]||[];return '<option value="">Elige re
 function renderPerfil(){
   const box=$('perfilBox');
   if(!sb){box.innerHTML='<h2>Perfil</h2><p class="mut">No se pudo cargar la conexión con el servidor.</p>';return}
-  if(!me){box.innerHTML=authHtml();bindAuth();return}
+  if(!me){box.innerHTML='<h2>Perfil</h2><p class="mut">Crea tu cuenta o entra para guardar tus tiempos y agregar amigos.</p><button id="openOnb" style="width:100%">Crear cuenta o entrar</button><button class="ghost" id="tutB" style="width:100%;margin-top:10px">Cómo evitar que el celular se bloquee</button>';$('openOnb').onclick=openOnb;$('tutB').onclick=showTutorial;return}
   const p=profile||{};
   box.innerHTML='<div class="row" style="margin-bottom:14px">'+av(p.name||p.username||'?',64)+'<div class="grow"><h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut">@'+esc(p.username||'')+'</div></div></div>'+
    '<form id="pf" style="display:grid;gap:12px">'+
@@ -435,7 +455,8 @@ function renderPerfil(){
    '<label>Referencia<select id="pModel"></select></label>'+
    '<input id="pModelO" placeholder="Escribe la referencia" style="display:none" maxlength="40" aria-label="Otra referencia">'+
    '<button type="submit">Guardar perfil</button></form>'+
-   '<button class="ghost" id="logout" style="margin-top:20px;width:100%">Cerrar sesión</button>';
+   '<button class="ghost" id="tutB" style="margin-top:20px;width:100%">Cómo evitar que el celular se bloquee</button>'+
+   '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>';
   const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">Otra referencia</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'');$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
   if(p.moto_brand&&!MOTOS[p.moto_brand])$('pBrandO').value=p.moto_brand;
   upd();if(p.moto_model&&$('pModel').value==='__otra')$('pModelO').value=p.moto_model;
@@ -447,7 +468,8 @@ function renderPerfil(){
     const {error}=await sb.from('profiles').upsert(row);
     if(error){toast(error.code==='23505'?'Ese usuario ya está tomado':'No se pudo guardar');return}
     profile=row;ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard()};
-  $('logout').onclick=async()=>{await sb.auth.signOut();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard()};
+  $('tutB').onclick=showTutorial;
+  $('logout').onclick=async()=>{await sb.auth.signOut();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
 }
 function authHtml(){return '<div class="auth"><h2>Únete a Track Pro</h2><p class="mut" style="margin:0">Crea tu cuenta para agregar amigos y comparar tiempos.</p>'+
   '<div class="seg" id="aSeg"><button type="button" data-m="up" class="on">Crear cuenta</button><button type="button" data-m="in">Ya tengo cuenta</button></div>'+
@@ -471,7 +493,27 @@ function bindAuth(){
       if(error){err('Correo o contraseña incorrectos.');return}
       await onSession(data.session);
     }
-    renderPerfil();toast('¡Bienvenido!')};
+    afterAuth()};
+}
+function openOnb(){$('onbAuth').innerHTML=authHtml();bindAuth();$('onb').className='on'}
+function afterAuth(){$('onb').className='';$('onbAuth').innerHTML='';route();toast('¡Bienvenido a Track Pro!');showTutorial()}
+function showTutorial(){
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  $('shT').textContent='Evita que el celular se bloquee';
+  $('shBody').innerHTML='<div class="tut"><p class="mut" style="margin-top:4px">Si la pantalla se bloquea durante la bajada, el GPS se pausa y el tiempo puede quedar incompleto. Antes de salir, desactiva el bloqueo automático y vuelve a activarlo al terminar.</p>'+
+   '<div class="seg" id="tutSeg"><button type="button" data-o="ios" class="'+(ios?'on':'')+'">iPhone (iOS)</button><button type="button" data-o="and" class="'+(ios?'':'on')+'">Android</button></div><div id="tutBody"></div>'+
+   '<button id="tutOk" style="width:100%;margin-top:8px">Listo, ya lo desactivé</button></div>';
+  const T={ios:'<ol><li>Abre <b>Ajustes</b>.</li><li>Entra a <b>Pantalla y brillo</b>.</li><li>Toca <b>Bloqueo automático</b>.</li><li>Elige <b>Nunca</b>.</li></ol>'+
+     '<div class="tip">Desactiva también el <b>Modo de bajo consumo</b> (Ajustes › Batería): con él activo el iPhone se bloquea a los 30 segundos aunque elijas «Nunca».</div>'+
+     '<div class="tip">En Ajustes › Privacidad y seguridad › Localización › Safari (o Chrome), deja la ubicación en <b>Al usar la app</b> y activa <b>Ubicación exacta</b>.</div>',
+   and:'<ol><li>Abre <b>Ajustes</b>.</li><li>Entra a <b>Pantalla</b>.</li><li>Toca <b>Tiempo de espera de pantalla</b> (en algunos equipos se llama <b>Suspender</b> o <b>Apagar pantalla</b>).</li><li>Elige el tiempo más largo disponible (10 o 30 minutos).</li></ol>'+
+     '<div class="tip">Desactiva el <b>Ahorro de batería</b> durante la bajada: limita el GPS y puede apagar la pantalla antes.</div>'+
+     '<div class="tip">En Ajustes › Ubicación, activa la <b>precisión de ubicación de Google</b> y da permiso de ubicación a Chrome.</div>'};
+  const show=o=>{$('tutBody').innerHTML=T[o];[...$('tutSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.o===o))};
+  show(ios?'ios':'and');
+  $('tutSeg').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.o)};
+  $('tutOk').onclick=()=>{$('sheet').className='';ls.set('tp.tutDone',1)};
+  $('sheet').className='on';
 }
 function needAuth(id){
   if(!sb){$(id).innerHTML='<div class="empty">No se pudo cargar la conexión con el servidor.</div>';return false}
@@ -506,7 +548,7 @@ function restoreLive(){
 }
 (async()=>{
   renderSegChips();renderMotoCard();route();renderMine();restoreLive();
-  if(sb){loadSegs();const {data}=await sb.auth.getSession();if(data.session){await onSession(data.session);route()}}
+  if(sb){loadSegs();const {data}=await sb.auth.getSession();if(data.session){await onSession(data.session);route()}else openOnb()}
 })();
 }
 </script>

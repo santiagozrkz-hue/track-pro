@@ -109,6 +109,7 @@ nav.tabs a.on{color:var(--yel)}
 .top .t{font-family:"Saira Condensed";font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;line-height:1}
 .top .t small{display:block;font-family:Saira;font-weight:400;font-size:12px;color:var(--mut)}
 .top.me{outline:2px solid var(--yel)}
+.top .who{cursor:pointer}
 @media(max-width:420px){.top{grid-template-columns:auto minmax(0,1fr) auto}.top .mph{display:none}}
 img.av{object-fit:cover;background:var(--bg3)}
 .mthumb{width:64px;height:44px;border-radius:8px;object-fit:cover;flex:none}
@@ -393,6 +394,7 @@ function chart(el,xs,ys,col,unit){
   new ResizeObserver(draw).observe(el);draw();
 }
 function showRun(r,p){
+  $('shBody').onclick=null;
   const sg=segById(r.segment)||{name:r.segment};const tr=r.track||[];
   $('shT').textContent=fmt(r.sec)+' · '+sg.name;
   let x=0;const xs=[],sp=[],al=[],xa=[];tr.forEach((q,i)=>{if(i)x+=dist({lat:tr[i-1][1],lon:tr[i-1][2]},{lat:q[1],lon:q[2]})/1000;xs.push(x);sp.push(q[4]);if(q[3]!=null){xa.push(x);al.push(q[3])}});
@@ -444,12 +446,34 @@ async function renderRanking(){
   const mph=r=>okUrl(r.profiles?.moto_url)?'<img class="mph" src="'+esc(r.profiles.moto_url)+'" alt="Moto de '+esc(nm(r))+'" loading="lazy">':'<span class="mph">'+bikeSvg(isKoveTxt(r.moto)?'#ff5a1f':'#f6c400')+'</span>';
   $('podium').innerHTML='';
   $('rank').innerHTML=rows.length?rows.map((r,i)=>'<div class="top tap r'+(i+1)+(r.user_id===me.id?' me':'')+'" data-run="'+r.id+'" data-uid="'+esc(r.user_id)+'"><span class="pos">'+(i+1)+'</span>'+mph(r)+
-    '<div><div class="who">'+av(nm(r),0,r.profiles?.avatar_url)+'<span class="nm">'+esc(nm(r))+'</span></div><div class="sub" style="margin-top:4px">'+esc(r.moto||'Sin moto')+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div></div>'+
+    '<div><div class="who" data-prof="'+esc(r.user_id)+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<span class="nm">'+esc(nm(r))+'</span></div><div class="sub" style="margin-top:4px">'+esc(r.moto||'Sin moto')+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div></div>'+
     '<div class="t">'+fmt(r.sec)+'<small>'+(r.avg_kmh?nf(r.avg_kmh)+' km/h':'')+'</small></div></div>').join(''):'<div class="empty">Todavía no hay tiempos en este segmento.</div>';
   const feed=(data||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).filter(r=>r.user_id!==me.id).slice(0,15);
   $('feed').innerHTML=feed.length?feed.map(r=>'<div class="li tap" data-run="'+r.id+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(nm(r))+' bajó en '+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div></div>').join(''):'<div class="empty">Cuando tus amigos hagan pasadas, aparecen aquí.</div>';
 }
-$('v-ranking').onclick=e=>{const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
+$('v-ranking').onclick=e=>{const pf=e.target.closest('[data-prof]');if(pf){openProfile(pf.dataset.prof);return}const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
+$('v-amigos').addEventListener('click',e=>{if(e.target.closest('button'))return;const pf=e.target.closest('[data-prof]');if(pf)openProfile(pf.dataset.prof)});
+/* ===== Perfil de un amigo: su moto y sus tiempos ===== */
+async function openProfile(uid){
+  if(!sb||!me)return;
+  if(uid===me.id){location.hash='perfil';return}
+  const [{data:p},{data:runs}]=await Promise.all([
+    sb.from('profiles').select('id,username,name,moto_brand,moto_model,avatar_url,moto_url').eq('id',uid).maybeSingle(),
+    sb.from('runs').select(RUNCOLS).eq('user_id',uid).order('created_at',{ascending:false}).limit(50)]);
+  if(!p){toast('No se encontró el perfil');return}
+  const nmP=p.name||p.username,k=isKove(p.moto_brand,p.moto_model),rs=runs||[];
+  const best={};rs.forEach(r=>{if(!best[r.segment]||r.sec<best[r.segment].sec)best[r.segment]=r});
+  $('shT').textContent=nmP;
+  $('shBody').innerHTML='<div class="row" style="margin:6px 0 14px">'+av(nmP,72,p.avatar_url)+'<div class="grow"><div class="nm" style="font-size:20px">'+esc(nmP)+'</div><div class="mut">@'+esc(p.username)+'</div></div></div>'+
+    '<div class="card'+(k?' feat':'')+'">'+(okUrl(p.moto_url)?'<img class="motophoto" src="'+esc(p.moto_url)+'" alt="Moto de '+esc(nmP)+'">':'<div class="motophoto" style="display:grid;place-items:center">'+bikeSvg(k?'#ff5a1f':'#f6c400')+'</div>')+
+      '<div style="margin-top:10px"><span class="small mut">Su moto</span><b style="display:block;font-family:Saira Condensed;font-size:24px">'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'')+'</div></div>'+
+    (rs.length?'<div class="met"><div>Pasadas<b>'+rs.length+'</b></div><div>Vel. máx.<b>'+nf(Math.max(...rs.map(r=>+r.max_kmh||0)))+' km/h</b></div><div>Última<b style="font-size:18px">'+ago(rs[0].created_at)+'</b></div></div>'+
+      '<h3 style="margin:16px 0 8px">Mejores tiempos</h3><div class="list">'+Object.values(best).map(r=>'<div class="li tap" data-prun="'+r.id+'"><div class="grow"><div class="nm">'+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div><div class="t" style="font-family:Saira Condensed;font-size:24px">'+fmt(r.sec)+'</div></div>').join('')+'</div>'+
+      '<h3 style="margin:16px 0 8px">Todas sus pasadas</h3><div class="list">'+rs.map(r=>'<div class="li tap" data-prun="'+r.id+'"><div class="grow"><div class="nm">'+fmt(r.sec)+' · '+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+' · media '+nf(r.avg_kmh)+' km/h'+(r.max_kmh?' · máx '+nf(r.max_kmh):'')+'</div></div><span class="mut">›</span></div>').join('')+'</div>'
+     :'<div class="empty">Sus tiempos aparecen aquí cuando sean amigos y haga su primera pasada.</div>');
+  $('shBody').onclick=e=>{const el=e.target.closest('[data-prun]');if(el){$('shBody').onclick=null;openRun(el.dataset.prun)}};
+  $('sheet').className='on';$('sheet').querySelector('.sh').scrollTop=0;
+}
 
 /* ===== Amigos ===== */
 async function renderFriends(){
@@ -459,7 +483,7 @@ async function renderFriends(){
   const inc=all.filter(f=>f.status==='pending'&&f.addressee===me.id);
   const out=all.filter(f=>f.status==='pending'&&f.requester===me.id);
   const acc=all.filter(f=>f.status==='accepted');
-  const person=(p,btns)=>'<div class="li">'+av(p.name||p.username,0,p.avatar_url)+'<div class="grow"><div class="nm">'+esc(p.name||p.username)+'</div><div class="sub">@'+esc(p.username)+' · '+esc(motoTxt(p))+'</div></div>'+thumb(p.moto_url)+btns+'</div>';
+  const person=(p,btns)=>'<div class="li tap" data-prof="'+esc(p.id)+'">'+av(p.name||p.username,0,p.avatar_url)+'<div class="grow"><div class="nm">'+esc(p.name||p.username)+'</div><div class="sub">@'+esc(p.username)+' · '+esc(motoTxt(p))+'</div></div>'+thumb(p.moto_url)+btns+'</div>';
   $('reqs').innerHTML=(inc.map(f=>person(f.req,'<button data-acc="'+f.id+'">Aceptar</button><button class="sec" data-del="'+f.id+'" aria-label="Rechazar">✕</button>')).join('')+out.map(f=>person(f.add,'<span class="small mut">Enviada</span>')).join(''))||'<div class="empty">No tienes solicitudes pendientes.</div>';
   $('friends').innerHTML=acc.length?acc.map(f=>person(f.requester===me.id?f.add:f.req,'<button class="ghost" data-del="'+f.id+'" aria-label="Quitar amigo">Quitar</button>')).join(''):'<div class="empty">Busca a tus amigos por su usuario para empezar a comparar tiempos.</div>';
 }
@@ -553,6 +577,7 @@ function bindAuth(){
 function openOnb(){$('onbAuth').innerHTML=authHtml();bindAuth();$('onb').className='on'}
 function afterAuth(){$('onb').className='';$('onbAuth').innerHTML='';route();toast('¡Bienvenido a Track Pro!');showTutorial()}
 function showTutorial(){
+  $('shBody').onclick=null;
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   $('shT').textContent='Evita que el celular se bloquee';
   $('shBody').innerHTML='<div class="tut"><p class="mut" style="margin-top:4px">Si la pantalla se bloquea durante la bajada, el GPS se pausa y el tiempo puede quedar incompleto. Antes de salir, desactiva el bloqueo automático y vuelve a activarlo al terminar.</p>'+

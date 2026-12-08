@@ -99,6 +99,15 @@ nav.tabs a.on{color:var(--yel)}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{font-size:12px;fill:var(--mut)}
 .li.tap{cursor:pointer}
+#cmpMap{height:min(52svh,420px);border-radius:14px;background:#0b0b0d;margin:10px 0}
+.leaflet-container{font:13px Saira,sans-serif}
+.gdot{width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 6px rgba(0,0,0,.25)}
+.gap{font-family:"Saira Condensed";font-weight:800;font-size:44px;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.gap.ahead{color:var(--ok)}.gap.behind{color:var(--red)}
+.cmpLeg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.cmpLeg div{background:var(--bg2);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut);border-left:5px solid}
+.cmpLeg b{display:block;color:var(--ink);font-family:"Saira Condensed";font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--yel);min-height:36px;padding:0;border:0;background:transparent}
 .scard{background:var(--bg2);border-radius:16px;overflow:hidden}
 .scard .sh0{position:relative;height:96px;background:linear-gradient(135deg,#3a0b04,#ff4d00 70%,#ffb300)}
 .scard .sh0 svg{position:absolute;inset:0;width:100%;height:100%}
@@ -431,6 +440,7 @@ function showRun(r,p){
     (tr.length>1?'<h3>Velocidad</h3><div class="chart" id="cSp"><svg></svg></div>'+(al.length>1?'<h3>Elevación</h3><div class="chart" id="cAl"><svg></svg></div>':''):'<p class="mut">Esta pasada no tiene recorrido guardado.</p>');
   $('sheet').className='on';
   if(tr.length>1){chart($('cSp'),xs,sp,'#f6c400','km/h');if(al.length>1)chart($('cAl'),xa,al,'#4fb3e8','m')}
+  if(tr.length>1&&r.id&&me){$('shBody').insertAdjacentHTML('afterbegin','<button class="hot" id="cmpB" style="width:100%;margin:8px 0 4px">Comparar con otro piloto (fantasma)</button>');$('cmpB').onclick=()=>pickGhost(r)}
 }
 $('shX').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').className=''};
@@ -745,6 +755,61 @@ function bindSheetNav(){
     const pr=e.target.closest('[data-prun]');if(pr){openRun(pr.dataset.prun);return}
     const pf=e.target.closest('[data-prof]');if(pf&&pf.dataset.prof){if(pf.dataset.prof===me.id){$('sheet').className='';location.hash='perfil'}else openProfile(pf.dataset.prof)}
   };
+}
+
+/* ===== Comparar con fantasma ===== */
+function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function pickGhost(base){
+  const {data}=await sb.from('runs').select('id,user_id,sec,moto,created_at,profiles(username,name,avatar_url)').eq('segment',base.segment).neq('id',base.id).not('track','is',null).order('sec').limit(200);
+  const best={},mine=[];(data||[]).forEach(r=>{if(r.user_id===me.id){if(mine.length<5)mine.push(r)}else if(!best[r.user_id])best[r.user_id]=r});
+  const L=Object.values(best).concat(mine);
+  $('shBody').onclick=null;$('shT').textContent='Elige tu rival';
+  $('shBody').innerHTML='<p class="mut small" style="margin:4px 0 12px">Puedes compararte con el mejor tiempo de cada amigo en este tramo o con tus otras pasadas. Los recorridos de quienes no son tus amigos no se pueden ver.</p>'+
+   (L.length?'<div class="list">'+L.map(r=>{const n=r.user_id===me.id?'Yo (otra pasada)':(r.profiles?.name||r.profiles?.username||'Piloto');return '<div class="li tap" data-ghost="'+r.id+'">'+av(n,0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+'</div><div class="sub">'+esc(r.moto||'')+' · '+ago(r.created_at)+'</div></div><div class="t" style="font-family:Saira Condensed;font-size:24px">'+fmt(r.sec)+'</div></div>'}).join('')+'</div>'
+     :'<div class="empty">No hay otras pasadas con recorrido en este tramo todavía. Agrega amigos o haz otra bajada.</div>');
+  $('shBody').onclick=e=>{const el=e.target.closest('[data-ghost]');if(el)openCompare(base.id,el.dataset.ghost)};
+}
+function prep(r){const tr=r.track||[];const cum=[0];for(let i=1;i<tr.length;i++)cum.push(cum[i-1]+dist({lat:tr[i-1][1],lon:tr[i-1][2]},{lat:tr[i][1],lon:tr[i][2]}));return {r,tr,cum,T:tr.length?tr[tr.length-1][0]:0}}
+function atTime(g,t){const tr=g.tr;if(t<=tr[0][0])return {i:0,f:0};if(t>=g.T)return {i:tr.length-2,f:1};let lo=0,hi=tr.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(tr[m][0]<=t)lo=m;else hi=m}return {i:lo,f:(t-tr[lo][0])/((tr[hi][0]-tr[lo][0])||1)}}
+const lerp=(a,b,f)=>a+(b-a)*f;
+function posAt(g,t){const {i,f}=atTime(g,t),a=g.tr[i],b=g.tr[Math.min(i+1,g.tr.length-1)];return {lat:lerp(a[1],b[1],f),lon:lerp(a[2],b[2],f),d:lerp(g.cum[i],g.cum[Math.min(i+1,g.cum.length-1)],f),v:lerp(a[4]||0,b[4]||0,f)}}
+function timeAtDist(g,d){const c=g.cum;if(d<=0)return 0;if(d>=c[c.length-1])return g.T;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m}return lerp(g.tr[lo][0],g.tr[hi][0],(d-c[lo])/((c[hi]-c[lo])||1))}
+let cmpRaf=0;
+async function openCompare(idA,idB){
+  cancelAnimationFrame(cmpRaf);
+  const {data}=await sb.from('runs').select(RUNCOLS+',track,profiles(username,name,avatar_url)').in('id',[idA,idB]);
+  const A=(data||[]).find(x=>String(x.id)===String(idA)),B=(data||[]).find(x=>String(x.id)===String(idB));
+  if(!A||!B||!(A.track||[]).length||!(B.track||[]).length){toast('No se pudo cargar uno de los recorridos');return}
+  const ga=prep(A),gb=prep(B);const nA=A.user_id===me.id?'Tú':(A.profiles?.name||A.profiles?.username),nB=B.user_id===me.id?'Tú (otra pasada)':(B.profiles?.name||B.profiles?.username);
+  $('shBody').onclick=null;$('shT').textContent='Fantasma · '+((segById(A.segment)||{name:''}).name);
+  $('shBody').innerHTML='<div class="cmpLeg"><div style="border-color:#2fd47a">'+esc(nA)+'<b id="cA">0:00.0</b><span id="vA">0 km/h</span></div><div style="border-color:#ff3b3b">'+esc(nB)+'<b id="cB">0:00.0</b><span id="vB">0 km/h</span></div></div>'+
+   '<div class="gap" id="gap">0,0 s</div><div class="small mut" style="text-align:center" id="gapT">Diferencia en el mismo punto del tramo</div>'+
+   '<div id="cmpMap"></div>'+
+   '<input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Momento del recorrido">'+
+   '<div class="row" style="margin-top:6px"><button id="play" class="grow">Reproducir</button><div class="seg" id="spd" style="margin:0;flex:1"><button data-x="1">×1</button><button data-x="10" class="on">×10</button><button data-x="30">×30</button></div></div>'+
+   '<div class="met" style="margin-top:14px"><div>Final '+esc(nA)+'<b>'+fmt(A.sec)+'</b></div><div>Final '+esc(nB)+'<b>'+fmt(B.sec)+'</b></div><div>Diferencia<b>'+(A.sec<=B.sec?'−':'+')+nf(Math.abs(A.sec-B.sec),1)+' s</b></div></div>';
+  $('sheet').className='on';
+  try{await loadLeaflet()}catch(e){$('cmpMap').innerHTML='<div class="empty">No se pudo cargar el mapa.</div>';return}
+  const map=L.map('cmpMap',{zoomControl:false,attributionControl:true});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+  const lineA=L.polyline(ga.tr.map(p=>[p[1],p[2]]),{color:'#2fd47a',weight:4,opacity:.9}).addTo(map);
+  L.polyline(gb.tr.map(p=>[p[1],p[2]]),{color:'#ff3b3b',weight:4,opacity:.75,dashArray:'6 6'}).addTo(map);
+  const icon=c=>L.divIcon({className:'',html:'<div class="gdot" style="background:'+c+'"></div>',iconSize:[16,16],iconAnchor:[8,8]});
+  const mA=L.marker([ga.tr[0][1],ga.tr[0][2]],{icon:icon('#2fd47a'),zIndexOffset:1000}).addTo(map),mB=L.marker([gb.tr[0][1],gb.tr[0][2]],{icon:icon('#ff3b3b')}).addTo(map);
+  map.fitBounds(lineA.getBounds(),{padding:[20,20]});setTimeout(()=>map.invalidateSize(),200);
+  const TM=Math.max(ga.T,gb.T);let t=0,playing=false,x=10,last=0;
+  const show=()=>{const a=posAt(ga,Math.min(t,ga.T)),b=posAt(gb,Math.min(t,gb.T));mA.setLatLng([a.lat,a.lon]);mB.setLatLng([b.lat,b.lon]);
+    $('cA').textContent=fmt(Math.min(t,ga.T));$('cB').textContent=fmt(Math.min(t,gb.T));$('vA').textContent=Math.round(a.v)+' km/h';$('vB').textContent=Math.round(b.v)+' km/h';
+    /* diferencia: cuánto tardó el rival en llegar al punto donde voy yo */
+    const tb=timeAtDist(gb,a.d),gap=Math.min(t,ga.T)-tb;const g=$('gap');g.textContent=(gap>0?'+':gap<0?'−':'')+nf(Math.abs(gap),1)+' s';g.className='gap '+(gap<-0.05?'ahead':gap>0.05?'behind':'');
+    $('gapT').textContent=gap<-0.05?esc(nA)+' va adelante':gap>0.05?esc(nB)+' va adelante':'Van parejos';
+    $('scrub').value=Math.round(t/TM*1000)};
+  const loop=now=>{if(!playing)return;t=Math.min(TM,t+(now-last)/1000*x);last=now;show();if(t>=TM){playing=false;$('play').textContent='Repetir';return}cmpRaf=requestAnimationFrame(loop)};
+  $('play').onclick=()=>{if(t>=TM)t=0;playing=!playing;$('play').textContent=playing?'Pausa':'Reproducir';last=performance.now();if(playing)cmpRaf=requestAnimationFrame(loop)};
+  $('scrub').oninput=e=>{t=e.target.value/1000*TM;show()};
+  $('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;x=+b.dataset.x;[...$('spd').children].forEach(z=>z.classList.toggle('on',z===b))};
+  $('shX').addEventListener('click',()=>{playing=false;cancelAnimationFrame(cmpRaf)},{once:true});
+  show();
 }
 
 /* ===== Navegación ===== */

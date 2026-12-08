@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6c400">
+<title>Track Pro · GPS</title>
+<style>
+:root{--asph:#22262b;--yel:#f6c400;--red:#d7262e;--ok:#3ad07a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--asph);color:#fff;font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column}
+header{background:var(--yel);color:#16191c;padding:14px 16px}
+h1{margin:0;font-size:24px;line-height:1.1}
+main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
+.clock{font-weight:800;font-size:clamp(56px,20vw,110px);line-height:1;font-variant-numeric:tabular-nums}
+.state{display:flex;gap:10px;align-items:center;font-size:18px}
+.dot{width:14px;height:14px;border-radius:50%;background:#8a9096;flex:none}
+.dot.arm{background:var(--yel)}.dot.run{background:var(--ok)}
+.gps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:14px;color:#c9cdd1}
+.gps b{display:block;color:#fff;font-size:20px;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;font-size:17px;min-height:48px;border-radius:10px;padding:8px 14px}
+button{font-weight:700;border:0;background:var(--ok);color:#10221a}
+button.sec{background:transparent;color:#fff;border:1.5px solid #8a9096}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 4px;border-bottom:1px solid #3a4046}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.warn{background:#3a2a10;border-radius:10px;padding:10px 12px;font-size:15px;display:none}
+</style>
+</head>
+<body>
+<header><h1>Alto del Vino → La Vega</h1></header>
+<main>
+  <div class="row"><label for="who">Piloto</label><input id="who" value="Santiago" maxlength="30" style="flex:1;min-width:8em"></div>
+  <div class="clock" id="clock">0:00.0</div>
+  <div class="state"><span class="dot" id="dot"></span><span id="state">Pulsa «Activar GPS» antes de llegar al Alto del Vino.</span></div>
+  <div class="gps"><div>Velocidad<b id="v">–</b></div><div>A la salida<b id="dS">–</b></div><div>A la llegada<b id="dF">–</b></div></div>
+  <div class="warn" id="warn"></div>
+  <div class="row"><button id="on">Activar GPS</button><button class="sec" id="off" disabled>Detener</button></div>
+  <h2 style="margin:8px 0 0;font-size:20px">Mis pasadas</h2>
+  <table id="log"></table>
+</main>
+<script>
+{
+const START={lat:4.873500,lon:-74.293028}, FINISH={lat:4.986528,lon:-74.326194};
+const R_GATE=40;            /* m: radio de cada puerta */
+const MAX_ACC=30;           /* m: se ignoran lecturas peores */
+const KEY='trackpro.gps.v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
+const dist=(a,b)=>{const R=6371000,toR=Math.PI/180,dLa=(b.lat-a.lat)*toR,dLo=(b.lon-a.lon)*toR;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+let runs=[];try{runs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(runs))}catch(e){}};
+
+let watch=null,phase='idle',tStart=0,km=0,prev=null,gate=null,raf=0,lock=null;
+function setPhase(p,msg){phase=p;$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('state').textContent=msg}
+function warn(m){$('warn').style.display=m?'block':'none';$('warn').textContent=m||''}
+
+/* Puerta por aproximación máxima: dentro del radio se busca la lectura más cercana al punto;
+   cuando la distancia vuelve a crecer, el cruce es el instante de esa lectura (interpolado). */
+function gateCheck(g,fix,d){
+  if(!gate||gate.g!==g){if(d<=R_GATE)gate={g,best:{t:fix.t,d},prevT:prev&&prev.t};return null}
+  if(d<gate.best.d){gate.best={t:fix.t,d};return null}
+  if(d>gate.best.d+5||d>R_GATE){const t=gate.best.t;gate=null;return t}
+  return null;
+}
+function onFix(p){
+  const c=p.coords;if(c.accuracy>MAX_ACC){warn('Señal GPS débil (±'+Math.round(c.accuracy)+' m). Esperando mejor señal…');return}
+  warn('');const fix={lat:c.latitude,lon:c.longitude,t:p.timestamp/1000};
+  const dS=dist(fix,START),dF=dist(fix,FINISH);
+  $('dS').textContent=dS<1000?Math.round(dS)+' m':(dS/1000).toFixed(1)+' km';
+  $('dF').textContent=dF<1000?Math.round(dF)+' m':(dF/1000).toFixed(1)+' km';
+  const sp=c.speed!=null?c.speed*3.6:(prev?dist(prev,fix)/Math.max(.5,fix.t-prev.t)*3.6:0);$('v').textContent=Math.round(sp)+' km/h';
+  if(phase==='armed'){const t=gateCheck('S',fix,dS);if(t!==null&&dF<dist(START,FINISH)+300){tStart=t;km=0;setPhase('run','Cruzaste el Alto del Vino. Cronometrando…');tick()}}
+  else if(phase==='run'){if(prev)km+=dist(prev,fix)/1000;const t=gateCheck('F',fix,dF);if(t!==null)finish(t-tStart)}
+  prev=fix;
+}
+function tick(){cancelAnimationFrame(raf);const f=()=>{if(phase!=='run')return;$('clock').textContent=fmt(Date.now()/1000-tStart);raf=requestAnimationFrame(f)};f()}
+function finish(sec){
+  sec=Math.round(sec*10)/10;$('clock').textContent=fmt(sec);
+  runs.unshift({u:$('who').value.trim()||'Piloto',sec,km:Math.round(km*100)/100,at:Date.now()});save();render();
+  setPhase('armed','Llegada detectada: '+fmt(sec)+'. Guardado. Listo para otra pasada.');
+}
+function render(){$('log').innerHTML=runs.length?runs.map(r=>'<tr><td>'+new Date(r.at).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(r.u)+'</td><td class="n">'+fmt(r.sec)+'</td><td class="n">'+r.km.toFixed(1)+' km · '+(r.km/(r.sec/3600)).toFixed(0)+' km/h</td></tr>').join(''):'<tr><td>Aún no hay pasadas.</td></tr>'}
+async function keepAwake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watch!==null)keepAwake()});
+$('on').onclick=()=>{
+  if(!('geolocation' in navigator)){warn('Este navegador no da acceso al GPS.');return}
+  watch=navigator.geolocation.watchPosition(onFix,e=>warn('No se pudo leer el GPS: '+e.message+'. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+  keepAwake();prev=null;gate=null;$('on').disabled=true;$('off').disabled=false;
+  setPhase('armed','GPS activo. El reloj arranca solo al pasar por el Alto del Vino. Deja la pantalla encendida.');
+};
+$('off').onclick=()=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;try{lock&&lock.release()}catch(e){}cancelAnimationFrame(raf);$('on').disabled=false;$('off').disabled=true;setPhase('idle',phase==='run'?'Pasada anulada.':'GPS detenido.')};
+render();
+}
+</script>
+</body>
+</html>

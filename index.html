@@ -142,6 +142,7 @@ input[type=range]{width:100%;accent-color:var(--yel);min-height:36px;padding:0;b
 .top .who{display:flex;gap:8px;align-items:center;min-width:0}
 .top .who .av{width:30px;height:30px;font-size:16px}
 .top .t{font-family:"Saira Condensed";font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;line-height:1}
+a.vid{display:inline-flex;align-items:center;gap:6px;color:#fff;background:#ff2d55;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;text-decoration:none;margin-top:6px}
 .top .t small{display:block;font-family:Saira;font-weight:400;font-size:12px;color:var(--mut)}
 .top.me{outline:2px solid var(--yel)}
 .top .who{cursor:pointer}
@@ -273,6 +274,8 @@ const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const toast=m=>{const t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)};
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const avTxt=(name,size)=>'<span class="av" style="background:hsl('+hue(name)+' 80% 62%)'+(size?';width:'+size+'px;height:'+size+'px':'')+'">'+esc((name||'?').trim().charAt(0).toUpperCase())+'</span>';
+const vidUrl=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u);
+const vidA=u=>vidUrl(u)?'<a class="vid" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">▶ Video</a>':'';
 const okUrl=u=>typeof u==='string'&&u.startsWith(SUPA_URL+'/storage/v1/object/public/fotos/');
 const av=(name,size,url)=>okUrl(url)?'<img class="av" src="'+esc(url)+'" alt="" loading="lazy"'+(size?' style="width:'+size+'px;height:'+size+'px"':'')+'>':avTxt(name,size);
 const thumb=u=>okUrl(u)?'<img class="mthumb" src="'+esc(u)+'" alt="Moto" loading="lazy">':'';
@@ -471,6 +474,14 @@ function showRun(r,p){
     '<div>Vel. máxima<b>'+nf(r.max_kmh)+' km/h</b></div><div>Desnivel −<b>'+nf(r.elev_loss_m)+' m</b></div><div>Desnivel +<b>'+nf(r.elev_gain_m)+' m</b></div>'+
     '<div>Altura máx.<b>'+nf(r.alt_max_m)+' m</b></div><div>Altura mín.<b>'+nf(r.alt_min_m)+' m</b></div><div>Muestras<b>'+(r.points??'–')+' · '+nf(r.sample_hz,1)+' Hz</b></div></div>'+
     (tr.length>1?'<h3>Velocidad</h3><div class="chart" id="cSp"><svg></svg></div>'+(al.length>1?'<h3>Elevación</h3><div class="chart" id="cAl"><svg></svg></div>':''):'<p class="mut">Esta pasada no tiene recorrido guardado.</p>');
+  const own=r.id&&me&&r.user_id===me.id;
+  if(vidUrl(r.video_url)||own){
+    $('shBody').insertAdjacentHTML('beforeend','<h3>Video de la pasada</h3>'+(vidUrl(r.video_url)?'<a class="vid" style="font-size:15px;padding:8px 16px" href="'+esc(r.video_url)+'" target="_blank" rel="noopener noreferrer">▶ Ver video</a>':'<p class="mut">Sube tu video a TikTok, Instagram o YouTube y pega aquí el link.</p>')+
+      (own?'<div class="row" style="gap:8px;margin-top:10px"><input id="vidIn" class="grow" style="width:auto" type="url" inputmode="url" maxlength="500" placeholder="https://www.tiktok.com/…" aria-label="Link del video" value="'+esc(r.video_url||'')+'"><button class="hot" id="vidSave">Guardar</button></div>':''));
+    if(own)$('vidSave').onclick=async()=>{const u=$('vidIn').value.trim();if(u&&!vidUrl(u)){toast('Pega un link que empiece por https://');return}
+      const {error}=await sb.rpc('set_run_video',{rid:+r.id,url:u||null});if(error){toast('No se pudo guardar el video');return}
+      r.video_url=u||null;toast(u?'Video guardado':'Video quitado');showRun(r,p);renderMine();if(typeof renderRanking==='function'&&location.hash==='#ranking')renderRanking()};
+  }
   $('sheet').className='on';
   if(tr.length>1){chart($('cSp'),xs,sp,'#f6c400','km/h');if(al.length>1)chart($('cAl'),xa,al,'#4fb3e8','m')}
   if(tr.length>1&&r.id&&me){$('shBody').insertAdjacentHTML('afterbegin','<button class="hot" id="cmpB" style="width:100%;margin:8px 0 4px">Comparar con otro piloto (fantasma)</button>');$('cmpB').onclick=()=>pickGhost(r)}
@@ -478,7 +489,7 @@ function showRun(r,p){
 $('shX').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').className=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').className=''});
-const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz';
+const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz,video_url';
 async function openRun(id){const {data}=await sb.from('runs').select(RUNCOLS+',track,profiles(username,name,avatar_url,moto_url)').eq('id',id).maybeSingle();if(data)showRun(data,data.profiles);else toast('Agrega a este piloto como amigo para ver sus métricas')}
 
 let mineCache=[];
@@ -500,13 +511,14 @@ $('rkScope').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkScope
 async function renderRanking(){
   fillRkSel();
   if(!needAuth('podium'))return;
-  const {data,error}=await sb.from('runs').select('id,user_id,sec,km,moto,created_at,avg_kmh,max_kmh,profiles(username,name,avatar_url,moto_url)').eq('segment',rkSeg).order('sec').limit(500);
+  const {data,error}=await sb.from('runs').select('id,user_id,sec,km,moto,created_at,avg_kmh,max_kmh,video_url,profiles(username,name,avatar_url,moto_url)').eq('segment',rkSeg).order('sec').limit(500);
   if(error){$('rank').innerHTML='<div class="empty">No se pudo cargar el ranking.</div>';return}
   let rows;
   if(rkScope==='all'){
     const {data:t,error:e2}=await sb.rpc('top10',{seg:rkSeg,solo_kove:rkFilter==='kove'});
     if(e2){$('rank').innerHTML='<div class="empty">No se pudo cargar el top 10.</div>';return}
-    rows=(t||[]).map(r=>({id:r.run_id,user_id:r.user_id,sec:r.sec,moto:r.moto,avg_kmh:r.avg_kmh,profiles:{username:r.username,name:r.name,avatar_url:r.avatar_url,moto_url:r.moto_url}}));
+    rows=(t||[]).map(r=>({video_url:r.video_url,id:r.run_id,user_id:r.user_id,sec:r.sec,moto:r.moto,avg_kmh:r.avg_kmh,profiles:{username:r.username,name:r.name,avatar_url:r.avatar_url,moto_url:r.moto_url}}));
+    if(rows.length){const {data:vs}=await sb.rpc('run_videos',{ids:rows.map(r=>r.id)});const vm={};(vs||[]).forEach(v=>vm[v.run_id]=v.video_url);rows.forEach(r=>r.video_url=vm[r.id]||null)}
   }else{
     const best={};(data||[]).forEach(r=>{if(rkFilter==='kove'&&!isKoveTxt(r.moto))return;if(!best[r.user_id])best[r.user_id]=r});
     rows=Object.values(best).sort((a,b)=>a.sec-b.sec).slice(0,10);
@@ -516,11 +528,11 @@ async function renderRanking(){
   $('podium').innerHTML='';
   $('rank').innerHTML=rows.length?rows.map((r,i)=>'<div class="top tap r'+(i+1)+(r.user_id===me.id?' me':'')+'" data-run="'+r.id+'" data-uid="'+esc(r.user_id)+'"><span class="pos">'+(i+1)+'</span>'+mph(r)+
     '<div><div class="who" data-prof="'+esc(r.user_id)+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<span class="nm">'+esc(nm(r))+'</span></div><div class="sub" style="margin-top:4px">'+esc(r.moto||'Sin moto')+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div></div>'+
-    '<div class="t">'+fmt(r.sec)+'<small>'+(r.avg_kmh?nf(r.avg_kmh)+' km/h':'')+'</small></div></div>').join(''):'<div class="empty">Todavía no hay tiempos en este segmento.</div>';
+    '<div class="t">'+fmt(r.sec)+'<small>'+(r.avg_kmh?nf(r.avg_kmh)+' km/h':'')+'</small>'+vidA(r.video_url)+'</div></div>').join(''):'<div class="empty">Todavía no hay tiempos en este segmento.</div>';
   const feed=(data||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).filter(r=>r.user_id!==me.id).slice(0,15);
   $('feed').innerHTML=feed.length?feed.map(r=>'<div class="li tap" data-run="'+r.id+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(nm(r))+' bajó en '+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div></div>').join(''):'<div class="empty">Cuando tus amigos hagan pasadas, aparecen aquí.</div>';
 }
-$('v-ranking').onclick=e=>{const pf=e.target.closest('[data-prof]');if(pf){openProfile(pf.dataset.prof);return}const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
+$('v-ranking').onclick=e=>{if(e.target.closest('a.vid'))return;const pf=e.target.closest('[data-prof]');if(pf){openProfile(pf.dataset.prof);return}const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
 $('v-amigos').addEventListener('click',e=>{if(e.target.closest('button'))return;const pf=e.target.closest('[data-prof]');if(pf)openProfile(pf.dataset.prof)});
 /* ===== Perfil de un amigo: su moto y sus tiempos ===== */
 async function openProfile(uid){

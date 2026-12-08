@@ -99,6 +99,17 @@ nav.tabs a.on{color:var(--yel)}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{font-size:12px;fill:var(--mut)}
 .li.tap{cursor:pointer}
+.appr{border-radius:16px;padding:14px 16px;margin:12px 0 4px;background:#2a2d31;color:#fff;transition:background .4s}
+.appr.far{background:#2a2d31}.appr.near{background:#6b4b00}.appr.close{background:#3f6b12}.appr.ideal{background:#11803f}.appr.over{background:#a3161b}
+.apT{font-weight:700;font-size:18px}
+.apD{font-family:"Saira Condensed";font-weight:800;font-size:52px;line-height:1;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.apM{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,#555 0%,#f6c400 45%,#2fd47a 70%,#2fd47a 80%,#ff3b3b 82%,#ff3b3b 100%)}
+.apZ{position:absolute;left:68%;width:12%;top:-4px;bottom:-4px;border:2px solid #fff;border-radius:8px}
+.apL{position:absolute;left:80%;top:-8px;bottom:-8px;width:4px;background:#fff;border-radius:2px}
+.apM i{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:4px solid #111;left:0;transition:left .5s}
+.apS{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-top:6px}
+.apH{font-size:14px;margin-top:8px;opacity:.95}
+@media(prefers-reduced-motion:reduce){.appr,.apM i{transition:none}}
 #cmpMap{height:min(52svh,420px);border-radius:14px;background:#0b0b0d;margin:10px 0}
 .leaflet-container{font:13px Saira,sans-serif}
 .gdot{width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 6px rgba(0,0,0,.25)}
@@ -169,6 +180,7 @@ footer.credit b{color:var(--ink)}
     <div class="quick" id="segChips" role="group" aria-label="Segmento"></div>
     <div class="clock" id="clock">0:00.0</div>
     <div class="state" id="state">Pulsa «Activar GPS» antes de llegar al Alto del Vino y deja la pantalla encendida.</div>
+    <div id="appr" class="appr" hidden><div class="apT" id="apT">Dirígete a la salida</div><div class="apD" id="apD">–</div><div class="apM"><span class="apZ"></span><span class="apL"></span><i id="apK"></i></div><div class="apS"><span>200 m antes</span><span>Salida</span><span>Pasado</span></div><div class="apH" id="apH"></div></div>
     <div class="bar"><i id="prog"></i></div>
     <div class="row small mut"><span class="grow" id="segA">Salida</span><span id="segB">Llegada</span></div>
     <div class="stats"><div>Velocidad<b id="v">–</b>km/h</div><div>A la salida<b id="dS">–</b></div><div>A la llegada<b id="dF">–</b></div><div>Elevación<b id="alt">–</b>m</div><div>Muestreo<b id="hz">–</b>Hz</div><div>Precisión<b id="acc">–</b>m</div></div>
@@ -360,12 +372,13 @@ function onFix(p){
   warn('');const fix={lat:c.latitude,lon:c.longitude,t};
   const sp=c.speed!=null&&c.speed>=0?c.speed*3.6:(prev?dist(prev,fix)/Math.max(.1,t-prev.t)*3.6:0);$('v').textContent=Math.round(sp);
   const s=shownSeg(),dS=dist(fix,A(s)),dF=dist(fix,B(s));$('dS').textContent=mOrKm(dS);$('dF').textContent=mOrKm(dF);
+  if(phase==='armed')approach(fix,c.accuracy);else $('appr').hidden=true;
   if(phase==='armed'){
     const cands=segPick==='auto'?SEGS:[segById(segPick)||SEGS[0]];
     for(const sg of cands){const dB=dist(fix,B(sg)),g0=gateCheck('S:'+sg.id,fix,dist(fix,A(sg)),sg.gate_radius_m||40,dB);
       /* Solo arranca si cruzó la salida acercándose a la meta (evita confundir subida con bajada) */
       const t0=g0&&dB<g0.e-15&&dB<dist(A(sg),B(sg))+300?g0.t:null;
-      if(t0!==null){active=sg;tStart=t0;track=[];ls.set('tp.live',{seg:sg.id,tStart,track:[],at:Date.now()});gates={};renderSegChips();setPhase('run','Entraste a '+sg.name+'. ¡Cronometrando!');tick();break}}
+      if(t0!==null){active=sg;tStart=t0;track=[];ls.set('tp.live',{seg:sg.id,tStart,track:[],at:Date.now()});gates={};renderSegChips();setPhase('run','Entraste a '+sg.name+'. ¡Cronometrando!');$('appr').hidden=true;apState='';tick();break}}
   }
   if(phase==='run'){
     track.push([+(t-tStart).toFixed(2),+fix.lat.toFixed(6),+fix.lon.toFixed(6),c.altitude!=null?+c.altitude.toFixed(1):null,+sp.toFixed(1),Math.round(c.accuracy)]);
@@ -377,6 +390,26 @@ function onFix(p){
   prev=fix;
 }
 function tick(){cancelAnimationFrame(raf);const f=()=>{if(phase!=='run')return;$('clock').textContent=fmt(Date.now()/1000-tStart);raf=requestAnimationFrame(f)};f()}
+
+/* Aviso de llegada a la salida: colores de gris a verde; rojo si se pasó */
+let apState='';
+function approach(fix,acc){
+  let sg=segPick==='auto'?null:segById(segPick);
+  if(!sg){let best=1e12;for(const s of SEGS){const d=dist(fix,A(s));if(d<best){best=d;sg=s}}}
+  if(!sg)return;
+  const D=dist(A(sg),B(sg)),dS=dist(fix,A(sg)),along=D-dist(fix,B(sg)); /* along>0: ya pasó la salida hacia la meta */
+  let st,title,big,help;
+  if(dS>2000){st='far';title='Dirígete a la salida de '+sg.name;big=mOrKm(dS);help='Cuando estés a menos de 200 m te guío para arrancar en el punto ideal.'}
+  else if(along>15&&dS>(sg.gate_radius_m||40)+10&&dS<500){st='over';title='Te pasaste la salida';big='+'+Math.round(dS)+' m';help='El tiempo no arrancó. Devuélvete y entra de nuevo desde unos 20 m antes de '+sg.start_name+'.'}
+  else if(dS>200){st='far';title='Acercándote a la salida';big=mOrKm(dS);help='Sigue hacia '+sg.start_name+'.'}
+  else if(dS>60){st='near';title='Prepárate';big=Math.round(dS)+' m';help='Reduce y ponte en posición. Lo ideal es arrancar a ritmo desde 10 a 20 m antes.'}
+  else if(dS>25){st='close';title='Casi en el punto ideal';big=Math.round(dS)+' m';help='Sigue derecho: el tiempo arranca solo al cruzar la línea de salida.'}
+  else{st='ideal';title='¡Punto ideal! Dale';big=Math.round(dS)+' m';help='Cruza la salida y el reloj arranca solo.'}
+  if(acc>15)help+=' Señal GPS ±'+Math.round(acc)+' m: la distancia puede variar.';
+  const pos=st==='over'?Math.min(100,80+dS/500*20):Math.max(0,80-Math.min(dS,200)/200*80);
+  const el=$('appr');el.hidden=false;el.className='appr '+st;$('apT').textContent=title;$('apD').textContent=big;$('apH').textContent=help;$('apK').style.left=pos+'%';
+  if(st!==apState){if((st==='ideal'||st==='over')&&navigator.vibrate)navigator.vibrate(st==='ideal'?[120,60,120]:[400]);apState=st}
+}
 
 /* Métricas a partir del recorrido */
 function metrics(tr,sec){
@@ -406,7 +439,7 @@ $('on').onclick=()=>{
   keepAwake();prev=null;gates={};fixTimes=[];progress=0;$('prog').style.width='0';$('on').disabled=true;$('off').disabled=false;
   setPhase('armed','GPS activo. El reloj arranca solo al cruzar la salida'+(segPick==='auto'?' de cualquier segmento.':'.'));
 };
-$('off').onclick=()=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;try{lock&&lock.release()}catch(e){}cancelAnimationFrame(raf);const was=phase;active=null;ls.set('tp.live',null);renderSegChips();$('on').disabled=false;$('off').disabled=true;setPhase('idle',was==='run'?'Pasada anulada.':'GPS detenido.')};
+$('off').onclick=()=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;try{lock&&lock.release()}catch(e){}cancelAnimationFrame(raf);const was=phase;active=null;$('appr').hidden=true;apState='';ls.set('tp.live',null);renderSegChips();$('on').disabled=false;$('off').disabled=true;setPhase('idle',was==='run'?'Pasada anulada.':'GPS detenido.')};
 
 /* ===== Sincronización: pendientes se suben con sesión y señal ===== */
 async function sync(){

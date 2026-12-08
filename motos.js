@@ -1,0 +1,30 @@
+/* Catálogo de motos: marca -> referencias. La Kove 450 RR va destacada al inicio del selector. */
+window.MOTOS = {
+  "Kove": ["450 RR","450 Rally","450 Rally Pro","800X","800X Pro","500X","321R","321RR","321X","250X","Sport 450"],
+  "AKT": ["NKD 125","Special 110","Flex 125","Dynamic Pro 125","CR4 125","CR4 162","CR5 180","TT 125","TT DS 150","TTR 200","TTX 180","RTX 150","Jet 5 150","Jet 4","Dynamic RS 125","EVO NE 110","AK 200 DS","XM 200","650 Twin"],
+  "Aprilia": ["RS 457","RS 660","Tuono 660","Tuareg 660","RSV4","Tuono V4","SR GT 200","SX 125"],
+  "Auteco Victory": ["Advance R 125","Bomber 125","MRX 150","MRX 125","Nitro 125","Switch 125","ONE 100","Combat 100","Black 125","Venom 400"],
+  "Bajaj": ["Boxer CT 100","Boxer S","Platino 100","Platino 125","Discover 125","Pulsar NS 125","Pulsar NS 160","Pulsar NS 200","Pulsar N160","Pulsar N250","Pulsar RS 200","Pulsar 180","Pulsar 220F","Dominar 250","Dominar 400"],
+  "Benelli": ["TNT 135","TNT 15","180S","302S","TRK 251","TRK 502","TRK 502X","TRK 702","Leoncino 250","Leoncino 500","752S","Imperiale 400"],
+  "BMW": ["G 310 R","G 310 GS","F 750 GS","F 800 GS","F 900 R","F 900 XR","F 900 GS","R 1250 GS","R 1300 GS","R 1250 RT","S 1000 R","S 1000 RR","M 1000 RR","R nineT","R 18"],
+  "CFMoto": ["150NK","250NK","300NK","300SR","450NK","450SR","450MT","650NK","650MT","700CL-X","800MT","800NK"],
+  "Ducati": ["Monster","Monster SP","Scrambler Icon","Scrambler Full Throttle","Multistrada V2","Multistrada V4","DesertX","Hypermotard 950","Hypermotard 698 Mono","Panigale V2","Panigale V4","Streetfighter V2","Streetfighter V4","Diavel V4"],
+  "GasGas": ["EC 250","EC 300","MC 250F","MC 450F","SM 700","ES 700"],
+  "Harley-Davidson": ["X 440","X 350","Nightster","Sportster S","Street Bob","Fat Bob","Fat Boy","Low Rider S","Breakout","Pan America 1250","Road King","Street Glide","Road Glide"],
+  "Hero": ["Eco Deluxe","Splendor","Hunk 160R","Hunk 160R 4V","Xpulse 200","Xpulse 200 4V","Xtreme 160R","Ignitor 125","Dash 110"],
+  "Honda": ["CB 125F","CB 160F","CB 190R","CB 300F","CB 300R","CB 500F","CB 500 Hornet","CB 650R","CB 750 Hornet","CBR 250RR","CBR 500R","CBR 650R","CBR 600RR","CBR 1000RR-R","XR 150L","XR 190L","XRE 300","XR 300L Tornado","CRF 250L","CRF 300L","CRF 300 Rally","CRF 450R","NX 500","XL 750 Transalp","CRF 1100L Africa Twin","Wave 110","Navi","Dio","PCX 160","ADV 160","X-ADV","Rebel 500","Rebel 1100"],
+  "Husqvarna": ["Svartpilen 125","Svartpilen 401","Vitpilen 401","Svartpilen 801","Vitpilen 801","Norden 901","701 Enduro","701 Supermoto","FE 350","FE 450","TE 300"],
+  "Kawasaki": ["Z400","Z500","Z650","Z900","Z H2","Ninja 400","Ninja 500","Ninja 650","Ninja ZX-4RR","Ninja ZX-6R","Ninja ZX-10R","Ninja H2","Versys 300","Versys 650","Versys 1000","KLR 650","KLX 230","KLX 300","KX 250","KX 450","Vulcan S","Eliminator 500"],
+  "KTM": ["Duke 200","Duke 250","Duke 390","Duke 790","Duke 890","Duke 990","1390 Super Duke R","RC 200","RC 390","390 Adventure","790 Adventure","890 Adventure","1290 Super Adventure","690 SMC R","690 Enduro R","EXC 300","EXC-F 350","EXC-F 450","SX-F 450"],
+  "Moto Guzzi": ["V7","V85 TT","V100 Mandello","Stelvio"],
+  "MV Agusta": ["Brutale 800","Dragster 800","F3 800","Superveloce","Enduro Veloce","Lucky Explorer 5.5"],
+  "Royal Enfield": ["Hunter 350","Classic 350","Meteor 350","Bullet 350","Scram 411","Himalayan 411","Himalayan 450","Guerrilla 450","Interceptor 650","Continental GT 650","Super Meteor 650","Shotgun 650","Bear 650"],
+  "Suzuki": ["AX4","Best 125","GN 125","Gixxer 150","Gixxer 250","Gixxer SF 250","DR 150","DR 200","DR 650","V-Strom 250","V-Strom 650","V-Strom 800DE","V-Strom 1050","GSX-S 750","GSX-S 1000","GSX-8S","GSX-8R","GSX-R 600","GSX-R 750","GSX-R 1000","Hayabusa","Burgman 125","Address 110"],
+  "Triumph": ["Speed 400","Scrambler 400 X","Trident 660","Tiger Sport 660","Street Triple 765","Speed Triple 1200","Tiger 850 Sport","Tiger 900","Tiger 1200","Bonneville T100","Bonneville T120","Scrambler 900","Scrambler 1200","Daytona 660","Rocket 3"],
+  "TVS": ["Sport 100","Raider 125","Apache RTR 160","Apache RTR 160 4V","Apache RTR 180","Apache RTR 200 4V","Apache RR 310","Apache RTR 310","Ronin 225","Ntorq 125"],
+  "UM": ["DSR Adventure 200","Renegade Sport 200","Xtreet 200","Nitrox 200"],
+  "Voge": ["300R","300AC","300 Rally","500DS","525DSX","650DS","900DSX"],
+  "Yamaha": ["YBR 125","FZ 2.0","FZ 25","FZ-S","MT-03","MT-07","MT-09","MT-10","MT-15","R15","R3","R7","R9","R1","XTZ 125","XTZ 150","XTZ 250","Ténéré 700","Tracer 7","Tracer 9","WR 250F","WR 450F","YZ 250F","YZ 450F","NMAX 155","XMAX 300","Crypton","BWS 125","XSR 155","XSR 700","XSR 900"],
+  "Zontes": ["ZT125 U","ZT155 U","ZT310 R","ZT310 T","ZT350 T","ZT350 GK","ZT703 F"]
+};
+window.MOTO_DESTACADA = {marca:"Kove", modelo:"450 RR"};

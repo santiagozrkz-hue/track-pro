@@ -2,98 +2,385 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6c400">
-<title>Track Pro · GPS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111316">
+<title>Track Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--asph:#22262b;--yel:#f6c400;--red:#d7262e;--ok:#3ad07a}
-*{box-sizing:border-box}
+:root{--bg:#111316;--bg2:#1a1d21;--bg3:#24282d;--ink:#f3f4f5;--mut:#9aa1a8;--line:#2f343a;--yel:#f6c400;--hot:#ff5a1f;--ok:#2fd47a;--red:#ff3b3b}
+*{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:var(--asph);color:#fff;font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column}
-header{background:var(--yel);color:#16191c;padding:14px 16px}
-h1{margin:0;font-size:24px;line-height:1.1}
-main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
-.clock{font-weight:800;font-size:clamp(56px,20vw,110px);line-height:1;font-variant-numeric:tabular-nums}
-.state{display:flex;gap:10px;align-items:center;font-size:18px}
-.dot{width:14px;height:14px;border-radius:50%;background:#8a9096;flex:none}
-.dot.arm{background:var(--yel)}.dot.run{background:var(--ok)}
-.gps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:14px;color:#c9cdd1}
-.gps b{display:block;color:#fff;font-size:20px;font-variant-numeric:tabular-nums}
-button,select,input{font:inherit;font-size:17px;min-height:48px;border-radius:10px;padding:8px 14px}
-button{font-weight:700;border:0;background:var(--ok);color:#10221a}
-button.sec{background:transparent;color:#fff;border:1.5px solid #8a9096}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:8px 4px;border-bottom:1px solid #3a4046}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-.warn{background:#3a2a10;border-radius:10px;padding:10px 12px;font-size:15px;display:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.big{font-family:"Saira Condensed",Saira,sans-serif;letter-spacing:-.01em;margin:0}
+h2{font-size:28px;line-height:1.05}
+h3{font-size:20px}
+.pad{padding:16px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:720px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px;min-height:46px;border-radius:12px;padding:8px 14px;color:var(--ink)}
+button{font-weight:700;border:0;background:var(--yel);color:#111;cursor:pointer}
+button.sec{background:var(--bg3);color:var(--ink)}
+button.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+button.hot{background:var(--hot);color:#fff}
+button:disabled{opacity:.4}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+select,input{background:var(--bg2);border:1.5px solid var(--line);width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.card{background:var(--bg2);border-radius:16px;padding:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.view{display:none}
+.view.on{display:block}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#0b0c0e;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav.tabs a{display:grid;place-items:center;gap:2px;padding:8px 0 10px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--yel)}
+/* hero */
+.hero{position:relative;height:210px;background:linear-gradient(#1c2a3a,#111316)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .ttl{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;align-items:start}
+.ttl h1{font-size:30px;line-height:1}
+.ttl small{display:block;color:#c9d2da;font-size:14px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#0009;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:#8a9096}
+.dot.arm{background:var(--yel)}.dot.run{background:var(--ok);box-shadow:0 0 0 4px #2fd47a33}
+.clock{font-family:"Saira Condensed";font-weight:800;font-size:clamp(76px,24vw,132px);line-height:.95;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0 4px}
+.state{text-align:center;color:var(--mut);min-height:3em}
+.bar{height:10px;border-radius:99px;background:var(--bg3);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yel),var(--hot));transition:width .5s}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--bg2);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.stats b{display:block;font-family:"Saira Condensed";font-size:28px;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.moto{display:flex;gap:14px;align-items:center}
+.moto svg{width:96px;height:60px;flex:none}
+.moto b{font-family:"Saira Condensed";font-size:22px;display:block;line-height:1.1}
+.feat{border:1.5px solid var(--hot);background:linear-gradient(135deg,#ff5a1f22,transparent)}
+.badge{display:inline-block;font-size:12px;font-weight:700;background:var(--hot);color:#fff;border-radius:99px;padding:1px 8px;white-space:nowrap}
+/* ranking */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:12px 0 16px}
+.pod{background:var(--bg2);border-radius:16px 16px 6px 6px;text-align:center;padding:12px 6px}
+.pod .av{margin:0 auto 6px}
+.pod b{display:block;font-family:"Saira Condensed";font-size:24px;font-variant-numeric:tabular-nums}
+.pod .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod.p1{padding-top:22px;background:linear-gradient(#f6c40033,var(--bg2));border-top:3px solid var(--yel)}
+.pod.p2{border-top:3px solid #c9d2da}.pod.p3{border-top:3px solid #d08a4a}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#111;flex:none;font-family:"Saira Condensed";font-size:22px}
+.list{display:grid;gap:8px}
+.li{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px 12px}
+.li .pos{font-family:"Saira Condensed";font-size:24px;width:1.4em;text-align:center;color:var(--mut)}
+.li .t{text-align:right;font-family:"Saira Condensed";font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.li .t small{display:block;font-family:Saira;font-size:12px;color:var(--mut)}
+.li.me{outline:2px solid var(--yel)}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;color:var(--mut);padding:24px 8px}
+.seg{display:flex;background:var(--bg2);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
+.seg button{flex:1;background:transparent;color:var(--mut);min-height:40px}
+.seg button.on{background:var(--bg3);color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 16px;border-radius:12px;display:none;z-index:20;font-weight:600;max-width:90vw}
+#toast.on{display:block}
+.auth{max-width:420px;margin:0 auto;display:grid;gap:12px}
+.warn{background:#3a2a10;color:#ffd98a;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
+.quick{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.quick button{flex:none}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
-<header><h1>Alto del Vino → La Vega</h1></header>
-<main>
-  <div class="row"><label for="who">Piloto</label><input id="who" value="Santiago" maxlength="30" style="flex:1;min-width:8em"></div>
-  <div class="clock" id="clock">0:00.0</div>
-  <div class="state"><span class="dot" id="dot"></span><span id="state">Pulsa «Activar GPS» antes de llegar al Alto del Vino.</span></div>
-  <div class="gps"><div>Velocidad<b id="v">–</b></div><div>A la salida<b id="dS">–</b></div><div>A la llegada<b id="dF">–</b></div></div>
-  <div class="warn" id="warn"></div>
-  <div class="row"><button id="on">Activar GPS</button><button class="sec" id="off" disabled>Detener</button></div>
-  <h2 style="margin:8px 0 0;font-size:20px">Mis pasadas</h2>
-  <table id="log"></table>
-</main>
+
+<!-- CORRER -->
+<section class="view" id="v-correr">
+  <div class="hero">
+    <svg id="route" aria-hidden="true"></svg>
+    <div class="ttl"><div><h1>Alto del Vino → La Vega</h1><small>Tramo 1 · Cundinamarca</small></div><span class="chip"><span class="dot" id="dot"></span><span id="chipT">En espera</span></span></div>
+  </div>
+  <div class="pad wrap">
+    <div class="clock" id="clock">0:00.0</div>
+    <div class="state" id="state">Pulsa «Activar GPS» antes de llegar al Alto del Vino y deja la pantalla encendida.</div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="row small mut"><span class="grow">Alto del Vino</span><span>La Vega</span></div>
+    <div class="stats"><div>Velocidad<b id="v">–</b>km/h</div><div>A la salida<b id="dS">–</b></div><div>A la llegada<b id="dF">–</b></div></div>
+    <div class="warn" id="warn"></div>
+    <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
+    <div class="card moto" id="motoCard"></div>
+    <h3 style="margin:22px 0 10px">Mis últimas pasadas</h3>
+    <div class="list" id="mine"></div>
+  </div>
+</section>
+
+<!-- RANKING -->
+<section class="view" id="v-ranking">
+  <div class="pad wrap">
+    <h2>Ranking del tramo</h2>
+    <p class="mut small" style="margin:4px 0 0">Mejor tiempo de cada piloto entre tú y tus amigos.</p>
+    <div class="seg" id="rkSeg"><button data-f="all" class="on">Todas las motos</button><button data-f="kove">Solo Kove 450 RR</button></div>
+    <div class="podium" id="podium"></div>
+    <div class="list" id="rank"></div>
+    <h3 style="margin:24px 0 10px">Actividad de amigos</h3>
+    <div class="list" id="feed"></div>
+  </div>
+</section>
+
+<!-- AMIGOS -->
+<section class="view" id="v-amigos">
+  <div class="pad wrap">
+    <h2>Amigos</h2>
+    <form class="row" id="findForm" style="margin:12px 0">
+      <input class="grow" id="findQ" placeholder="Buscar por usuario, ej. camilo" aria-label="Buscar piloto" autocomplete="off" style="width:auto">
+      <button type="submit">Buscar</button>
+    </form>
+    <div class="list" id="found"></div>
+    <h3 style="margin:20px 0 10px">Solicitudes</h3>
+    <div class="list" id="reqs"></div>
+    <h3 style="margin:20px 0 10px">Mis amigos</h3>
+    <div class="list" id="friends"></div>
+  </div>
+</section>
+
+<!-- PERFIL -->
+<section class="view" id="v-perfil">
+  <div class="pad wrap" id="perfilBox"></div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <a href="#correr" data-v="correr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6"/></svg>Correr</a>
+  <a href="#ranking" data-v="ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 20V11h4v9M13 20V5h4v15"/></svg>Ranking</a>
+  <a href="#amigos" data-v="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c1.8.7 3 2.6 3.5 5.5"/></svg>Amigos</a>
+  <a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></svg>Perfil</a>
+</nav>
+<div id="toast" role="status"></div>
+
+<script src="motos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
+/* ===== Configuración ===== */
+const SUPA_URL='https://ffkvzloccwwdgrnigrad.supabase.co', SUPA_KEY='sb_publishable_awKT7HrxBnCb78h3DjW4NQ_FEOPBprl';
+const SEG='vino-lavega';
 const START={lat:4.873500,lon:-74.293028}, FINISH={lat:4.986528,lon:-74.326194};
-const R_GATE=40;            /* m: radio de cada puerta */
-const MAX_ACC=30;           /* m: se ignoran lecturas peores */
-const KEY='trackpro.gps.v1';
+const R_GATE=40, MAX_ACC=30;
+
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=s=>{const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
-const dist=(a,b)=>{const R=6371000,toR=Math.PI/180,dLa=(b.lat-a.lat)*toR,dLo=(b.lon-a.lon)*toR;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-let runs=[];try{runs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(runs))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=+s;const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
+const dist=(a,b)=>{const R=6371000,k=Math.PI/180,dLa=(b.lat-a.lat)*k,dLo=(b.lon-a.lon)*k;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const D_TOTAL=dist(START,FINISH);
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)};
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const av=(name,size)=>'<span class="av" style="background:hsl('+hue(name)+' 80% 62%)'+(size?';width:'+size+'px;height:'+size+'px':'')+'">'+esc((name||'?').trim().charAt(0).toUpperCase())+'</span>';
+const isKove=(b,m)=>b===MOTO_DESTACADA.marca&&m===MOTO_DESTACADA.modelo;
+const motoTxt=p=>p&&p.moto_brand?(p.moto_brand+' '+(p.moto_model||'')).trim():'Sin moto';
+const ago=ts=>{const d=(Date.now()-new Date(ts))/1000;if(d<3600)return 'hace '+Math.max(1,Math.round(d/60))+' min';if(d<86400)return 'hace '+Math.round(d/3600)+' h';return new Date(ts).toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
 
+/* ===== Supabase ===== */
+const configured=!SUPA_URL.startsWith('__');
+const sb=configured&&window.supabase?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
+let me=null, profile=ls.get('tp.profile',null);
+
+/* ===== Moto SVG ===== */
+function bikeSvg(col){return '<svg viewBox="0 0 96 60" aria-hidden="true"><circle cx="20" cy="42" r="14" fill="none" stroke="#e9ecef" stroke-width="5"/><circle cx="76" cy="42" r="14" fill="none" stroke="#e9ecef" stroke-width="5"/><circle cx="20" cy="42" r="4" fill="#e9ecef"/><circle cx="76" cy="42" r="4" fill="#e9ecef"/><path d="M20 42 L38 24 L60 24 L76 42" fill="none" stroke="#6b737b" stroke-width="4" stroke-linejoin="round"/><path d="M34 24 L44 12 L66 14 L74 24 L58 30 L40 30Z" fill="'+col+'"/><path d="M62 14 L70 6 L78 8" fill="none" stroke="#e9ecef" stroke-width="3" stroke-linecap="round"/><path d="M40 30 L52 42 L62 30" fill="#3a3f45"/><path d="M24 22 L40 20" stroke="'+col+'" stroke-width="5" stroke-linecap="round"/></svg>'}
+function renderMotoCard(){
+  const p=profile||{};const k=isKove(p.moto_brand,p.moto_model);
+  $('motoCard').className='card moto'+(k?' feat':'');
+  $('motoCard').innerHTML=bikeSvg(k?'#ff5a1f':'#f6c400')+'<div class="grow"><span class="small mut">Tu moto</span><b>'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'<a href="#perfil" class="small" style="color:var(--yel)">Elegir moto</a>')+'</div>';
+}
+
+/* ===== Route hero ===== */
+const svg=$('route');let progress=0;
+function drawRoute(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const pts=[];const N=80;for(let i=0;i<=N;i++){const f=i/N;pts.push([W*.06+W*.88*f,H*.5+H*.32*f+Math.sin(f*Math.PI*5)*H*.1*(1-f*.3)])}
+  const d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  let mtn='';[['#2b3f55',.38],['#22324a',.5],['#1b2638',.62]].forEach(([c,y],k)=>{let p='M0 '+H;for(let i=0;i<=10;i++)p+=' L'+(W*i/10)+' '+(H*y+Math.sin(i*1.7+k*2)*H*.08-(10-i)*H*.012);mtn+='<path d="'+p+' L'+W+' '+H+'Z" fill="'+c+'"/>'});
+  const c=pts[Math.round(Math.min(1,Math.max(0,progress))*N)];
+  svg.innerHTML=mtn+'<path d="'+d+'" stroke="#0a0b0d" stroke-width="22" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="#3a3f45" stroke-width="18" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="#f6c400" stroke-width="2" stroke-dasharray="9 8" fill="none"/>'+
+   '<g transform="translate('+pts[0][0]+' '+pts[0][1]+')"><line y1="-30" y2="10" stroke="#2fd47a" stroke-width="4"/><path d="M0-30 L18-24 L0-18Z" fill="#2fd47a"/></g>'+
+   '<g transform="translate('+pts[N][0]+' '+pts[N][1]+')"><line y1="-30" y2="10" stroke="#fff" stroke-width="4"/>'+[0,1,2,3,4,5].map(i=>'<rect x="'+(i%3)*6+'" y="'+(-30+Math.floor(i/3)*6)+'" width="6" height="6" fill="'+((i+Math.floor(i/3))%2?'#fff':'#111')+'"/>').join('')+'</g>'+
+   '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="9" fill="#ff5a1f" stroke="#fff" stroke-width="3"/>';
+}
+new ResizeObserver(drawRoute).observe(svg);
+
+/* ===== GPS timing (puertas por aproximación máxima) ===== */
 let watch=null,phase='idle',tStart=0,km=0,prev=null,gate=null,raf=0,lock=null;
-function setPhase(p,msg){phase=p;$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('state').textContent=msg}
+function setPhase(p,msg){phase=p;$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg}
 function warn(m){$('warn').style.display=m?'block':'none';$('warn').textContent=m||''}
-
-/* Puerta por aproximación máxima: dentro del radio se busca la lectura más cercana al punto;
-   cuando la distancia vuelve a crecer, el cruce es el instante de esa lectura (interpolado). */
 function gateCheck(g,fix,d){
-  if(!gate||gate.g!==g){if(d<=R_GATE)gate={g,best:{t:fix.t,d},prevT:prev&&prev.t};return null}
+  if(!gate||gate.g!==g){if(d<=R_GATE)gate={g,best:{t:fix.t,d}};return null}
   if(d<gate.best.d){gate.best={t:fix.t,d};return null}
   if(d>gate.best.d+5||d>R_GATE){const t=gate.best.t;gate=null;return t}
   return null;
 }
+const mOrKm=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km';
 function onFix(p){
   const c=p.coords;if(c.accuracy>MAX_ACC){warn('Señal GPS débil (±'+Math.round(c.accuracy)+' m). Esperando mejor señal…');return}
   warn('');const fix={lat:c.latitude,lon:c.longitude,t:p.timestamp/1000};
   const dS=dist(fix,START),dF=dist(fix,FINISH);
-  $('dS').textContent=dS<1000?Math.round(dS)+' m':(dS/1000).toFixed(1)+' km';
-  $('dF').textContent=dF<1000?Math.round(dF)+' m':(dF/1000).toFixed(1)+' km';
-  const sp=c.speed!=null?c.speed*3.6:(prev?dist(prev,fix)/Math.max(.5,fix.t-prev.t)*3.6:0);$('v').textContent=Math.round(sp)+' km/h';
-  if(phase==='armed'){const t=gateCheck('S',fix,dS);if(t!==null&&dF<dist(START,FINISH)+300){tStart=t;km=0;setPhase('run','Cruzaste el Alto del Vino. Cronometrando…');tick()}}
-  else if(phase==='run'){if(prev)km+=dist(prev,fix)/1000;const t=gateCheck('F',fix,dF);if(t!==null)finish(t-tStart)}
+  $('dS').textContent=mOrKm(dS);$('dF').textContent=mOrKm(dF);
+  const sp=c.speed!=null?c.speed*3.6:(prev?dist(prev,fix)/Math.max(.5,fix.t-prev.t)*3.6:0);$('v').textContent=Math.round(sp);
+  if(phase==='armed'){const t=gateCheck('S',fix,dS);if(t!==null&&dF<D_TOTAL+300){tStart=t;km=0;setPhase('run','Cruzaste el Alto del Vino. ¡Cronometrando!');tick()}}
+  else if(phase==='run'){if(prev)km+=dist(prev,fix)/1000;progress=Math.max(progress,1-dF/D_TOTAL);$('prog').style.width=(progress*100).toFixed(1)+'%';drawRoute();const t=gateCheck('F',fix,dF);if(t!==null)finish(t-tStart)}
   prev=fix;
 }
 function tick(){cancelAnimationFrame(raf);const f=()=>{if(phase!=='run')return;$('clock').textContent=fmt(Date.now()/1000-tStart);raf=requestAnimationFrame(f)};f()}
-function finish(sec){
-  sec=Math.round(sec*10)/10;$('clock').textContent=fmt(sec);
-  runs.unshift({u:$('who').value.trim()||'Piloto',sec,km:Math.round(km*100)/100,at:Date.now()});save();render();
-  setPhase('armed','Llegada detectada: '+fmt(sec)+'. Guardado. Listo para otra pasada.');
+async function finish(sec){
+  sec=Math.round(sec*10)/10;$('clock').textContent=fmt(sec);progress=1;drawRoute();$('prog').style.width='100%';
+  const run={seg:SEG,sec,km:Math.round(km*100)/100,moto:motoTxt(profile),at:new Date().toISOString()};
+  const pend=ls.get('tp.pending',[]);pend.push(run);ls.set('tp.pending',pend);
+  setPhase('armed','Llegada: '+fmt(sec)+'. Guardado. Listo para otra pasada.');
+  await sync();renderMine();
 }
-function render(){$('log').innerHTML=runs.length?runs.map(r=>'<tr><td>'+new Date(r.at).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(r.u)+'</td><td class="n">'+fmt(r.sec)+'</td><td class="n">'+r.km.toFixed(1)+' km · '+(r.km/(r.sec/3600)).toFixed(0)+' km/h</td></tr>').join(''):'<tr><td>Aún no hay pasadas.</td></tr>'}
 async function keepAwake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watch!==null)keepAwake()});
 $('on').onclick=()=>{
   if(!('geolocation' in navigator)){warn('Este navegador no da acceso al GPS.');return}
   watch=navigator.geolocation.watchPosition(onFix,e=>warn('No se pudo leer el GPS: '+e.message+'. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:0,timeout:15000});
-  keepAwake();prev=null;gate=null;$('on').disabled=true;$('off').disabled=false;
-  setPhase('armed','GPS activo. El reloj arranca solo al pasar por el Alto del Vino. Deja la pantalla encendida.');
+  keepAwake();prev=null;gate=null;progress=0;$('prog').style.width='0';$('on').disabled=true;$('off').disabled=false;
+  setPhase('armed','GPS activo. El reloj arranca solo en el letrero del Alto del Vino.');
 };
 $('off').onclick=()=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;try{lock&&lock.release()}catch(e){}cancelAnimationFrame(raf);$('on').disabled=false;$('off').disabled=true;setPhase('idle',phase==='run'?'Pasada anulada.':'GPS detenido.')};
-render();
+
+/* ===== Sync: pasadas pendientes se suben cuando hay sesión y señal ===== */
+async function sync(){
+  const pend=ls.get('tp.pending',[]);if(!sb||!me||!pend.length)return;
+  const {error}=await sb.from('runs').insert(pend.map(r=>({segment:r.seg,sec:r.sec,km:r.km,moto:r.moto,created_at:r.at})));
+  if(!error){ls.set('tp.pending',[]);toast(pend.length+' pasada(s) subidas al ranking')}
+}
+window.addEventListener('online',sync);
+
+async function renderMine(){
+  let rows=ls.get('tp.pending',[]).map(r=>({sec:r.sec,km:r.km,created_at:r.at,pend:true}));
+  if(sb&&me){const {data}=await sb.from('runs').select('id,sec,km,created_at').eq('user_id',me.id).order('created_at',{ascending:false}).limit(10);rows=rows.concat(data||[])}
+  $('mine').innerHTML=rows.length?rows.map(r=>'<div class="li"><div class="grow"><div class="nm">'+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+' · '+(+r.km).toFixed(1)+' km · '+(r.km&&r.sec?Math.round(r.km/(r.sec/3600)):'–')+' km/h'+(r.pend?' · pendiente de subir':'')+'</div></div></div>').join(''):'<div class="empty">Aún no tienes pasadas. ¡La primera bajada te espera!</div>';
+}
+
+/* ===== Ranking ===== */
+let rkFilter='all';
+$('rkSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkFilter=b.dataset.f;[...$('rkSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderRanking()};
+async function renderRanking(){
+  if(!needAuth('podium'))return;
+  const {data,error}=await sb.from('runs').select('id,user_id,sec,km,moto,created_at,profiles(username,name,moto_brand,moto_model)').eq('segment',SEG).order('sec').limit(500);
+  if(error){$('rank').innerHTML='<div class="empty">No se pudo cargar el ranking.</div>';return}
+  const best={};(data||[]).forEach(r=>{if(rkFilter==='kove'&&!(r.moto||'').startsWith('Kove 450 RR'))return;if(!best[r.user_id])best[r.user_id]=r});
+  const rows=Object.values(best).sort((a,b)=>a.sec-b.sec);
+  const nm=r=>r.profiles?.name||r.profiles?.username||'Piloto';
+  const top=[rows[1],rows[0],rows[2]];
+  $('podium').innerHTML=rows.length?top.map((r,i)=>r?'<div class="pod p'+[2,1,3][i]+'">'+av(nm(r),i===1?56:44)+'<div class="n">'+esc(nm(r))+'</div><b>'+fmt(r.sec)+'</b><div class="sub">'+esc(r.moto||'')+'</div></div>':'<div></div>').join(''):'';
+  $('rank').innerHTML=rows.length?rows.map((r,i)=>'<div class="li'+(r.user_id===me.id?' me':'')+'"><span class="pos">'+(i+1)+'</span>'+av(nm(r))+'<div class="grow"><div class="nm">'+esc(nm(r))+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div><div class="sub">@'+esc(r.profiles?.username||'')+' · '+esc(r.moto||'')+'</div></div><div class="t">'+fmt(r.sec)+'<small>'+(r.km?Math.round(r.km/(r.sec/3600))+' km/h':'')+'</small></div></div>').join(''):'<div class="empty">Todavía no hay tiempos. Agrega amigos y haz la primera bajada.</div>';
+  const feed=(data||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).filter(r=>r.user_id!==me.id).slice(0,15);
+  $('feed').innerHTML=feed.length?feed.map(r=>'<div class="li">'+av(nm(r))+'<div class="grow"><div class="nm">'+esc(nm(r))+' bajó en '+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div></div>').join(''):'<div class="empty">Cuando tus amigos hagan pasadas, aparecen aquí.</div>';
+}
+const isKoveTxt=t=>(t||'').startsWith('Kove 450 RR');
+
+/* ===== Amigos ===== */
+async function renderFriends(){
+  if(!needAuth('reqs'))return;
+  const {data}=await sb.from('friendships').select('id,status,requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model)');
+  const all=data||[];
+  const inc=all.filter(f=>f.status==='pending'&&f.addressee===me.id);
+  const out=all.filter(f=>f.status==='pending'&&f.requester===me.id);
+  const acc=all.filter(f=>f.status==='accepted');
+  const person=(p,btns)=>'<div class="li">'+av(p.name||p.username)+'<div class="grow"><div class="nm">'+esc(p.name||p.username)+'</div><div class="sub">@'+esc(p.username)+' · '+esc(motoTxt(p))+'</div></div>'+btns+'</div>';
+  $('reqs').innerHTML=(inc.map(f=>person(f.req,'<button data-acc="'+f.id+'">Aceptar</button><button class="sec" data-del="'+f.id+'">✕</button>')).join('')+out.map(f=>person(f.add,'<span class="small mut">Enviada</span>')).join(''))||'<div class="empty">No tienes solicitudes pendientes.</div>';
+  $('friends').innerHTML=acc.length?acc.map(f=>person(f.requester===me.id?f.add:f.req,'<button class="ghost" data-del="'+f.id+'" aria-label="Quitar amigo">Quitar</button>')).join(''):'<div class="empty">Busca a tus amigos por su usuario para empezar a comparar tiempos.</div>';
+}
+$('findForm').onsubmit=async e=>{e.preventDefault();if(!needAuth('found'))return;
+  const q=$('findQ').value.trim().replace(/^@/,'');if(q.length<2)return;
+  const {data}=await sb.from('profiles').select('id,username,name,moto_brand,moto_model').ilike('username','%'+q.replace(/[%_]/g,'')+'%').neq('id',me.id).limit(10);
+  $('found').innerHTML=(data||[]).length?data.map(p=>'<div class="li">'+av(p.name||p.username)+'<div class="grow"><div class="nm">'+esc(p.name||p.username)+'</div><div class="sub">@'+esc(p.username)+' · '+esc(motoTxt(p))+'</div></div><button data-add="'+esc(p.id)+'">Agregar</button></div>').join(''):'<div class="empty">No encontré a nadie con ese usuario.</div>';
+};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!sb||!me)return;
+  if(b.dataset.add){const {error}=await sb.from('friendships').insert({requester:me.id,addressee:b.dataset.add});toast(error?(error.code==='23505'?'Ya existe una solicitud con esa persona':'No se pudo enviar'):'Solicitud enviada');b.disabled=true;renderFriends()}
+  if(b.dataset.acc){await sb.from('friendships').update({status:'accepted'}).eq('id',b.dataset.acc);toast('¡Ahora son amigos!');renderFriends()}
+  if(b.dataset.del){await sb.from('friendships').delete().eq('id',b.dataset.del);renderFriends()}
+});
+
+/* ===== Perfil y moto ===== */
+function brandOpts(sel){const ks=Object.keys(MOTOS).sort((a,b)=>a==='Kove'?-1:b==='Kove'?1:a.localeCompare(b));return '<option value="">Elige marca</option>'+ks.map(k=>'<option'+(k===sel?' selected':'')+'>'+esc(k)+'</option>').join('')+'<option value="__otra"'+(sel&&!MOTOS[sel]?' selected':'')+'>Otra marca</option>'}
+function modelOpts(b,sel){const l=MOTOS[b]||[];return '<option value="">Elige referencia</option>'+l.map(m=>'<option'+(m===sel?' selected':'')+'>'+esc(m)+(b==='Kove'&&m==='450 RR'?' ★':'')+'</option>').join('')+'<option value="__otra"'+(sel&&b&&MOTOS[b]&&!l.includes(sel)?' selected':'')+'>Otra referencia</option>'}
+function renderPerfil(){
+  const box=$('perfilBox');
+  if(!sb){box.innerHTML='<h2>Perfil</h2><p class="mut">La conexión con el servidor aún no está configurada.</p>';return}
+  if(!me){box.innerHTML=authHtml();bindAuth();return}
+  const p=profile||{};
+  box.innerHTML='<div class="row" style="margin-bottom:14px">'+av(p.name||p.username||'?',64)+'<div class="grow"><h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut">@'+esc(p.username||'')+'</div></div></div>'+
+   '<form id="pf" style="display:grid;gap:12px">'+
+   '<label>Nombre<input id="pName" maxlength="40" value="'+esc(p.name||'')+'"></label>'+
+   '<label>Usuario (así te encuentran tus amigos)<input id="pUser" maxlength="20" pattern="[a-z0-9_.]{3,20}" value="'+esc(p.username||'')+'" autocapitalize="none"></label>'+
+   '<div class="card feat"><div class="moto">'+bikeSvg('#ff5a1f')+'<div class="grow"><b>Kove 450 RR</b><span class="small mut">La moto del grupo</span></div><button type="button" class="hot" id="pickKove">Es la mía</button></div></div>'+
+   '<label>Marca<select id="pBrand">'+brandOpts(p.moto_brand)+'</select></label>'+
+   '<input id="pBrandO" placeholder="Escribe la marca" style="display:none" maxlength="30">'+
+   '<label>Referencia<select id="pModel"></select></label>'+
+   '<input id="pModelO" placeholder="Escribe la referencia" style="display:none" maxlength="40">'+
+   '<button type="submit">Guardar perfil</button></form>'+
+   '<button class="ghost" id="logout" style="margin-top:20px;width:100%">Cerrar sesión</button>';
+  const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">Otra referencia</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'');$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
+  if(p.moto_brand&&!MOTOS[p.moto_brand]){$('pBrandO').value=p.moto_brand}
+  upd();if(p.moto_model&&$('pModel').value==='__otra')$('pModelO').value=p.moto_model;
+  $('pBrand').onchange=upd;$('pModel').onchange=()=>{$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
+  $('pickKove').onclick=()=>{$('pBrand').value='Kove';upd();$('pModel').value='450 RR';$('pModelO').style.display='none'};
+  $('pf').onsubmit=async e=>{e.preventDefault();
+    const b=$('pBrand').value==='__otra'?$('pBrandO').value.trim():$('pBrand').value;const m=$('pModel').value==='__otra'?$('pModelO').value.trim():$('pModel').value;
+    const row={id:me.id,name:$('pName').value.trim(),username:$('pUser').value.trim().toLowerCase(),moto_brand:b||null,moto_model:m||null};
+    const {error}=await sb.from('profiles').upsert(row);
+    if(error){toast(error.code==='23505'?'Ese usuario ya está tomado':'No se pudo guardar');return}
+    profile=row;ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard()};
+  $('logout').onclick=async()=>{await sb.auth.signOut();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard()};
+}
+function authHtml(){return '<div class="auth"><h2>Únete a Track Pro</h2><p class="mut" style="margin:0">Crea tu cuenta para agregar amigos y comparar tiempos.</p>'+
+  '<div class="seg" id="aSeg"><button type="button" data-m="up" class="on">Crear cuenta</button><button type="button" data-m="in">Ya tengo cuenta</button></div>'+
+  '<form id="af" style="display:grid;gap:12px"><label id="lUser">Usuario<input id="aUser" maxlength="20" placeholder="ej. santi_kove" autocapitalize="none"></label>'+
+  '<label>Correo<input id="aMail" type="email" required autocomplete="email"></label>'+
+  '<label>Contraseña<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>'+
+  '<button type="submit" id="aBtn">Crear cuenta</button></form><div class="warn" id="aErr"></div></div>'}
+function bindAuth(){
+  let mode='up';
+  $('aSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('aSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('lUser').style.display=mode==='up'?'':'none';$('aBtn').textContent=mode==='up'?'Crear cuenta':'Entrar'};
+  $('af').onsubmit=async e=>{e.preventDefault();const err=m=>{$('aErr').style.display=m?'block':'none';$('aErr').textContent=m||''};err('');
+    const email=$('aMail').value.trim(),password=$('aPass').value;
+    if(mode==='up'){
+      const username=$('aUser').value.trim().toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(username)){err('El usuario debe tener 3 a 20 letras, números, punto o guion bajo.');return}
+      const {data:ex}=await sb.from('profiles').select('id').eq('username',username).maybeSingle();if(ex){err('Ese usuario ya está tomado.');return}
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{username}}});
+      if(error){err(error.message);return}
+      if(!data.session){err('Revisa tu correo para confirmar la cuenta y luego entra.');return}
+      await onSession(data.session,username);
+    }else{
+      const {data,error}=await sb.auth.signInWithPassword({email,password});
+      if(error){err('Correo o contraseña incorrectos.');return}
+      await onSession(data.session);
+    }
+    location.hash='perfil';renderPerfil();toast('¡Bienvenido!')};
+}
+function needAuth(id){
+  if(!sb){$(id).innerHTML='<div class="empty">La conexión con el servidor aún no está configurada.</div>';return false}
+  if(!me){$(id).innerHTML='<div class="empty">Crea tu cuenta en <a href="#perfil" style="color:var(--yel)">Perfil</a> para ver a tus amigos.</div>';return false}
+  return true;
+}
+async function onSession(session,username){
+  me=session?.user||null;if(!me)return;
+  let {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
+  if(!data){const u=username||me.user_metadata?.username||('piloto'+me.id.slice(0,5));const row={id:me.id,username:u,name:u};await sb.from('profiles').upsert(row);data=row}
+  profile=data;ls.set('tp.profile',profile);renderMotoCard();await sync();renderMine();
+}
+
+/* ===== Navegación ===== */
+function route(){
+  const v=(location.hash||'#correr').slice(1);const ok=['correr','ranking','amigos','perfil'].includes(v)?v:'correr';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
+  if(ok==='ranking')renderRanking();if(ok==='amigos')renderFriends();if(ok==='perfil')renderPerfil();if(ok==='correr')drawRoute();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+(async()=>{
+  renderMotoCard();route();renderMine();
+  if(sb){const {data}=await sb.auth.getSession();if(data.session){await onSession(data.session);route()}}
+})();
 }
 </script>
 </body>

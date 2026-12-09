@@ -127,6 +127,8 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .auth{max-width:420px;margin:0 auto;display:grid;gap:12px}
 .linkb{background:none;border:0;color:var(--yel);text-decoration:underline;min-height:36px;padding:4px 0;justify-self:start;font-size:15px}
 .warn.okm{background:#123222;color:#9ff0c0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;color:#e9e9ea}.chk input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--hot)}.chk a,.plink{color:var(--yel)}
+.danger{background:transparent;border:1px solid var(--red);color:var(--red)}
 .warn{background:#3a2a10;color:#ffd98a;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
 .addv{min-height:32px;padding:4px 12px;font-size:13px;border-radius:999px;white-space:nowrap}
 .satl{filter:brightness(.72) saturate(.85) contrast(1.05)}
@@ -323,7 +325,7 @@ footer.credit b{color:var(--ink)}
   <div class="pad wrap" id="perfilBox"></div>
 </section>
 
-<footer class="credit">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
+<footer class="credit">Desarrollada por <b>Santiago Sanabria Idarraga</b><br><a class="plink" href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a></footer>
 <div id="tv" role="dialog" aria-modal="true" aria-label="Videos tutoriales"><div class="bars" id="tvBars"></div>
   <div class="tvh"><span id="tvN"></span><button type="button" id="tvSkip">Saltar</button></div>
   <video id="tvV" playsinline muted preload="auto"></video>
@@ -613,8 +615,11 @@ function showRun(r,p,focusVid){
     '<div class="met"><div>Tiempo<b>'+fmt(r.sec)+'</b></div><div>Distancia<b>'+nf(r.km,2)+' km</b></div><div>Vel. media<b>'+nf(r.avg_kmh)+' km/h</b></div>'+
     '<div>Vel. máxima<b>'+nf(r.max_kmh)+' km/h</b></div><div>Desnivel −<b>'+nf(r.elev_loss_m)+' m</b></div><div>Desnivel +<b>'+nf(r.elev_gain_m)+' m</b></div>'+
     '<div>Altura máx.<b>'+nf(r.alt_max_m)+' m</b></div><div>Altura mín.<b>'+nf(r.alt_min_m)+' m</b></div><div>Muestras<b>'+(r.points??'–')+' · '+nf(r.sample_hz,1)+' Hz</b></div></div>'+
-    (tr.length>1?'<h3>Velocidad</h3><div class="chart" id="cSp"><svg></svg></div>'+(al.length>1?'<h3>Elevación</h3><div class="chart" id="cAl"><svg></svg></div>':''):'<p class="mut">Esta pasada no tiene recorrido guardado.</p>');
+    (tr.length>1?'<h3>Velocidad</h3><div class="chart" id="cSp"><svg></svg></div>'+(al.length>1?'<h3>Elevación</h3><div class="chart" id="cAl"><svg></svg></div>':''):'<p class="mut">'+(r.track_scope==='hidden'?'🔒 Este piloto solo comparte sus recorridos con sus amigos.':'Esta pasada no tiene recorrido guardado.')+'</p>');
   const own=r.id&&me&&r.user_id===me.id;
+  if(own&&r.has_track){const pv=profile?.track_visibility==='friends'?'solo amigos':'todos';
+    $('shBody').querySelector('.met').insertAdjacentHTML('afterend','<label style="display:block;margin-top:12px">🔒 ¿Quién ve el recorrido de esta pasada?<select id="runVis" style="margin-top:6px"><option value="">Como mi perfil ('+pv+')</option><option value="all"'+(r.visibility==='all'?' selected':'')+'>Todos los pilotos</option><option value="friends"'+(r.visibility==='friends'?' selected':'')+'>Solo mis amigos</option></select></label>');
+    $('runVis').onchange=async e=>{const v=e.target.value||null;const {error}=await sb.rpc('set_run_visibility',{rid:+r.id,vis:v});if(error){toast('No se pudo guardar');return}r.visibility=v;toast('Listo')}}
   if(vidUrl(r.video_url)||own){
     $('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="vidBox"><h3>Video de la pasada</h3>'+(vidUrl(r.video_url)?'<a class="vid" style="font-size:15px;padding:8px 16px" href="'+esc(r.video_url)+'" target="_blank" rel="noopener noreferrer">▶ Ver video</a>':'<p class="mut">Sube tu video a TikTok, Instagram o YouTube y pega aquí el link.</p>')+
       (own?'<div class="row" style="gap:8px;margin-top:10px"><input id="vidIn" class="grow" style="width:auto" type="url" inputmode="url" maxlength="500" placeholder="https://www.tiktok.com/…" aria-label="Link del video" value="'+esc(r.video_url||'')+'"><button class="hot" id="vidSave">Guardar</button></div><p class="small mut" style="margin:6px 0 0">Puedes ponerlo o cambiarlo cuando quieras, por ejemplo después de editar el video.</p>':'')+'</div>');
@@ -634,8 +639,8 @@ $('shX').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').className=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').className=''});
 const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz,video_url,finish_mode';
-async function getRun(id){const {data}=await sb.from('runs').select(RUNCOLS+',track,profiles!runs_user_id_fkey(username,name,avatar_url,moto_url)').eq('id',id).maybeSingle();if(data)return data;
-  const {data:pub}=await sb.rpc('public_run',{rid:+id});return pub||null}
+/* El recorrido solo llega por public_run: completo si es tuyo; a los demás, sin los primeros y últimos 300 m, y solo si el piloto lo comparte */
+async function getRun(id){const {data:pub}=await sb.rpc('public_run',{rid:+id});return pub||null}
 async function openRun(id){const data=await getRun(id);if(data)showRun(data,data.profiles);else toast('No se pudo abrir esta pasada')}
 
 let mineCache=[];
@@ -752,7 +757,14 @@ function renderPerfil(){
    '<h3 style="margin:22px 0 8px">Mis tramos</h3><div id="misTramos"><div class="empty">Cargando…</div></div><button class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear tramo</button>'+
    '<h3 style="margin:22px 0 4px">Mis rodadas</h3><p class="small mut" style="margin:0 0 8px">Sube fotos de cada rodada (hasta 10 por pasada). Se ven en el Feed y en la pasada.</p><div id="misRod"><div class="empty">Cargando…</div></div>'+
    '<button class="ghost" id="tutB" style="margin-top:20px;width:100%">Cómo evitar que el celular se bloquee</button>'+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">▶ Ver videos tutoriales</button>'+
-   '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>';
+   '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>'+
+   '<h3 style="margin:26px 0 6px">Privacidad</h3><div class="card"><label>¿Quién ve el recorrido en el mapa de tus pasadas?<select id="pVis" style="margin-top:6px"><option value="all"'+(p.track_visibility!=='friends'?' selected':'')+'>Todos los pilotos con cuenta</option><option value="friends"'+(p.track_visibility==='friends'?' selected':'')+'>Solo mis amigos</option></select></label>'+
+   '<p class="small mut" style="margin:8px 0 0">Tu tiempo, moto y foto siguen en el ranking. A los demás nunca les mostramos los primeros ni los últimos 300 m de tus recorridos. Puedes cambiarlo en cada pasada.</p>'+
+   '<a class="plink small" href="privacidad.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">Política de privacidad</a>'+(p.privacy_accepted_at?'<span class="small mut"> · aceptada el '+new Date(p.privacy_accepted_at).toLocaleDateString('es-CO')+'</span>':'')+'</div>'+
+   '<button class="danger" id="delAcc" style="margin-top:12px;width:100%">Borrar mi cuenta</button>';
+  $('pVis').onchange=async e=>{const v=e.target.value;const {error}=await sb.from('profiles').update({track_visibility:v}).eq('id',me.id);
+    if(error){toast('No se pudo guardar');return}profile={...profile,track_visibility:v};ls.set('tp.profile',profile);toast(v==='friends'?'Tus recorridos ahora solo los ven tus amigos':'Tus recorridos los ven todos los pilotos')};
+  $('delAcc').onclick=deleteAccount;
   const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">Otra referencia</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'');$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
   if(p.moto_brand&&!MOTOS[p.moto_brand])$('pBrandO').value=p.moto_brand;
   upd();if(p.moto_model&&$('pModel').value==='__otra')$('pModelO').value=p.moto_model;
@@ -772,7 +784,7 @@ function renderPerfil(){
   $('motoFile').onchange=e=>uploadPhoto(e.target.files[0],'moto',1200);
   $('logout').onclick=async()=>{await sb.auth.signOut();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
 }
-/* Fotos: se reducen en el teléfono antes de subirlas (máx. ~1200 px, JPEG) */
+/* Fotos: se reducen en el teléfono antes de subirlas (máx. ~1200 px, JPEG). Al redibujarlas en un canvas se pierden los metadatos EXIF (ubicación GPS, modelo del celular, fecha): al bucket público solo llegan los píxeles. */
 function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.85)};img.onerror=()=>rej(new Error('img'));img.src=u})}
 async function uploadPhoto(file,kind,max){
   if(!file||!me)return;toast('Subiendo foto…');
@@ -832,10 +844,11 @@ function authHtml(){return '<div class="auth"><h2>Únete a Track Pro</h2><p clas
   '<form id="af" style="display:grid;gap:12px"><label id="lUser">Usuario<input id="aUser" maxlength="20" placeholder="ej. santi_kove" autocapitalize="none"></label>'+
   '<label>Correo<input id="aMail" type="email" required autocomplete="email"></label>'+
   '<label>Contraseña<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>'+
+  '<label class="chk" id="lPriv"><input type="checkbox" id="aPriv"><span>Acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y autorizo el tratamiento de mis datos (Ley 1581 de 2012). Soy mayor de 18 años o tengo permiso de mis padres.</span></label>'+
   '<button type="submit" id="aBtn">Crear cuenta</button><button type="button" class="linkb" id="aForgot" style="display:none">Olvidé mi contraseña</button></form><div class="warn" id="aErr"></div></div>'}
 function bindAuth(){
   let mode='up';
-  $('aSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('aSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('lUser').style.display=mode==='up'?'':'none';$('aBtn').textContent=mode==='up'?'Crear cuenta':'Entrar';$('aForgot').style.display=mode==='in'?'':'none'};
+  $('aSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('aSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('lUser').style.display=$('lPriv').style.display=mode==='up'?'':'none';$('aBtn').textContent=mode==='up'?'Crear cuenta':'Entrar';$('aForgot').style.display=mode==='in'?'':'none'};
   $('aForgot').onclick=async()=>{const box=$('aErr');const say=(m,ok)=>{box.style.display='block';box.textContent=m;box.classList.toggle('okm',!!ok)};
     const email=$('aMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(email)){say('Escribe arriba el correo de tu cuenta y vuelve a tocar «Olvidé mi contraseña».');$('aMail').focus();return}
     $('aForgot').disabled=true;const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});$('aForgot').disabled=false;
@@ -845,6 +858,8 @@ function bindAuth(){
     const email=$('aMail').value.trim(),password=$('aPass').value;
     if(mode==='up'){
       const username=$('aUser').value.trim().toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(username)){err('El usuario debe tener 3 a 20 letras, números, punto o guion bajo.');return}
+      if(!$('aPriv').checked){err('Para crear la cuenta debes aceptar la política de privacidad.');$('aPriv').focus();return}
+      privOk=true;
       const {data,error}=await sb.auth.signUp({email,password,options:{data:{username}}});
       if(error){err(error.message);return}
       if(!data.session){err('Revisa tu correo para confirmar la cuenta y luego entra.');return}
@@ -854,6 +869,7 @@ function bindAuth(){
       if(error){err('Correo o contraseña incorrectos.');return}
       await onSession(data.session);
     }
+    if(needPriv()){openConsent(afterAuth);return}
     afterAuth()};
 }
 function openNewPass(){
@@ -919,7 +935,49 @@ async function onSession(session,username){
     let {error}=await sb.from('profiles').insert(row);
     if(error&&error.code==='23505'){ok=false;u=(u.slice(0,14)+'_'+me.id.slice(0,4));row={id:me.id,username:u,name:u};await sb.from('profiles').insert(row)}
     data=row}
-  profile=data;ls.set('tp.profile',profile);renderMotoCard();await sync();renderMine();checkActivity();return ok;
+  profile=data;
+  if(privOk&&profile.privacy_version!==PRIV_V){const {error:pe2}=await sb.rpc('accept_privacy',{ver:PRIV_V});if(!pe2)profile={...profile,privacy_version:PRIV_V,privacy_accepted_at:new Date().toISOString()}}
+  privOk=false;ls.set('tp.profile',profile);renderMotoCard();await sync();renderMine();checkActivity();
+  if(needPriv()&&!$('onb').classList.contains('on'))openConsent();
+  return ok;
+}
+/* ===== Privacidad (Ley 1581 de 2012) ===== */
+const PRIV_V='2026-12-09';let privOk=false;
+const needPriv=()=>!!(me&&!me.offline&&profile&&profile.id===me.id&&profile.privacy_version!==PRIV_V);
+function openConsent(done){
+  $('onbAuth').innerHTML='<div class="auth"><h2>Tus datos, bajo tu control</h2><p class="mut" style="margin:0">Actualizamos la política de privacidad de Track Pro. Para seguir usando la app necesitamos tu autorización.</p>'+
+   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto se ven en el ranking.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos, y a los demás nunca les mostramos los primeros ni los últimos 300 m.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
+   '<a class="plink" href="privacidad.html" target="_blank" rel="noopener">Leer la política completa</a>'+
+   '<label class="chk"><input type="checkbox" id="cPriv"><span>Acepto la política de privacidad y autorizo el tratamiento de mis datos (Ley 1581 de 2012).</span></label>'+
+   '<button id="cOk">Aceptar y continuar</button><button class="ghost" id="cNo">No acepto · cerrar sesión</button>'+
+   '<p class="small mut" style="margin:0">Si no aceptas puedes cerrar sesión, o entrar y borrar tu cuenta desde Perfil.</p><div class="warn" id="cErr"></div></div>';
+  $('onb').className='on';
+  $('cOk').onclick=async()=>{const e=$('cErr');if(!$('cPriv').checked){e.style.display='block';e.textContent='Marca la casilla para aceptar.';return}
+    $('cOk').disabled=true;const {error}=await sb.rpc('accept_privacy',{ver:PRIV_V});$('cOk').disabled=false;
+    if(error){e.style.display='block';e.textContent='No se pudo guardar. Revisa tu conexión e intenta de nuevo.';return}
+    profile={...profile,privacy_version:PRIV_V,privacy_accepted_at:new Date().toISOString()};ls.set('tp.profile',profile);
+    if(done)done();else{$('onb').className='';$('onbAuth').innerHTML='';route()}};
+  $('cNo').onclick=async()=>{await sb.auth.signOut();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
+}
+async function deleteAccount(){
+  $('shBody').onclick=null;$('shT').textContent='Borrar mi cuenta';
+  $('shBody').innerHTML='<div class="card" style="border:1px solid var(--red)"><b style="color:var(--red)">Esto no se puede deshacer.</b><p class="small" style="margin:6px 0 0">Se borran tu perfil, todas tus pasadas con sus recorridos, tus fotos, tus likes, tus comentarios, tus amistades y los tramos que creaste en los que nadie más ha corrido. Tus tiempos desaparecen del ranking.</p></div>'+
+   '<label style="display:block;margin-top:14px">Para confirmar escribe tu usuario <b>@'+esc(profile?.username||'')+'</b><input id="delU" autocapitalize="none" autocomplete="off" style="margin-top:6px"></label>'+
+   '<button class="danger" id="delGo" style="width:100%;margin-top:12px">Borrar mi cuenta para siempre</button><div class="warn" id="delErr" style="margin-top:10px"></div>';
+  $('sheet').className='on';
+  $('delGo').onclick=async()=>{const err=m=>{$('delErr').style.display='block';$('delErr').textContent=m};
+    if($('delU').value.trim().replace(/^@/,'').toLowerCase()!==(profile?.username||'').toLowerCase()){err('El usuario no coincide.');return}
+    if(!navigator.onLine){err('Necesitas señal para borrar la cuenta.');return}
+    $('delGo').disabled=true;$('delGo').textContent='Borrando…';
+    try{/* 1) fotos del bucket (carpeta = tu id) */
+      for(let k=0;k<20;k++){const {data:fl}=await sb.storage.from('fotos').list(me.id,{limit:100});if(!fl||!fl.length)break;
+        const {error:re}=await sb.storage.from('fotos').remove(fl.map(f=>me.id+'/'+f.name));if(re)break}
+      /* 2) perfil, pasadas, likes, comentarios, amistades y usuario */
+      const {error}=await sb.rpc('delete_my_account');if(error)throw error;
+      await sb.auth.signOut().catch(()=>{});
+      ['tp.profile','tp.pending','tp.live','tp.vidsDone','tp.tutDone'].forEach(k=>localStorage.removeItem(k));
+      me=null;profile=null;$('sheet').className='';renderPerfil();renderMotoCard();renderMine();openOnb();toast('Tu cuenta y tus datos fueron borrados')}
+    catch(e){$('delGo').disabled=false;$('delGo').textContent='Borrar mi cuenta para siempre';err('No se pudo borrar la cuenta. Intenta de nuevo.')}};
 }
 
 /* ===== Tramos creados por los pilotos ===== */
@@ -1119,6 +1177,7 @@ $('offBtn').onclick=async()=>{const b=$('offBtn');if(!navigator.onLine){toast('N
 async function openReplay(id){
   cancelAnimationFrame(cmpRaf);
   const A=await getRun(id);
+  if(A&&A.track_scope==='hidden'){toast('Este piloto solo comparte sus recorridos con sus amigos');return}
   if(!A||!(A.track||[]).length){toast('Esta pasada no tiene recorrido guardado');return}
   const g=prep(A),nA=A.user_id===me.id?'Tú':(A.profiles?.name||A.profiles?.username||'Piloto');
   $('shBody').onclick=null;$('shT').textContent='Recorrido · '+((segById(A.segment)||{name:''}).name);
@@ -1126,10 +1185,11 @@ async function openReplay(id){
    '<div id="cmpMap"></div><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Momento del recorrido">'+
    '<div class="row" style="margin-top:6px"><button id="play" class="grow">Reproducir</button><div class="seg" id="spd" style="margin:0;flex:1"><button data-x="1">×1</button><button data-x="10" class="on">×10</button><button data-x="30">×30</button></div></div>'+
    '<div class="met" style="margin-top:14px"><div>Tiempo<b>'+fmt(A.sec)+'</b></div><div>Vel. media<b>'+nf(A.avg_kmh)+' km/h</b></div><div>Moto<b style="font-size:16px">'+esc(A.moto||'–')+'</b></div></div>'+(vidUrl(A.video_url)?'<a class="vid" style="font-size:15px;padding:8px 16px" href="'+esc(A.video_url)+'" target="_blank" rel="noopener noreferrer">▶ Ver video de esta bajada</a>':'')+
+   (A.track_scope==='trimmed'?'<p class="small mut" style="margin:10px 0 0">🔒 Por privacidad no se muestran los primeros ni los últimos 300 m del recorrido.</p>':'')+
    (A.user_id!==me.id?'<button class="hot" id="vsB" style="width:100%;margin-top:12px">Competir contra este fantasma</button><div id="vsMsg"></div>':'');
   $('sheet').className='on';
   if($('vsB'))$('vsB').onclick=async()=>{cancelAnimationFrame(cmpRaf);$('vsB').disabled=true;$('vsB').textContent='Buscando tu mejor pasada…';
-    const {data:m}=await sb.from('runs').select('id').eq('user_id',me.id).eq('segment',A.segment).neq('id',A.id).not('track','is',null).order('sec').limit(1);
+    const {data:m}=await sb.from('runs').select('id').eq('user_id',me.id).eq('segment',A.segment).neq('id',A.id).eq('has_track',true).order('sec').limit(1);
     if(m&&m.length){openCompare(m[0].id,A.id);return}
     $('vsB').remove();$('vsMsg').innerHTML='<div class="card" style="margin-top:12px"><b>Aún no tienes una pasada en este tramo</b><p class="small mut" style="margin:4px 0 10px">Cuando corras '+esc((segById(A.segment)||{name:'este tramo'}).name)+' podrás ver tu recorrido contra el fantasma de '+esc(nA)+', lado a lado en el mapa.</p><button class="hot" id="vsGo" style="width:100%">Correr este tramo</button></div>';
     $('vsGo').onclick=async()=>{await loadSegs();segPick=A.segment;ls.set('tp.segPick',segPick);renderSegChips();$('sheet').className='';location.hash='correr'};
@@ -1153,7 +1213,7 @@ async function openReplay(id){
 /* ===== Comparar con fantasma ===== */
 function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function pickGhost(base){
-  const {data}=await sb.from('runs').select('id,user_id,sec,moto,created_at,profiles!runs_user_id_fkey(username,name,avatar_url)').eq('segment',base.segment).neq('id',base.id).not('track','is',null).order('sec').limit(200);
+  const {data}=await sb.from('runs').select('id,user_id,sec,moto,created_at,profiles!runs_user_id_fkey(username,name,avatar_url)').eq('segment',base.segment).neq('id',base.id).eq('has_track',true).order('sec').limit(200);
   const best={},mine=[];(data||[]).forEach(r=>{if(r.user_id===me.id){if(mine.length<5)mine.push(r)}else if(!best[r.user_id])best[r.user_id]=r});
   const L=Object.values(best).concat(mine);
   $('shBody').onclick=null;$('shT').textContent='Elige tu rival';
@@ -1162,15 +1222,16 @@ async function pickGhost(base){
      :'<div class="empty">No hay otras pasadas con recorrido en este tramo todavía. Agrega amigos o haz otra bajada.</div>');
   $('shBody').onclick=e=>{const el=e.target.closest('[data-ghost]');if(el)openCompare(base.id,el.dataset.ghost)};
 }
-function prep(r){const tr=r.track||[];const cum=[0];for(let i=1;i<tr.length;i++)cum.push(cum[i-1]+dist({lat:tr[i-1][1],lon:tr[i-1][2]},{lat:tr[i][1],lon:tr[i][2]}));return {r,tr,cum,T:tr.length?tr[tr.length-1][0]:0}}
+function prep(r){const tr=r.track||[];const cum=[+r.trim_start_m||0];for(let i=1;i<tr.length;i++)cum.push(cum[i-1]+dist({lat:tr[i-1][1],lon:tr[i-1][2]},{lat:tr[i][1],lon:tr[i][2]}));return {r,tr,cum,T:tr.length?tr[tr.length-1][0]:0}}
 function atTime(g,t){const tr=g.tr;if(t<=tr[0][0])return {i:0,f:0};if(t>=g.T)return {i:tr.length-2,f:1};let lo=0,hi=tr.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(tr[m][0]<=t)lo=m;else hi=m}return {i:lo,f:(t-tr[lo][0])/((tr[hi][0]-tr[lo][0])||1)}}
 const lerp=(a,b,f)=>a+(b-a)*f;
 function posAt(g,t){const {i,f}=atTime(g,t),a=g.tr[i],b=g.tr[Math.min(i+1,g.tr.length-1)];return {lat:lerp(a[1],b[1],f),lon:lerp(a[2],b[2],f),d:lerp(g.cum[i],g.cum[Math.min(i+1,g.cum.length-1)],f),v:lerp(a[4]||0,b[4]||0,f)}}
-function timeAtDist(g,d){const c=g.cum;if(d<=0)return 0;if(d>=c[c.length-1])return g.T;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m}return lerp(g.tr[lo][0],g.tr[hi][0],(d-c[lo])/((c[hi]-c[lo])||1))}
+function timeAtDist(g,d){const c=g.cum;if(d<=0)return 0;if(d<=c[0])return c[0]?g.tr[0][0]*d/c[0]:0;if(d>=c[c.length-1])return g.T;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m}return lerp(g.tr[lo][0],g.tr[hi][0],(d-c[lo])/((c[hi]-c[lo])||1))}
 let cmpRaf=0;
 async function openCompare(idA,idB){
   cancelAnimationFrame(cmpRaf);
   const [A,B]=await Promise.all([getRun(idA),getRun(idB)]);
+  if(A&&B&&(A.track_scope==='hidden'||B.track_scope==='hidden')){toast('Ese piloto solo comparte sus recorridos con sus amigos');return}
   if(!A||!B||!(A.track||[]).length||!(B.track||[]).length){toast('No se pudo cargar uno de los recorridos');return}
   const ga=prep(A),gb=prep(B);const nA=A.user_id===me.id?'Tú':(A.profiles?.name||A.profiles?.username),nB=B.user_id===me.id?'Tú (otra pasada)':(B.profiles?.name||B.profiles?.username);
   $('shBody').onclick=null;$('shT').textContent='Fantasma · '+((segById(A.segment)||{name:''}).name);

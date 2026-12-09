@@ -58,6 +58,22 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .pcard .ban .tm{position:absolute;left:14px;bottom:10px;z-index:1}
 .pcard .ban .tm b{display:block;font-family:"Saira Condensed";font-weight:800;font-size:46px;line-height:.9;transform:skewX(-9deg)}
 .pcard .ban .tm span{font-size:14px;font-weight:700}
+.pcard .ban .phn{position:absolute;right:10px;bottom:10px;z-index:1;background:#000a;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.pcard .ban img.own{filter:saturate(1.1) contrast(1.05) brightness(.9)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.pgrid .pt{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--bg3);cursor:zoom-in}
+.pgrid .pt img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid .pt .x{position:absolute;top:4px;right:4px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:#000b;color:#fff;border:0;font-size:13px}
+.pgrid .add{display:grid;place-items:center;aspect-ratio:1;border:2px dashed #ffffff33;border-radius:10px;font-weight:700;color:var(--yel);text-align:center;font-size:13px;position:relative;cursor:pointer}
+.pgrid .add input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.rstrip{display:flex;gap:6px;margin-top:6px;overflow-x:auto}.rstrip img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+.phb{position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid #ffffff2a;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.phb input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;width:100%}
+#lbx{position:fixed;inset:0;z-index:90;background:#000e;display:none;align-items:center;justify-content:center}#lbx.on{display:flex}
+#lbx img{max-width:100%;max-height:100%;object-fit:contain}
+#lbx button{position:absolute;background:#0008;color:#fff;border:0;border-radius:50%;width:44px;height:44px;min-height:0;padding:0;font-size:22px}
+#lbx .c{top:max(12px,env(safe-area-inset-top));right:12px}#lbx .p{left:8px;top:50%}#lbx .n{right:8px;top:50%}
+#lbx .k{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fffc;font-size:13px}
 .pcard .ft{display:flex;gap:8px;padding:10px 14px 12px;flex-wrap:wrap;align-items:center}
 .pcard .ft button{min-height:38px;padding:4px 14px;border-radius:999px;font-size:14px}.pcard .ft .lk.on{background:#ff2d55;border-color:#ff2d55;color:#fff}
 .livebar{display:block;background:#ff2d55;color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;text-decoration:none;margin-bottom:14px}
@@ -326,6 +342,7 @@ footer.credit b{color:var(--ink)}
   <a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></svg>Perfil</a>
 </nav>
 <div id="toast" role="status"></div>
+<div id="lbx" role="dialog" aria-label="Foto"><img alt="Foto de la rodada"><button class="p" aria-label="Anterior">‹</button><button class="n" aria-label="Siguiente">›</button><button class="c" aria-label="Cerrar">✕</button><div class="k"></div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><div class="row"><h2 class="grow" id="shT">Pasada</h2><button class="sec" id="shX" aria-label="Cerrar">✕</button></div><div id="shBody"></div></div></div>
 
 <script src="motos.js"></script>
@@ -605,10 +622,11 @@ function showRun(r,p,focusVid){
       const {error}=await sb.rpc('set_run_video',{rid:+r.id,url:u||null});if(error){toast('No se pudo guardar el video');return}
       r.video_url=u||null;toast(u?'Video guardado':'Video quitado');showRun(r,p);renderMine();if(typeof renderRanking==='function'&&location.hash==='#ranking')renderRanking()};
   }
-  if(r.id&&me&&!me.offline){$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="socBox"></div>');loadSocial(r)}
+  if(r.id&&me&&!me.offline){$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="socBox"></div>');loadSocial(r);$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="phBox"></div>');loadPhotos(r)}
   if(r.pend!=null)$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<p class="small mut">Cuando esta pasada se suba al ranking podrás agregarle el link del video.</p>');
   $('sheet').className='on';
-  if(focusVid&&$('vidIn'))setTimeout(()=>{$('vidBox').scrollIntoView({behavior:'smooth',block:'center'});$('vidIn').focus()},250);
+  if(focusVid==='fotos')setTimeout(()=>{const b=$('phBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},700);
+  else if(focusVid&&$('vidIn'))setTimeout(()=>{$('vidBox').scrollIntoView({behavior:'smooth',block:'center'});$('vidIn').focus()},250);
   if(tr.length>1){chart($('cSp'),xs,sp,'#f6c400','km/h');if(al.length>1)chart($('cAl'),xa,al,'#4fb3e8','m')}
   if(tr.length>1&&r.id&&me){$('shBody').insertAdjacentHTML('afterbegin','<div class="row" style="gap:8px;margin:8px 0 4px"><button class="grow" id="repB">Ver recorrido en el mapa</button><button class="hot grow" id="cmpB">Comparar (fantasma)</button></div>');$('cmpB').onclick=()=>pickGhost(r);$('repB').onclick=()=>openReplay(r.id)}
 }
@@ -730,6 +748,7 @@ function renderPerfil(){
    '<input id="pModelO" placeholder="Escribe la referencia" style="display:none" maxlength="40" aria-label="Otra referencia">'+
    '<button type="submit">Guardar perfil</button></form>'+
    '<h3 style="margin:22px 0 8px">Mis tramos</h3><div id="misTramos"><div class="empty">Cargando…</div></div><button class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear tramo</button>'+
+   '<h3 style="margin:22px 0 4px">Mis rodadas</h3><p class="small mut" style="margin:0 0 8px">Sube fotos de cada rodada (hasta 10 por pasada). Se ven en el Inicio y en la pasada.</p><div id="misRod"><div class="empty">Cargando…</div></div>'+
    '<button class="ghost" id="tutB" style="margin-top:20px;width:100%">Cómo evitar que el celular se bloquee</button>'+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">▶ Ver videos tutoriales</button>'+
    '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>';
   const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">Otra referencia</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'');$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
@@ -746,6 +765,7 @@ function renderPerfil(){
   $('tutB').onclick=showTutorial;$('vidB').onclick=()=>playTuts();$('newSeg2').onclick=segForm;
   tramosDe(me.id).then(x=>{if($('misTramos'))$('misTramos').innerHTML=x});
   $('misTramos').onclick=e=>{const sg=e.target.closest('[data-segd]');if(sg)openSegment(sg.dataset.segd)};
+  renderRodadas();
   $('avFile').onchange=e=>uploadPhoto(e.target.files[0],'avatar',512);
   $('motoFile').onchange=e=>uploadPhoto(e.target.files[0],'moto',1200);
   $('logout').onclick=async()=>{await sb.auth.signOut();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
@@ -764,6 +784,47 @@ async function uploadPhoto(file,kind,max){
     profile={...profile,[col]:url};ls.set('tp.profile',profile);toast(kind==='avatar'?'Foto de perfil actualizada':'Foto de la moto actualizada');renderPerfil();renderMotoCard();
   }catch(err){toast('No se pudo subir la foto. Prueba con otra imagen.')}
 }
+/* ===== Fotos de cada rodada ===== */
+const MAXF=10;
+async function photosOf(ids){const m={};ids=ids.filter(Boolean).map(Number);if(!sb||!me||me.offline||!ids.length)return m;
+  const {data}=await sb.from('run_photos').select('id,run_id,user_id,url').in('run_id',ids).order('created_at');(data||[]).forEach(x=>(m[x.run_id]=m[x.run_id]||[]).push(x));return m}
+async function addRunPhotos(rid,files,done){files=[...(files||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!files.length||!me)return;
+  const have=((await photosOf([rid]))[rid]||[]).length;const room=MAXF-have;if(room<=0){toast('Esta pasada ya tiene '+MAXF+' fotos. Borra alguna para subir otra.');return}
+  if(files.length>room){toast('Solo caben '+room+' foto'+(room===1?'':'s')+' más; subo las primeras.');files=files.slice(0,room)}
+  let ok=0,bad=0;
+  for(let i=0;i<files.length;i++){toast('Subiendo foto '+(i+1)+' de '+files.length+'…');
+    try{const blob=await shrink(files[i],1600);const path=me.id+'/run-'+rid+'-'+Date.now()+'-'+i+'.jpg';
+      const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;
+      const url=sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;
+      const {error:e2}=await sb.from('run_photos').insert({run_id:+rid,url});if(e2){sb.storage.from('fotos').remove([path]);throw e2}ok++}
+    catch(err){bad++}}
+  toast(bad?(ok?ok+' foto'+(ok===1?'':'s')+' subida'+(ok===1?'':'s')+', '+bad+' no se pudo':'No se pudo subir. Prueba con otra imagen.'):(ok===1?'Foto subida':ok+' fotos subidas'));
+  if(done)done();if(location.hash==='#inicio'||location.hash==='')renderHome()}
+async function delRunPhoto(ph,done){const {error}=await sb.from('run_photos').delete().eq('id',ph.id);if(error){toast('No se pudo borrar');return}
+  const op=(ph.url.split('/object/public/fotos/')[1]||'');if(op)sb.storage.from('fotos').remove([decodeURIComponent(op)]);toast('Foto borrada');if(done)done()}
+let lbL=[],lbI=0;
+function lightbox(urls,i){lbL=urls;lbI=i||0;lbShow();$('lbx').className='on'}
+function lbShow(){const b=$('lbx');b.querySelector('img').src=lbL[lbI];b.querySelector('.k').textContent=lbL.length>1?(lbI+1)+' / '+lbL.length:'';b.querySelector('.p').hidden=b.querySelector('.n').hidden=lbL.length<2}
+$('lbx').onclick=e=>{if(e.target.closest('.p')){lbI=(lbI+lbL.length-1)%lbL.length;lbShow();return}if(e.target.closest('.n')){lbI=(lbI+1)%lbL.length;lbShow();return}$('lbx').className=''};
+{let sx=null;$('lbx').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('lbx').addEventListener('touchend',e=>{if(sx==null||lbL.length<2)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50){lbI=(lbI+(d<0?1:lbL.length-1))%lbL.length;lbShow()}})}
+document.addEventListener('keydown',e=>{if(!$('lbx').classList.contains('on'))return;if(e.key==='Escape'){$('lbx').className='';e.stopImmediatePropagation()}if(e.key==='ArrowRight'&&lbL.length>1){lbI=(lbI+1)%lbL.length;lbShow()}if(e.key==='ArrowLeft'&&lbL.length>1){lbI=(lbI+lbL.length-1)%lbL.length;lbShow()}},true);
+async function loadPhotos(r){const box=$('phBox');if(!box)return;const L=(await photosOf([r.id]))[r.id]||[];const own=r.user_id===me.id;
+  if(!$('phBox'))return;if(!L.length&&!own){box.innerHTML='';return}
+  box.innerHTML='<h3>Fotos de la rodada'+(L.length?' <span class="mut small">('+L.length+')</span>':'')+'</h3><div class="pgrid">'+L.map((x,i)=>'<div class="pt" data-lb="'+i+'"><img loading="lazy" src="'+esc(x.url)+'" alt="Foto '+(i+1)+'">'+(own?'<button type="button" class="x" data-delp="'+i+'" aria-label="Borrar foto">✕</button>':'')+'</div>').join('')+
+    (own&&L.length<MAXF?'<label class="add">📷<br>Agregar fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos de la rodada"></label>':'')+'</div>';
+  box.onclick=e=>{const d=e.target.closest('[data-delp]');if(d){e.stopPropagation();delRunPhoto(L[+d.dataset.delp],()=>loadPhotos(r));return}const t=e.target.closest('[data-lb]');if(t)lightbox(L.map(x=>x.url),+t.dataset.lb)};
+  const inp=box.querySelector('.add input');if(inp)inp.onchange=e=>{const f=e.target.files;addRunPhotos(r.id,f,()=>{loadPhotos(r);renderRodadas()})}}
+let rodCache=[];
+async function renderRodadas(){const box=$('misRod');if(!box||!me)return;
+  if(me.offline||!navigator.onLine){box.innerHTML='<div class="empty">Conéctate para subir fotos de tus rodadas.</div>';return}
+  const {data}=await sb.from('runs').select('id,user_id,segment,sec,created_at,finish_mode').eq('user_id',me.id).order('created_at',{ascending:false}).limit(30);
+  rodCache=data||[];const pm=await photosOf(rodCache.map(r=>r.id));if(!$('misRod'))return;
+  box.innerHTML=rodCache.length?'<div class="list">'+rodCache.map((r,i)=>{const L=pm[r.id]||[];return '<div class="li"><div class="grow tap" data-rod="'+i+'" style="min-width:0"><div class="nm">'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+' · '+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+(L.length?' · '+L.length+' foto'+(L.length===1?'':'s'):'')+'</div>'+
+    (L.length?'<div class="rstrip">'+L.slice(0,6).map(x=>'<img loading="lazy" src="'+esc(x.url)+'" alt="">').join('')+'</div>':'')+'</div>'+
+    (L.length<MAXF?'<label class="phb">📷 '+(L.length?'Más':'Fotos')+'<input type="file" accept="image/*" multiple data-rodf="'+i+'" aria-label="Subir fotos de esta rodada"></label>':'')+'</div>'}).join('')+'</div>'
+   :'<div class="empty">Aún no tienes rodadas guardadas.</div>';
+  box.onclick=e=>{if(e.target.closest('label'))return;const el=e.target.closest('[data-rod]');if(el){const r=rodCache[+el.dataset.rod];getRun(r.id).then(d=>{if(d)showRun(d,d.profiles,'fotos')})}};
+  box.onchange=e=>{const i=e.target.dataset.rodf;if(i==null)return;addRunPhotos(rodCache[+i].id,e.target.files,renderRodadas)}}
 function authHtml(){return '<div class="auth"><h2>Únete a Track Pro</h2><p class="mut" style="margin:0">Crea tu cuenta para agregar amigos y comparar tiempos.</p>'+
   '<div class="seg" id="aSeg"><button type="button" data-m="up" class="on">Crear cuenta</button><button type="button" data-m="in">Ya tengo cuenta</button></div>'+
   '<form id="af" style="display:grid;gap:12px"><label id="lUser">Usuario<input id="aUser" maxlength="20" placeholder="ej. santi_kove" autocapitalize="none"></label>'+
@@ -979,16 +1040,16 @@ function bindSheetNav(){
 /* ===== Inicio: feed de pasadas tuyas y de tus amigos ===== */
 function recUI(){const r=document.querySelector('#tabs a.rec');if(r)r.classList.toggle('live',phase==='run'||phase==='armed');
   const lb=$('liveBar');if(lb)lb.innerHTML=phase==='run'?'<a class="livebar" href="#correr">● Pasada en curso en '+esc(active?.name||'')+' · volver al cronómetro</a>':phase==='armed'?'<a class="livebar" style="background:#2fd47a;color:#0b0c0e" href="#correr">GPS activo esperando la salida · ver</a>':''}
-let homeCache=[];
+let homeCache=[],homePh={};
 async function renderHome(){recUI();
   if(!sb||!me){$('homeFeed').innerHTML='<div class="empty">Crea tu cuenta para ver las pasadas de tus amigos.</div>';return}
   if(me.offline||!navigator.onLine){$('homeFeed').innerHTML='<div class="empty">Sin conexión. El feed se carga cuando vuelva la señal; puedes grabar igual con el botón ● de abajo.</div>';return}
   const {data,error}=await sb.from('runs').select(RUNCOLS+',profiles!runs_user_id_fkey(username,name,avatar_url)').order('created_at',{ascending:false}).limit(30);
   if(error){$('homeFeed').innerHTML='<div class="empty">No se pudo cargar el feed.</div>';return}
-  homeCache=data||[];const sm=await socMap(homeCache.map(r=>r.id));
+  homeCache=data||[];const [sm,pm]=await Promise.all([socMap(homeCache.map(r=>r.id)),photosOf(homeCache.map(r=>r.id))]);homePh=pm;
   $('homeFeed').innerHTML=homeCache.length?homeCache.map((r,i)=>{const n=r.user_id===me.id?'Tú':(r.profiles?.name||r.profiles?.username||'Piloto'),x=sm[r.id]||{likes:0,comments:0,liked:false},sg=segById(r.segment)||{name:r.segment};
     return '<article class="pcard"><div class="hd" data-prof="'+esc(r.user_id)+'">'+av(n,0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+'</div><div class="sub">'+esc(r.moto||'')+' · '+ago(r.created_at)+'</div></div></div>'+
-      '<div class="ban" data-hrun="'+i+'">'+segPhoto(r.segment)+'<div class="tm"><b>'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+'</b><span>'+esc(sg.name)+'</span> <span class="mut" style="font-weight:400">· '+nf(r.avg_kmh)+' km/h</span></div></div>'+
+      '<div class="ban" '+(pm[r.id]?'data-hph="'+i+'"':'data-hrun="'+i+'"')+'>'+(pm[r.id]?'<img class="ph own" loading="lazy" src="'+esc(pm[r.id][0].url)+'" alt="Foto de la rodada">'+(pm[r.id].length>1?'<span class="phn">📷 '+pm[r.id].length+'</span>':''):segPhoto(r.segment))+'<div class="tm"><b>'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+'</b><span>'+esc(sg.name)+'</span> <span class="mut" style="font-weight:400">· '+nf(r.avg_kmh)+' km/h</span></div></div>'+
       '<div class="ft"><button type="button" class="ghost lk'+(x.liked?' on':'')+'" data-hlk="'+i+'">♥ '+x.likes+'</button><button type="button" class="ghost" data-hrun="'+i+'">💬 '+x.comments+'</button><button type="button" class="ghost" data-hrep="'+i+'">Ver recorrido</button>'+vidA(r.video_url).replace('class="vid"','class="vid" style="margin:0"')+'</div></article>'}).join('')
    :'<div class="empty">Aún no hay pasadas. Agrega amigos en <a href="#amigos" style="color:var(--yel)">Amigos</a> o toca el botón ● para grabar la primera.</div>';
 }
@@ -996,6 +1057,7 @@ $('homeFeed').onclick=async e=>{if(e.target.closest('a'))return;
   const lk=e.target.closest('[data-hlk]');if(lk){const r=homeCache[+lk.dataset.hlk];const on=lk.classList.contains('on');
     const {error}=on?await sb.from('run_likes').delete().eq('run_id',r.id).eq('user_id',me.id):await sb.from('run_likes').insert({run_id:r.id});
     if(error){toast('Solo los amigos de este piloto pueden dar like');return}const n=parseInt(lk.textContent.replace(/\D/g,''))||0;lk.classList.toggle('on',!on);lk.textContent='♥ '+(on?n-1:n+1);return}
+  const hp=e.target.closest('[data-hph]');if(hp){const L=homePh[homeCache[+hp.dataset.hph].id]||[];if(L.length)lightbox(L.map(x=>x.url),0);return}
   const rp=e.target.closest('[data-hrep]');if(rp){openReplay(homeCache[+rp.dataset.hrep].id);return}
   const rn=e.target.closest('[data-hrun]');if(rn){const r=homeCache[+rn.dataset.hrun];openRun(r.id).then(()=>setTimeout(()=>{const b=$('socBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},600));return}
   const pf=e.target.closest('[data-prof]');if(pf){if(pf.dataset.prof===me.id)location.hash='perfil';else openProfile(pf.dataset.prof)}};
@@ -1029,7 +1091,7 @@ setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
-const C_APP='tp-app-tp-v6',C_CDN='tp-cdn-tp-v6',C_TILES='tp-tiles-sat';
+const C_APP='tp-app-tp-v7',C_CDN='tp-cdn-tp-v7',C_TILES='tp-tiles-sat';
 function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=Math.floor((lon+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]};
   segs.forEach(s=>{const la=[s.start_lat,s.finish_lat],lo=[s.start_lon,s.finish_lon],pad=.02;
     for(let z=z0;z<=z1;z++){const [x0,y0]=t(Math.max(...la)+pad,Math.min(...lo)-pad,z),[x1,y1]=t(Math.min(...la)-pad,Math.max(...lo)+pad,z);

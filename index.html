@@ -127,6 +127,16 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .quick button.on{background:var(--yel);color:#111}
 .quick button:not(.on){background:var(--bg3);color:var(--ink)}
 #segChips{margin-top:6px}
+#tv{position:fixed;inset:0;z-index:70;background:#000;display:none;flex-direction:column}
+#tv.on{display:flex}
+#tv .bars{display:flex;gap:4px;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px}
+#tv .bars i{flex:1;height:4px;border-radius:2px;background:#ffffff40;overflow:hidden}
+#tv .bars i b{display:block;height:100%;width:0;background:var(--yel)}
+#tv .tvh{display:flex;justify-content:space-between;align-items:center;padding:0 12px 6px;font-size:14px;color:var(--mut)}
+#tv .tvh button{min-height:38px;padding:4px 16px;border-radius:999px;background:#ffffff22;color:#fff}
+#tv video{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
+#tv .tvf{display:flex;gap:10px;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px)}
+#tv .tvf button{flex:1}
 #sheet{position:fixed;inset:0;background:#000a;display:none;z-index:30;align-items:end;justify-content:center}
 #sheet.on{display:flex}
 .sh{background:var(--bg);width:100%;max-width:720px;max-height:92svh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
@@ -298,6 +308,10 @@ footer.credit b{color:var(--ink)}
 </section>
 
 <footer class="credit">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
+<div id="tv" role="dialog" aria-modal="true" aria-label="Videos tutoriales"><div class="bars" id="tvBars"></div>
+  <div class="tvh"><span id="tvN"></span><button type="button" id="tvSkip">Saltar</button></div>
+  <video id="tvV" playsinline muted preload="auto"></video>
+  <div class="tvf"><button type="button" class="sec" id="tvPrev">‹ Atrás</button><button type="button" id="tvNext">Siguiente ›</button></div></div>
 <div id="onb" role="dialog" aria-modal="true" aria-label="Crear cuenta"><div class="in">
   <div class="brand">Track <span>Pro</span></div>
   <p class="tag">Cronometra tus bajadas por segmentos, compite con tus amigos y mira tus métricas.</p>
@@ -702,7 +716,7 @@ function modelOpts(b,sel){const l=MOTOS[b]||[];return '<option value="">Elige re
 function renderPerfil(){
   const box=$('perfilBox');
   if(!sb){box.innerHTML='<h2>Perfil</h2><p class="mut">No se pudo cargar la conexión con el servidor.</p>';return}
-  if(!me){box.innerHTML='<h2>Perfil</h2><p class="mut">Crea tu cuenta o entra para guardar tus tiempos y agregar amigos.</p><button id="openOnb" style="width:100%">Crear cuenta o entrar</button><button class="ghost" id="tutB" style="width:100%;margin-top:10px">Cómo evitar que el celular se bloquee</button>';$('openOnb').onclick=openOnb;$('tutB').onclick=showTutorial;return}
+  if(!me){box.innerHTML='<h2>Perfil</h2><p class="mut">Crea tu cuenta o entra para guardar tus tiempos y agregar amigos.</p><button id="openOnb" style="width:100%">Crear cuenta o entrar</button><button class="ghost" id="tutB" style="width:100%;margin-top:10px">Cómo evitar que el celular se bloquee</button><button class="ghost" id="vidB" style="width:100%;margin-top:10px">▶ Ver videos tutoriales</button>';$('openOnb').onclick=openOnb;$('tutB').onclick=showTutorial;$('vidB').onclick=()=>playTuts();return}
   const p=profile||{};
   box.innerHTML='<div class="row" style="margin-bottom:14px"><label class="upl" title="Cambiar foto de perfil">'+av(p.name||p.username||'?',72,p.avatar_url)+'<span class="cam">+</span><input type="file" id="avFile" accept="image/*" aria-label="Subir foto de perfil"></label>'+'<div class="grow"><h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut">@'+esc(p.username||'')+'</div></div></div>'+
    '<form id="pf" style="display:grid;gap:12px">'+
@@ -716,7 +730,7 @@ function renderPerfil(){
    '<input id="pModelO" placeholder="Escribe la referencia" style="display:none" maxlength="40" aria-label="Otra referencia">'+
    '<button type="submit">Guardar perfil</button></form>'+
    '<h3 style="margin:22px 0 8px">Mis tramos</h3><div id="misTramos"><div class="empty">Cargando…</div></div><button class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear tramo</button>'+
-   '<button class="ghost" id="tutB" style="margin-top:20px;width:100%">Cómo evitar que el celular se bloquee</button>'+
+   '<button class="ghost" id="tutB" style="margin-top:20px;width:100%">Cómo evitar que el celular se bloquee</button>'+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">▶ Ver videos tutoriales</button>'+
    '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>';
   const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">Otra referencia</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'');$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
   if(p.moto_brand&&!MOTOS[p.moto_brand])$('pBrandO').value=p.moto_brand;
@@ -729,7 +743,7 @@ function renderPerfil(){
     const {error}=await sb.from('profiles').upsert(row);
     if(error){toast(error.code==='23505'?'Ese usuario ya está tomado':'No se pudo guardar');return}
     profile={...profile,...row};ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard()};
-  $('tutB').onclick=showTutorial;$('newSeg2').onclick=segForm;
+  $('tutB').onclick=showTutorial;$('vidB').onclick=()=>playTuts();$('newSeg2').onclick=segForm;
   tramosDe(me.id).then(x=>{if($('misTramos'))$('misTramos').innerHTML=x});
   $('misTramos').onclick=e=>{const sg=e.target.closest('[data-segd]');if(sg)openSegment(sg.dataset.segd)};
   $('avFile').onchange=e=>uploadPhoto(e.target.files[0],'avatar',512);
@@ -792,7 +806,23 @@ function openNewPass(){
     $('onb').className='';$('onbAuth').innerHTML='';location.hash='inicio';route();toast('Contraseña actualizada')};
 }
 function openOnb(){$('onbAuth').innerHTML=authHtml();bindAuth();$('onb').className='on'}
-function afterAuth(){$('onb').className='';$('onbAuth').innerHTML='';route();toast('¡Bienvenido a Track Pro!');showTutorial()}
+/* ===== Videos tutoriales (se muestran una vez al crear la cuenta; también desde Perfil) ===== */
+function playTuts(done){
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const L=[[ios?'ios':'android','Instala la app'],['pantalla','Pantalla encendida'],['senal','Modo sin señal'],['crono','Así se cronometra'],['fantasma','Reta al fantasma'],['video','Agrega tu video']];
+  const v=$('tvV'),box=$('tv');let i=0,raf=0;
+  $('tvBars').innerHTML=L.map(()=>'<i><b></b></i>').join('');const bars=[...$('tvBars').children].map(x=>x.firstChild);
+  const tick=()=>{if(v.duration)bars[i].style.width=(100*v.currentTime/v.duration)+'%';raf=requestAnimationFrame(tick)};
+  const close=()=>{cancelAnimationFrame(raf);v.pause();v.removeAttribute('src');v.load();box.className='';ls.set('tp.vidsDone',1);if(done)done()};
+  const go=n=>{if(n<0)n=0;if(n>=L.length){close();return}i=n;bars.forEach((b,k)=>b.style.width=k<i?'100%':'0');
+    $('tvN').textContent=(i+1)+' de '+L.length+' · '+L[i][1];$('tvNext').textContent=i===L.length-1?'Empezar a rodar':'Siguiente ›';$('tvPrev').disabled=!i;
+    v.src='tut/'+L[i][0]+'.mp4';v.play().catch(()=>{})};
+  v.onended=()=>go(i+1);v.onerror=()=>{if(!navigator.onLine){toast('Los videos necesitan señal');close()}};
+  v.onclick=e=>{const r=v.getBoundingClientRect();go(e.clientX-r.left<r.width/3?i-1:i+1)};
+  $('tvNext').onclick=()=>go(i+1);$('tvPrev').onclick=()=>go(i-1);$('tvSkip').onclick=close;
+  box.className='on';cancelAnimationFrame(raf);tick();go(0);
+}
+function afterAuth(){$('onb').className='';$('onbAuth').innerHTML='';route();toast('¡Bienvenido a Track Pro!');if(!ls.get('tp.vidsDone',0)&&navigator.onLine)playTuts(showTutorial);else showTutorial()}
 function showTutorial(){
   $('shBody').onclick=null;
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);

@@ -93,6 +93,11 @@ nav.tabs a.on{color:var(--yel)}
 .addv{min-height:32px;padding:4px 12px;font-size:13px;border-radius:999px;white-space:nowrap}
 .satl{filter:brightness(.72) saturate(.85) contrast(1.05)}
 .awake{border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;margin:8px 0}.awake.on{background:#123222;color:#9ff0c0}.awake.off{background:#3a2a10;color:#ffd98a}
+.soc{display:flex;gap:8px;align-items:center;margin:10px 0}.soc button{min-height:40px;padding:6px 14px;border-radius:999px}
+.soc .lk.on{background:#ff2d55;border-color:#ff2d55;color:#fff}
+.cm{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.cm .tx{flex:1;min-width:0;font-size:15px;word-wrap:break-word}.cm .x{background:none;border:0;color:var(--mut);min-height:28px;padding:0 6px;font-size:13px}
+.stag{color:var(--mut);font-size:12px;white-space:nowrap}
+#tabs a.new{position:relative}#tabs a.new::after{content:'';position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#ff2d55}
 .card.off{display:flex;gap:12px;align-items:center;margin-bottom:12px}.card.off button{white-space:nowrap}
 .netb{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;background:#3a2a10;color:#ffd98a;border-radius:999px;padding:6px 14px;font-size:13px;display:none}
 .quick{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -237,6 +242,7 @@ footer.credit b{color:var(--ink)}
 <section class="view" id="v-amigos">
   <div class="pad wrap">
     <h2>Amigos</h2>
+    <div id="actWrap" hidden><h3 style="margin:14px 0 8px">Actividad en tus pasadas</h3><div class="list" id="act"></div></div>
     <form class="row" id="findForm" style="margin:12px 0">
       <input class="grow" id="findQ" placeholder="Buscar por usuario, ej. camilo" aria-label="Buscar piloto" autocomplete="off" style="width:auto">
       <button type="submit">Buscar</button>
@@ -548,7 +554,8 @@ function showRun(r,p,focusVid){
       const {error}=await sb.rpc('set_run_video',{rid:+r.id,url:u||null});if(error){toast('No se pudo guardar el video');return}
       r.video_url=u||null;toast(u?'Video guardado':'Video quitado');showRun(r,p);renderMine();if(typeof renderRanking==='function'&&location.hash==='#ranking')renderRanking()};
   }
-  else if(r.pend!=null)$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<p class="small mut">Cuando esta pasada se suba al ranking podrás agregarle el link del video.</p>');
+  if(r.id&&me&&!me.offline){$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="socBox"></div>');loadSocial(r)}
+  if(r.pend!=null)$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<p class="small mut">Cuando esta pasada se suba al ranking podrás agregarle el link del video.</p>');
   $('sheet').className='on';
   if(focusVid&&$('vidIn'))setTimeout(()=>{$('vidBox').scrollIntoView({behavior:'smooth',block:'center'});$('vidIn').focus()},250);
   if(tr.length>1){chart($('cSp'),xs,sp,'#f6c400','km/h');if(al.length>1)chart($('cAl'),xa,al,'#4fb3e8','m')}
@@ -566,8 +573,8 @@ let mineCache=[];
 async function renderMine(){
   let rows=ls.get('tp.pending',[]).map((r,i)=>({...r,segment:r.segment||r.seg,created_at:r.created_at||r.at,pend:i}));
   if(sb&&me){const {data}=await sb.from('runs').select(RUNCOLS).eq('user_id',me.id).order('created_at',{ascending:false}).limit(10);rows=rows.concat(data||[])}
-  mineCache=rows;
-  $('mine').innerHTML=rows.length?rows.map((r,i)=>'<div class="li tap" data-mine="'+i+'"><div class="grow"><div class="nm">'+fmt(r.sec)+' · '+esc((segById(r.segment)||{name:r.segment||''}).name)+'</div><div class="sub">'+ago(r.created_at)+' · '+nf(r.km,1)+' km · media '+nf(r.avg_kmh??(r.km&&r.sec?r.km/(r.sec/3600):null))+' km/h'+(r.max_kmh?' · máx '+nf(r.max_kmh):'')+(r.pend!=null?' · pendiente de subir':'')+'</div></div>'+(r.id?(vidUrl(r.video_url)?'<a class="vid" style="margin:0" href="'+esc(r.video_url)+'" target="_blank" rel="noopener noreferrer">▶ Video</a>':'<button type="button" class="ghost addv" data-addv="'+i+'">+ Video</button>'):'')+'<span class="mut">›</span></div>').join(''):'<div class="empty">Aún no tienes pasadas. ¡La primera bajada te espera!</div>';
+  mineCache=rows;const smm=await socMap(rows.map(r=>r.id));
+  $('mine').innerHTML=rows.length?rows.map((r,i)=>'<div class="li tap" data-mine="'+i+'"><div class="grow"><div class="nm">'+fmt(r.sec)+' · '+esc((segById(r.segment)||{name:r.segment||''}).name)+'</div><div class="sub">'+ago(r.created_at)+' · '+nf(r.km,1)+' km · media '+nf(r.avg_kmh??(r.km&&r.sec?r.km/(r.sec/3600):null))+' km/h'+(r.max_kmh?' · máx '+nf(r.max_kmh):'')+(r.pend!=null?' · pendiente de subir':'')+socTag(smm[r.id])+'</div></div>'+(r.id?(vidUrl(r.video_url)?'<a class="vid" style="margin:0" href="'+esc(r.video_url)+'" target="_blank" rel="noopener noreferrer">▶ Video</a>':'<button type="button" class="ghost addv" data-addv="'+i+'">+ Video</button>'):'')+'<span class="mut">›</span></div>').join(''):'<div class="empty">Aún no tienes pasadas. ¡La primera bajada te espera!</div>';
 }
 $('mine').onclick=async e=>{if(e.target.closest('a.vid'))return;const av_=e.target.closest('[data-addv]');if(av_){const r=mineCache[+av_.dataset.addv];const d=await getRun(r.id);if(d)showRun(d,d.profiles,true);return}const el=e.target.closest('[data-mine]');if(!el)return;const r=mineCache[+el.dataset.mine];if(r.id)openRun(r.id);else showRun(r,profile)};
 
@@ -593,11 +600,12 @@ async function renderRanking(){
     const best={};(data||[]).forEach(r=>{if(rkFilter==='kove'&&!isKoveTxt(r.moto))return;if(!best[r.user_id])best[r.user_id]=r});
     rows=Object.values(best).sort((a,b)=>a.sec-b.sec).slice(0,10);
   }
+  const sm=await socMap(rows.map(r=>r.id));
   const nm=r=>r.profiles?.name||r.profiles?.username||'Piloto';
   const mph=r=>okUrl(r.profiles?.moto_url)?'<img class="mph" src="'+esc(r.profiles.moto_url)+'" alt="Moto de '+esc(nm(r))+'" loading="lazy">':'<span class="mph">'+bikeSvg(isKoveTxt(r.moto)?'#ff5a1f':'#f6c400')+'</span>';
   $('podium').innerHTML='';
   $('rank').innerHTML=rows.length?rows.map((r,i)=>'<div class="top tap r'+(i+1)+(r.user_id===me.id?' me':'')+'" data-run="'+r.id+'" data-uid="'+esc(r.user_id)+'"><span class="pos">'+(i+1)+'</span>'+mph(r)+
-    '<div><div class="who" data-prof="'+esc(r.user_id)+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<span class="nm">'+esc(nm(r))+'</span></div><div class="sub" style="margin-top:4px">'+esc(r.moto||'Sin moto')+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+'</div></div>'+
+    '<div><div class="who" data-prof="'+esc(r.user_id)+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<span class="nm">'+esc(nm(r))+'</span></div><div class="sub" style="margin-top:4px">'+esc(r.moto||'Sin moto')+(isKoveTxt(r.moto)?' <span class="badge">450 RR</span>':'')+socTag(sm[r.id])+'</div></div>'+
     '<div class="t">'+fmt(r.sec)+'<small>'+(r.avg_kmh?nf(r.avg_kmh)+' km/h':'')+'</small>'+vidA(r.video_url)+'</div></div>').join(''):'<div class="empty">Todavía no hay tiempos en este segmento.</div>';
   const feed=(data||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).filter(r=>r.user_id!==me.id).slice(0,15);
   $('feed').innerHTML=feed.length?feed.map(r=>'<div class="li tap" data-run="'+r.id+'">'+av(nm(r),0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(nm(r))+' bajó en '+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div></div>').join(''):'<div class="empty">Cuando tus amigos hagan pasadas, aparecen aquí.</div>';
@@ -629,7 +637,7 @@ async function openProfile(uid){
 
 /* ===== Amigos ===== */
 async function renderFriends(){
-  if(!needAuth('reqs'))return;
+  if(!needAuth('reqs'))return;renderActivity();
   const {data}=await sb.from('friendships').select('id,status,requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url)');
   const all=data||[];
   const inc=all.filter(f=>f.status==='pending'&&f.addressee===me.id);
@@ -781,7 +789,7 @@ async function onSession(session,username){
     let {error}=await sb.from('profiles').insert(row);
     if(error&&error.code==='23505'){ok=false;u=(u.slice(0,14)+'_'+me.id.slice(0,4));row={id:me.id,username:u,name:u};await sb.from('profiles').insert(row)}
     data=row}
-  profile=data;ls.set('tp.profile',profile);renderMotoCard();await sync();renderMine();return ok;
+  profile=data;ls.set('tp.profile',profile);renderMotoCard();await sync();renderMine();checkActivity();return ok;
 }
 
 /* ===== Tramos creados por los pilotos ===== */
@@ -890,6 +898,33 @@ function bindSheetNav(){
     const pf=e.target.closest('[data-prof]');if(pf&&pf.dataset.prof){if(pf.dataset.prof===me.id){$('sheet').className='';location.hash='perfil'}else openProfile(pf.dataset.prof)}
   };
 }
+
+/* ===== Likes y comentarios ===== */
+async function socMap(ids){const m={};ids=ids.filter(Boolean).map(Number);if(!sb||!me||me.offline||!ids.length)return m;
+  const {data}=await sb.rpc('run_social',{ids});(data||[]).forEach(x=>m[x.run_id]=x);return m}
+const socTag=x=>x&&(x.likes||x.comments)?' <span class="stag">'+(x.likes?'♥ '+x.likes:'')+(x.likes&&x.comments?' · ':'')+(x.comments?'💬 '+x.comments:'')+'</span>':'';
+async function loadSocial(r){const box=$('socBox');if(!box||!r.id||!me||me.offline)return;
+  const [{data:sx},{data:cs},{data:can}]=await Promise.all([sb.rpc('run_social',{ids:[+r.id]}),
+    sb.from('run_comments').select('id,user_id,body,created_at,profiles(username,name,avatar_url)').eq('run_id',r.id).order('created_at').limit(200),
+    sb.rpc('can_react',{rid:+r.id})]);
+  const x=(sx||[])[0]||{likes:0,comments:0,liked:false},own=r.user_id===me.id;
+  box.innerHTML='<div class="soc"><button type="button" class="ghost lk'+(x.liked?' on':'')+'" id="lkB"'+(can?'':' disabled')+'>♥ '+x.likes+'</button><span class="mut small">'+x.comments+' comentario'+(x.comments===1?'':'s')+'</span></div>'+
+    '<div id="cms">'+(cs||[]).map(c=>{const n=c.profiles?.name||c.profiles?.username||'Piloto';return '<div class="cm">'+av(n,32,c.profiles?.avatar_url)+'<div class="tx"><b>'+esc(n)+'</b> <span class="mut small">'+ago(c.created_at)+'</span><div>'+esc(c.body)+'</div></div>'+((c.user_id===me.id||own)?'<button type="button" class="x" data-delc="'+c.id+'" aria-label="Borrar comentario">✕</button>':'')+'</div>'}).join('')+'</div>'+
+    (can?'<form class="row" id="cmF" style="gap:8px;margin-top:10px"><input id="cmIn" class="grow" style="width:auto" maxlength="300" placeholder="Escribe un comentario…" aria-label="Comentario"><button class="hot">Enviar</button></form>'
+       :'<p class="small mut">Solo los amigos de este piloto pueden dar like y comentar. Agrégalo en Amigos.</p>');
+  if(can)$('lkB').onclick=async()=>{const q=x.liked?sb.from('run_likes').delete().eq('run_id',r.id).eq('user_id',me.id):sb.from('run_likes').insert({run_id:r.id});const {error}=await q;if(error){toast('No se pudo dar like');return}loadSocial(r)};
+  if(can)$('cmF').onsubmit=async e=>{e.preventDefault();const b=$('cmIn').value.trim();if(!b)return;const {error}=await sb.from('run_comments').insert({run_id:r.id,body:b});if(error){toast('No se pudo comentar');return}loadSocial(r)};
+  $('cms').onclick=async e=>{const d=e.target.closest('[data-delc]');if(!d)return;await sb.from('run_comments').delete().eq('id',d.dataset.delc);loadSocial(r)};
+}
+let actCache=[];
+async function checkActivity(){if(!sb||!me||me.offline)return;const {data}=await sb.rpc('my_activity');actCache=data||[];
+  const seen=ls.get('tp.actSeen','');const nw=actCache.length&&actCache[0].created_at>seen;
+  const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.toggle('new',!!nw&&location.hash!=='#amigos');return actCache}
+async function renderActivity(){const a=await checkActivity()||[];$('actWrap').hidden=!a.length;
+  $('act').innerHTML=a.slice(0,15).map(x=>{const n=x.name||x.username||'Piloto';return '<div class="li tap" data-run="'+x.run_id+'">'+av(n,0,x.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+(x.kind==='like'?' le dio ♥ a tu ':' comentó tu ')+fmt(x.run_sec)+'</div><div class="sub">'+(x.body?'“'+esc(x.body)+'” · ':'')+ago(x.created_at)+'</div></div></div>'}).join('');
+  if(a.length)ls.set('tp.actSeen',a[0].created_at);const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.remove('new')}
+$('act').onclick=e=>{const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
+setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';

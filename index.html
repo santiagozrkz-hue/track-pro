@@ -92,6 +92,7 @@ nav.tabs a.on{color:var(--yel)}
 .warn{background:#3a2a10;color:#ffd98a;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
 .addv{min-height:32px;padding:4px 12px;font-size:13px;border-radius:999px;white-space:nowrap}
 .satl{filter:brightness(.72) saturate(.85) contrast(1.05)}
+.awake{border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;margin:8px 0}.awake.on{background:#123222;color:#9ff0c0}.awake.off{background:#3a2a10;color:#ffd98a}
 .card.off{display:flex;gap:12px;align-items:center;margin-bottom:12px}.card.off button{white-space:nowrap}
 .netb{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;background:#3a2a10;color:#ffd98a;border-radius:999px;padding:6px 14px;font-size:13px;display:none}
 .quick{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -196,6 +197,7 @@ footer.credit b{color:var(--ink)}
     <div class="bar"><i id="prog"></i></div>
     <div class="row small mut"><span class="grow" id="segA">Salida</span><span id="segB">Llegada</span></div>
     <div class="stats"><div>Velocidad<b id="v">–</b>km/h</div><div>A la salida<b id="dS">–</b></div><div>A la llegada<b id="dF">–</b></div><div>Elevación<b id="alt">–</b>m</div><div>Muestreo<b id="hz">–</b>Hz</div><div>Precisión<b id="acc">–</b>m</div></div>
+    <div class="awake" id="awake" hidden></div>
     <div class="warn" id="warn"></div>
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
     <div class="card off" id="offCard"><div class="grow"><b>Sin señal en la montaña</b><div class="small mut" id="offT">El GPS funciona sin internet. Descarga la app y el tramo antes de salir.</div></div><button class="ghost" id="offBtn">Descargar</button></div>
@@ -470,7 +472,19 @@ async function finish(sec,mode){dist2fin=fin&&fin.n?fin.n.d:0;
   const done=run;active=null;renderSegChips();
   await sync();renderMine();showRun(done,profile);
 }
-async function keepAwake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+/* Pantalla siempre encendida: Wake Lock y, si el teléfono no lo permite (iPhone antiguo, app instalada en iOS < 18.4),
+   un video negro silencioso en bucle que hace lo mismo. */
+let nsv=null;
+function awakeUI(){const on=!!(lock&&!lock.released)||(nsv&&!nsv.paused);const el=$('awake');el.hidden=watch===null;
+  el.className='awake '+(on?'on':'off');el.textContent=on?'☀ Pantalla siempre encendida':'⚠ La pantalla se puede bloquear: desactiva el bloqueo automático'}
+function noSleepVideo(){if(!nsv){nsv=document.createElement('video');nsv.src='nosleep.mp4';nsv.muted=true;nsv.loop=true;nsv.playsInline=true;nsv.setAttribute('playsinline','');nsv.setAttribute('muted','');
+  nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0.01;left:0;bottom:0;pointer-events:none';document.body.appendChild(nsv);nsv.addEventListener('pause',awakeUI);nsv.addEventListener('playing',awakeUI)}
+  return nsv.play().catch(()=>{})}
+async function keepAwake(){
+  try{if('wakeLock' in navigator&&!(lock&&!lock.released)){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{awakeUI();if(document.visibilityState==='visible'&&watch!==null)setTimeout(keepAwake,500)})}}catch(e){lock=null}
+  if(!(lock&&!lock.released))await noSleepVideo();
+  awakeUI()}
+function letSleep(){try{lock&&lock.release()}catch(e){}lock=null;if(nsv)nsv.pause();awakeUI()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watch!==null)keepAwake()});
 $('on').onclick=()=>{
   if(!('geolocation' in navigator)){warn('Este navegador no da acceso al GPS.');return}
@@ -484,7 +498,7 @@ $('off').onclick=()=>{
     if(fin&&fin.n&&fin.n.d<=300){finish(fin.n.t-tStart,fin.c&&fin.c.d<=(active.gate_radius_m||40)+40?'auto':'aprox');return}
     if(Date.now()-stopArm>6000){stopArm=Date.now();warn('Aún no has pasado por la meta ('+mOrKm(prev?dist(prev,B(active)):0)+'). Si detienes ahora la pasada NO se guarda. Toca Detener otra vez para anularla.');return}
   }
-  stopArm=0;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;try{lock&&lock.release()}catch(e){}cancelAnimationFrame(raf);const was=phase;active=null;$('appr').hidden=true;apState='';ls.set('tp.live',null);renderSegChips();$('on').disabled=false;$('off').disabled=true;setPhase('idle',was==='run'?'Pasada anulada.':'GPS detenido.')};
+  stopArm=0;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;letSleep();cancelAnimationFrame(raf);const was=phase;active=null;$('appr').hidden=true;apState='';ls.set('tp.live',null);renderSegChips();$('on').disabled=false;$('off').disabled=true;setPhase('idle',was==='run'?'Pasada anulada.':'GPS detenido.')};
 
 /* ===== Sincronización: pendientes se suben con sesión y señal ===== */
 async function sync(){
@@ -879,7 +893,7 @@ function bindSheetNav(){
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
-const C_APP='tp-app-tp-v2',C_CDN='tp-cdn-tp-v2',C_TILES='tp-tiles-sat';
+const C_APP='tp-app-tp-v3',C_CDN='tp-cdn-tp-v3',C_TILES='tp-tiles-sat';
 function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=Math.floor((lon+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]};
   segs.forEach(s=>{const la=[s.start_lat,s.finish_lat],lo=[s.start_lon,s.finish_lon],pad=.02;
     for(let z=z0;z<=z1;z++){const [x0,y0]=t(Math.max(...la)+pad,Math.min(...lo)-pad,z),[x1,y1]=t(Math.min(...la)-pad,Math.max(...lo)+pad,z);
@@ -891,7 +905,7 @@ $('offBtn').onclick=async()=>{const b=$('offBtn');if(!navigator.onLine){toast('N
   b.disabled=true;b.textContent='Descargando…';
   try{await loadSegs();
     if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js'),await navigator.serviceWorker.ready;
-    const app=await caches.open(C_APP);await app.addAll(['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png']);
+    const app=await caches.open(C_APP);await app.addAll(['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png','./nosleep.mp4']);
     const cdn=await caches.open(C_CDN);await Promise.all(['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'].map(u=>cdn.add(u).catch(()=>{})));
     const tiles=await caches.open(C_TILES);const list=tilesFor(SEGS,11,16);let done=0;
     for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{if(!(await tiles.match(u)))await tiles.add(u).catch(()=>{});done++}));b.textContent='Mapa '+Math.round(done/list.length*100)+'%'}

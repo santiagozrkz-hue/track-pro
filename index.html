@@ -136,8 +136,12 @@ nav.tabs a.on{color:var(--yel)}
 .cmpLeg b{display:block;color:var(--ink);font-family:"Saira Condensed";font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--yel);min-height:36px;padding:0;border:0;background:transparent}
 .scard{background:var(--bg2);border-radius:16px;overflow:hidden}
-.scard .sh0{position:relative;height:96px;background:linear-gradient(135deg,#3a0b04,#ff4d00 70%,#ffb300)}
-.scard .sh0 svg{position:absolute;inset:0;width:100%;height:100%}
+.scard .sh0{position:relative;height:140px;overflow:hidden;background:#1a1d21}
+.scard .sh0 img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.15) contrast(1.1) brightness(.85)}
+.scard .sh0::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,61,0,.45),transparent 60%),linear-gradient(0deg,rgba(17,19,22,.9),transparent 60%)}
+.scard .sh0 .heat,.scard .sh0 .cr{z-index:1}
+.scard .sh0 .heat svg{width:14px;height:14px;flex:none}
+.scard .sh0 .cr{position:absolute;left:10px;bottom:6px;font-size:10px;color:#fffa;text-decoration:none}
 .scard .sh0 .heat{position:absolute;right:10px;top:10px;background:#000a;border-radius:99px;padding:2px 10px;font-weight:700;font-size:13px;display:flex;gap:4px;align-items:center}
 .scard .bd{padding:12px 14px}
 .scard h3{font-size:22px;line-height:1.1;transform:skewX(-6deg)}
@@ -802,6 +806,11 @@ async function renderFeed(){
   feedCache=data||[];drawFeed();
 }
 function heatSvg(){return '<svg viewBox="0 0 24 24" width="14" height="14" fill="#ffb300" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-6 1-9z"/></svg>'}
+const PHOTOS=[{f:'Knee_Down_on_Bungalow_Bend_-_geograph.org.uk_-_505961.jpg',pos:'center 55%',a:'Barry Daniels',l:'CC BY-SA 2.0'},
+  {f:'Motorcycle_Lean_PPIHC.jpg',pos:'center 62%',a:'Hustvedt',l:'CC BY-SA 3.0'}];
+const photoUrl=p=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+p.f+'?width=800';
+function segPhoto(id){const p=PHOTOS[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%PHOTOS.length];
+  return '<img class="ph" src="'+photoUrl(p)+'" alt="" loading="lazy" style="object-position:'+p.pos+'"><a class="cr" href="https://commons.wikimedia.org/wiki/File:'+p.f+'" target="_blank" rel="noopener">Foto: '+p.a+' · '+p.l+'</a>'}
 function miniRoute(id){let sd=[...id].reduce((a,c)=>a+c.charCodeAt(0),0)||7;const r=()=>(sd=sd*16807%2147483647)/2147483647;let d='M10 '+(70+r()*15);for(let i=1;i<=6;i++)d+=' Q'+(i*55-25)+' '+(20+r()*60)+' '+(i*55)+' '+(25+r()*55);
   return '<svg viewBox="0 0 340 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 96 L0 60 L40 40 L80 58 L130 30 L180 52 L230 24 L280 48 L340 34 L340 96Z" fill="#0b0b0d" opacity=".55"/><path d="'+d+'" stroke="#111" stroke-width="9" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="#f6c400" stroke-width="2" stroke-dasharray="7 6" fill="none"/></svg>'}
 function drawFeed(){
@@ -810,7 +819,7 @@ function drawFeed(){
   if(feedSort==='new')L.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   if(feedSort==='mine')L=L.filter(s=>s.created_by===me.id);
   $('segFeed').innerHTML=L.length?L.map(s=>{const km=dist({lat:s.start_lat,lon:s.start_lon},{lat:s.finish_lat,lon:s.finish_lon})/1000;const cr=s.creator_name||s.creator_username||'Piloto';
-    return '<article class="scard"><div class="sh0">'+miniRoute(s.id)+'<span class="heat">'+heatSvg()+nf(s.score)+'</span></div><div class="bd">'+
+    return '<article class="scard"><div class="sh0">'+segPhoto(s.id)+'<span class="heat">'+heatSvg()+nf(s.score)+'</span></div><div class="bd">'+
      '<h3>'+esc(s.name)+'</h3><div class="by">'+av(cr,0,s.creator_avatar)+'<span>por @'+esc(s.creator_username||'piloto')+' · '+ago(s.created_at)+(s.region?' · '+esc(s.region):'')+'</span></div>'+
      (s.description?'<p class="small" style="margin:4px 0">'+esc(s.description)+'</p>':'')+
      '<div class="nums"><div>Pilotos<b>'+s.riders+'</b></div><div>Pasadas<b>'+s.runs+'</b></div><div>Esta semana<b>'+s.runs_week+'</b></div><div>Récord<b>'+(s.best_sec?fmt(s.best_sec):'–')+'</b></div></div>'+
@@ -941,7 +950,7 @@ $('offBtn').onclick=async()=>{const b=$('offBtn');if(!navigator.onLine){toast('N
   try{await loadSegs();
     if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js'),await navigator.serviceWorker.ready;
     const app=await caches.open(C_APP);await app.addAll(['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png','./nosleep.mp4']);
-    const cdn=await caches.open(C_CDN);await Promise.all(['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'].map(u=>cdn.add(u).catch(()=>{})));
+    const cdn=await caches.open(C_CDN);await Promise.all(['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',...PHOTOS.map(photoUrl)].map(u=>cdn.add(new Request(u,{mode:'no-cors'})).catch(()=>{})));
     const tiles=await caches.open(C_TILES);const list=tilesFor(SEGS,11,16);let done=0;
     for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{if(!(await tiles.match(u)))await tiles.add(u).catch(()=>{});done++}));b.textContent='Mapa '+Math.round(done/list.length*100)+'%'}
     ls.set('tp.offline2',{at:new Date().toISOString(),tiles:list.length});offState();toast('Listo: la app, '+SEGS.length+' tramos y el mapa quedaron en tu celular')}

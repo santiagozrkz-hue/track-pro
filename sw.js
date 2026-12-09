@@ -1,5 +1,5 @@
 /* Track Pro · service worker: la app funciona sin señal */
-const V='tp-v4', APP='tp-app-'+V, CDN='tp-cdn-'+V, TILES='tp-tiles-sat';
+const V='tp-v5', APP='tp-app-'+V, CDN='tp-cdn-'+V, TILES='tp-tiles-sat';
 const CORE=['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png','./nosleep.mp4'];
 const LIBS=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
@@ -20,6 +20,6 @@ self.addEventListener('fetch',e=>{
   if(u.origin!==location.origin){e.respondWith(cacheFirst(req,CDN));return}   // librerías y fuentes
   // archivos de la app: red primero (para recibir actualizaciones) y caché si no hay señal
   e.respondWith((async()=>{const c=await caches.open(APP);
-    try{const r=await fetch(req);if(r.ok)c.put(req.mode==='navigate'?'./index.html':req,r.clone());return r}
+    try{const r=await fetch(req,{cache:'no-cache'});if(r.ok)c.put(req.mode==='navigate'?'./index.html':req,r.clone());return r}
     catch(err){return (await c.match(req.mode==='navigate'?'./index.html':req,{ignoreSearch:true}))||(await c.match('./index.html'))||Response.error()}})());
 });

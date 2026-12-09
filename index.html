@@ -1029,7 +1029,7 @@ setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
-const C_APP='tp-app-tp-v3',C_CDN='tp-cdn-tp-v3',C_TILES='tp-tiles-sat';
+const C_APP='tp-app-tp-v5',C_CDN='tp-cdn-tp-v5',C_TILES='tp-tiles-sat';
 function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=Math.floor((lon+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]};
   segs.forEach(s=>{const la=[s.start_lat,s.finish_lat],lo=[s.start_lon,s.finish_lon],pad=.02;
     for(let z=z0;z<=z1;z++){const [x0,y0]=t(Math.max(...la)+pad,Math.min(...lo)-pad,z),[x1,y1]=t(Math.min(...la)-pad,Math.max(...lo)+pad,z);
@@ -1160,7 +1160,10 @@ function restoreLive(){
     else if(cached?.id&&(err||!navigator.onLine)){me={id:cached.id,offline:true};profile=cached;renderMotoCard();netUI()}   // sin señal: no pedir login
     else openOnb()}
   else if(ls.get('tp.profile',null)){profile=ls.get('tp.profile',null);renderMotoCard()}
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+    /* versión nueva instalada: recarga sola (nunca en medio de una pasada) */
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;const go=()=>{if(phase==='run'||phase==='armed'){setTimeout(go,30000);return}location.reload()};go()})}
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   offState();
 })();

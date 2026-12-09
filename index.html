@@ -335,7 +335,7 @@ footer.credit b{color:var(--ink)}
   <footer class="credit" style="margin-top:auto">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
 </div></div>
 <nav class="tabs" id="tabs">
-  <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Inicio</a>
+  <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="8" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/></svg>Feed</a>
   <a href="#ranking" data-v="ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 20V11h4v9M13 20V5h4v15"/></svg>Ranking</a>
   <a href="#tramos" data-v="tramos" class="rec" aria-label="Grabar una pasada"><span class="recb"><i></i></span>Grabar</a>
   <a href="#amigos" data-v="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c1.8.7 3 2.6 3.5 5.5"/></svg>Amigos</a>
@@ -748,7 +748,7 @@ function renderPerfil(){
    '<input id="pModelO" placeholder="Escribe la referencia" style="display:none" maxlength="40" aria-label="Otra referencia">'+
    '<button type="submit">Guardar perfil</button></form>'+
    '<h3 style="margin:22px 0 8px">Mis tramos</h3><div id="misTramos"><div class="empty">Cargando…</div></div><button class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear tramo</button>'+
-   '<h3 style="margin:22px 0 4px">Mis rodadas</h3><p class="small mut" style="margin:0 0 8px">Sube fotos de cada rodada (hasta 10 por pasada). Se ven en el Inicio y en la pasada.</p><div id="misRod"><div class="empty">Cargando…</div></div>'+
+   '<h3 style="margin:22px 0 4px">Mis rodadas</h3><p class="small mut" style="margin:0 0 8px">Sube fotos de cada rodada (hasta 10 por pasada). Se ven en el Feed y en la pasada.</p><div id="misRod"><div class="empty">Cargando…</div></div>'+
    '<button class="ghost" id="tutB" style="margin-top:20px;width:100%">Cómo evitar que el celular se bloquee</button>'+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">▶ Ver videos tutoriales</button>'+
    '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>';
   const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">Otra referencia</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'');$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
@@ -1091,7 +1091,7 @@ setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
-const C_APP='tp-app-tp-v8',C_CDN='tp-cdn-tp-v8',C_TILES='tp-tiles-sat';
+const C_APP='tp-app-tp-v9',C_CDN='tp-cdn-tp-v9',C_TILES='tp-tiles-sat';
 function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=Math.floor((lon+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]};
   segs.forEach(s=>{const la=[s.start_lat,s.finish_lat],lo=[s.start_lon,s.finish_lon],pad=.02;
     for(let z=z0;z<=z1;z++){const [x0,y0]=t(Math.max(...la)+pad,Math.min(...lo)-pad,z),[x1,y1]=t(Math.min(...la)-pad,Math.max(...lo)+pad,z);

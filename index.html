@@ -122,7 +122,7 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .seg{display:flex;background:var(--bg2);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
 .seg button{flex:1;background:transparent;color:var(--mut);min-height:40px}
 .seg button.on{background:var(--bg3);color:var(--ink)}
-#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 16px;border-radius:12px;display:none;z-index:20;font-weight:600;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 16px;border-radius:12px;display:none;z-index:100;font-weight:600;max-width:90vw}
 #toast.on{display:block}
 .auth{max-width:420px;margin:0 auto;display:grid;gap:12px}
 .linkb{background:none;border:0;color:var(--yel);text-decoration:underline;min-height:36px;padding:4px 0;justify-self:start;font-size:15px}
@@ -1095,7 +1095,7 @@ setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
-const C_APP='tp-app-tp-v11',C_CDN='tp-cdn-tp-v11',C_TILES='tp-tiles-sat';
+const C_APP='tp-app-tp-v12',C_CDN='tp-cdn-tp-v12',C_TILES='tp-tiles-sat';
 function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=Math.floor((lon+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]};
   segs.forEach(s=>{const la=[s.start_lat,s.finish_lat],lo=[s.start_lon,s.finish_lon],pad=.02;
     for(let z=z0;z<=z1;z++){const [x0,y0]=t(Math.max(...la)+pad,Math.min(...lo)-pad,z),[x1,y1]=t(Math.min(...la)-pad,Math.max(...lo)+pad,z);
@@ -1126,8 +1126,14 @@ async function openReplay(id){
    '<div id="cmpMap"></div><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Momento del recorrido">'+
    '<div class="row" style="margin-top:6px"><button id="play" class="grow">Reproducir</button><div class="seg" id="spd" style="margin:0;flex:1"><button data-x="1">×1</button><button data-x="10" class="on">×10</button><button data-x="30">×30</button></div></div>'+
    '<div class="met" style="margin-top:14px"><div>Tiempo<b>'+fmt(A.sec)+'</b></div><div>Vel. media<b>'+nf(A.avg_kmh)+' km/h</b></div><div>Moto<b style="font-size:16px">'+esc(A.moto||'–')+'</b></div></div>'+(vidUrl(A.video_url)?'<a class="vid" style="font-size:15px;padding:8px 16px" href="'+esc(A.video_url)+'" target="_blank" rel="noopener noreferrer">▶ Ver video de esta bajada</a>':'')+
-   (A.user_id!==me.id?'<button class="hot" id="vsB" style="width:100%;margin-top:12px">Competir contra este fantasma</button>':'');
+   (A.user_id!==me.id?'<button class="hot" id="vsB" style="width:100%;margin-top:12px">Competir contra este fantasma</button><div id="vsMsg"></div>':'');
   $('sheet').className='on';
+  if($('vsB'))$('vsB').onclick=async()=>{cancelAnimationFrame(cmpRaf);$('vsB').disabled=true;$('vsB').textContent='Buscando tu mejor pasada…';
+    const {data:m}=await sb.from('runs').select('id').eq('user_id',me.id).eq('segment',A.segment).neq('id',A.id).not('track','is',null).order('sec').limit(1);
+    if(m&&m.length){openCompare(m[0].id,A.id);return}
+    $('vsB').remove();$('vsMsg').innerHTML='<div class="card" style="margin-top:12px"><b>Aún no tienes una pasada en este tramo</b><p class="small mut" style="margin:4px 0 10px">Cuando corras '+esc((segById(A.segment)||{name:'este tramo'}).name)+' podrás ver tu recorrido contra el fantasma de '+esc(nA)+', lado a lado en el mapa.</p><button class="hot" id="vsGo" style="width:100%">Correr este tramo</button></div>';
+    $('vsGo').onclick=async()=>{await loadSegs();segPick=A.segment;ls.set('tp.segPick',segPick);renderSegChips();$('sheet').className='';location.hash='correr'};
+    $('vsMsg').scrollIntoView({behavior:'smooth',block:'center'})};
   try{await loadLeaflet()}catch(e){$('cmpMap').innerHTML='<div class="empty">No se pudo cargar el mapa.</div>';return}
   const map=L.map('cmpMap',{zoomControl:false});
   L.tileLayer(TILE_URL,{maxZoom:18,attribution:TILE_ATTR,className:'satl'}).addTo(map);
@@ -1141,8 +1147,6 @@ async function openReplay(id){
   $('scrub').oninput=e=>{t=e.target.value/1000*TM;show()};
   $('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;x=+b.dataset.x;[...$('spd').children].forEach(z=>z.classList.toggle('on',z===b))};
   $('shX').addEventListener('click',()=>{playing=false;cancelAnimationFrame(cmpRaf)},{once:true});
-  if($('vsB'))$('vsB').onclick=async()=>{playing=false;const {data:m}=await sb.from('runs').select('id').eq('user_id',me.id).eq('segment',A.segment).not('track','is',null).order('sec').limit(1);
-    if(m&&m.length)openCompare(m[0].id,A.id);else toast('Haz una pasada en este tramo para competir contra su fantasma')};
   show();
 }
 

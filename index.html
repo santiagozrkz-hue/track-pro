@@ -367,7 +367,28 @@ new ResizeObserver(drawRoute).observe(svg);
 /* ===== Cronometraje GPS =====
    Se guarda CADA lectura que entrega el teléfono (sin descartar ninguna). El navegador no deja fijar la
    frecuencia: la pone el chip GPS (normalmente 1 Hz, algunos Android hasta 5-10 Hz). Se muestra la real. */
-let watch=null,phase='idle',active=null,tStart=0,prev=null,gates={},raf=0,lock=null,track=[],fixTimes=[];
+let watch=null,phase='idle',active=null,tStart=0,prev=null,gates={},raf=0,lock=null,track=[],fixTimes=[],fin=null,lastRun=null,stopArm=0;
+/* Meta robusta: busca el punto más cercano a la meta en el TRAMO entre dos lecturas (sirve aunque el GPS salte
+   20-30 m por lectura o se pause con la pantalla apagada). fin={c:{t,d} candidato dentro de la meta, n:{t,d} lo más cerca que ha estado} */
+function segClosest(a,b,F){const k=Math.cos(F.lat*Math.PI/180)*111320,m=110540;
+  const ax=(a.lon-F.lon)*k,ay=(a.lat-F.lat)*m,bx=(b.lon-F.lon)*k,by=(b.lat-F.lat)*m,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+  const u=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0,da=Math.hypot(ax,ay),db=Math.hypot(bx,by);
+  /* con un salto largo (GPS pausado) el tiempo se reparte según la distancia por la meta, no por la cuerda */
+  const f=L2>3600&&da+db>0?da/(da+db):u;return {u,d:Math.hypot(ax+u*dx,ay+u*dy),t:a.t+f*(b.t-a.t)}}
+function finishCheck(fix,acc,sp){
+  const F=B(active),r=(active.gate_radius_m||40)+Math.min(acc||0,40),a=lastRun||fix,c=segClosest(a,fix,F),d=dist(fix,F);
+  fin=fin||{c:null,n:null};
+  if(!fin.n||c.d<fin.n.d)fin.n={t:c.t,d:c.d};
+  if(c.d<=r&&(!fin.c||c.d<fin.c.d))fin.c={t:c.t,d:c.d,at:fix.t};
+  if(fin.c){
+    if(d>fin.c.d+8||d>r)return fin.c.t;                       // ya pasó la meta: se aleja
+    if(sp<8&&fix.t-fin.c.at>=3)return fin.c.t;                 // se detuvo en la meta
+    if(fix.t-fin.c.at>=6)return fin.c.t;                       // lleva rato junto a la meta
+  }
+  /* Se pasó sin ninguna lectura dentro de la meta (señal mala): si estuvo a <300 m y ya se alejó 150 m, cierra en el punto más cercano */
+  if(fin.n&&fin.n.d<=300&&d>fin.n.d+150&&progress>.8)return -fin.n.t;  // negativo = llegada aproximada
+  return null;
+}
 function setPhase(p,msg){phase=p;$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg}
 function warn(m){$('warn').style.display=m?'block':'none';$('warn').textContent=m||''}
 /* Puerta por aproximación máxima: dentro del radio busca la lectura más cercana; el cruce es su instante. */
@@ -384,7 +405,7 @@ function onFix(p){
   fixTimes.push(t);if(fixTimes.length>20)fixTimes.shift();
   if(fixTimes.length>3)$('hz').textContent=nf((fixTimes.length-1)/(fixTimes[fixTimes.length-1]-fixTimes[0]),1);
   $('acc').textContent=Math.round(c.accuracy);$('alt').textContent=c.altitude!=null?Math.round(c.altitude):'–';
-  if(c.accuracy>MAX_ACC){warn('Señal GPS débil (±'+Math.round(c.accuracy)+' m). Esperando mejor señal…');return}
+  if(c.accuracy>(phase==='run'?120:MAX_ACC)){warn('Señal GPS débil (±'+Math.round(c.accuracy)+' m). Esperando mejor señal…');return}
   warn('');const fix={lat:c.latitude,lon:c.longitude,t};
   const sp=c.speed!=null&&c.speed>=0?c.speed*3.6:(prev?dist(prev,fix)/Math.max(.1,t-prev.t)*3.6:0);$('v').textContent=Math.round(sp);
   const s=shownSeg(),dS=dist(fix,A(s)),dF=dist(fix,B(s));$('dS').textContent=mOrKm(dS);$('dF').textContent=mOrKm(dF);
@@ -394,14 +415,16 @@ function onFix(p){
     for(const sg of cands){const dB=dist(fix,B(sg)),g0=gateCheck('S:'+sg.id,fix,dist(fix,A(sg)),sg.gate_radius_m||40,dB);
       /* Solo arranca si cruzó la salida acercándose a la meta (evita confundir subida con bajada) */
       const t0=g0&&dB<g0.e-15&&dB<dist(A(sg),B(sg))+300?g0.t:null;
-      if(t0!==null){active=sg;tStart=t0;track=[];ls.set('tp.live',{seg:sg.id,tStart,track:[],at:Date.now()});gates={};renderSegChips();setPhase('run','Entraste a '+sg.name+'. ¡Cronometrando!');$('appr').hidden=true;apState='';tick();break}}
+      if(t0!==null){active=sg;tStart=t0;track=[];fin=null;lastRun=null;ls.set('tp.live',{seg:sg.id,tStart,track:[],at:Date.now()});gates={};renderSegChips();setPhase('run','Entraste a '+sg.name+'. ¡Cronometrando!');$('appr').hidden=true;apState='';tick();break}}
   }
   if(phase==='run'){
     track.push([+(t-tStart).toFixed(2),+fix.lat.toFixed(6),+fix.lon.toFixed(6),c.altitude!=null?+c.altitude.toFixed(1):null,+sp.toFixed(1),Math.round(c.accuracy)]);
-    ls.set('tp.live',{seg:active.id,tStart,track,at:Date.now()});
+    if(lastRun&&t-lastRun.t>20)warn('El GPS estuvo pausado '+Math.round(t-lastRun.t)+' s (pantalla apagada o app en segundo plano). El tiempo sigue bien, pero deja la pantalla encendida.');
     const D=dist(A(active),B(active)),dFa=dist(fix,B(active));
     progress=Math.max(progress,1-dFa/D);$('prog').style.width=(progress*100).toFixed(1)+'%';drawRoute();
-    const gf=gateCheck('F:'+active.id,fix,dFa,active.gate_radius_m||40,0);if(gf)finish(gf.t-tStart);
+    const ft=finishCheck(fix,c.accuracy,sp);lastRun=fix;
+    ls.set('tp.live',{seg:active.id,tStart,track,at:Date.now(),fin,lastRun,progress});
+    if(ft!==null){finish(Math.abs(ft)-tStart,ft<0?'aprox':'auto');prev=fix;return}
   }
   prev=fix;
 }
@@ -437,12 +460,13 @@ function metrics(tr,sec){
   const dur=tr.length>1?tr[tr.length-1][0]-tr[0][0]:0;
   return {km:+km.toFixed(2),max_kmh:+max.toFixed(1),avg_kmh:sec?+(km/(sec/3600)).toFixed(1):null,elev_gain_m:+gain.toFixed(1),elev_loss_m:+loss.toFixed(1),alt_max_m:amax,alt_min_m:amin,points:tr.length,sample_hz:dur?+((tr.length-1)/dur).toFixed(1):null};
 }
-async function finish(sec){
+let dist2fin=0;
+async function finish(sec,mode){dist2fin=fin&&fin.n?fin.n.d:0;
   sec=Math.round(sec*10)/10;$('clock').textContent=fmt(sec);progress=1;drawRoute();$('prog').style.width='100%';
   ls.set('tp.live',null);const m=metrics(track,sec);
-  const run={segment:active.id,sec,moto:motoTxt(profile),created_at:new Date().toISOString(),...m,track};
+  const run={segment:active.id,sec,moto:motoTxt(profile),created_at:new Date().toISOString(),...m,track,finish_mode:mode||'auto'};fin=null;lastRun=null;
   const pend=ls.get('tp.pending',[]);pend.push(run);ls.set('tp.pending',pend);
-  setPhase('armed','Llegada a '+active.finish_name+': '+fmt(sec)+'. Guardado. Listo para otra pasada.');
+  setPhase('armed',(mode==='aprox'?'Llegada aproximada (pasaste a '+Math.round(dist2fin||0)+' m de la meta)':'Llegada a '+active.finish_name)+': '+fmt(sec)+'. Guardado en el teléfono. Listo para otra pasada.');if(navigator.vibrate)navigator.vibrate([200,80,200,80,400]);
   const done=run;active=null;renderSegChips();
   await sync();renderMine();showRun(done,profile);
 }
@@ -455,12 +479,17 @@ $('on').onclick=()=>{
   keepAwake();prev=null;gates={};fixTimes=[];progress=0;$('prog').style.width='0';$('on').disabled=true;$('off').disabled=false;
   setPhase('armed','GPS activo. El reloj arranca solo al cruzar la salida'+(segPick==='auto'?' de cualquier segmento.':'.'));
 };
-$('off').onclick=()=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;try{lock&&lock.release()}catch(e){}cancelAnimationFrame(raf);const was=phase;active=null;$('appr').hidden=true;apState='';ls.set('tp.live',null);renderSegChips();$('on').disabled=false;$('off').disabled=true;setPhase('idle',was==='run'?'Pasada anulada.':'GPS detenido.')};
+$('off').onclick=()=>{
+  if(phase==='run'&&active){
+    if(fin&&fin.n&&fin.n.d<=300){finish(fin.n.t-tStart,fin.c&&fin.c.d<=(active.gate_radius_m||40)+40?'auto':'aprox');return}
+    if(Date.now()-stopArm>6000){stopArm=Date.now();warn('Aún no has pasado por la meta ('+mOrKm(prev?dist(prev,B(active)):0)+'). Si detienes ahora la pasada NO se guarda. Toca Detener otra vez para anularla.');return}
+  }
+  stopArm=0;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;try{lock&&lock.release()}catch(e){}cancelAnimationFrame(raf);const was=phase;active=null;$('appr').hidden=true;apState='';ls.set('tp.live',null);renderSegChips();$('on').disabled=false;$('off').disabled=true;setPhase('idle',was==='run'?'Pasada anulada.':'GPS detenido.')};
 
 /* ===== Sincronización: pendientes se suben con sesión y señal ===== */
 async function sync(){
   const pend=ls.get('tp.pending',[]);if(!sb||!me||!pend.length)return;
-  const rows=pend.map(r=>({segment:r.segment||r.seg||'vino-lavega',sec:r.sec,km:r.km,moto:r.moto,created_at:r.created_at||r.at,max_kmh:r.max_kmh,avg_kmh:r.avg_kmh,elev_gain_m:r.elev_gain_m,elev_loss_m:r.elev_loss_m,alt_max_m:r.alt_max_m,alt_min_m:r.alt_min_m,points:r.points,sample_hz:r.sample_hz,track:r.track||null}));
+  const rows=pend.map(r=>({segment:r.segment||r.seg||'vino-lavega',sec:r.sec,km:r.km,moto:r.moto,created_at:r.created_at||r.at,max_kmh:r.max_kmh,avg_kmh:r.avg_kmh,elev_gain_m:r.elev_gain_m,elev_loss_m:r.elev_loss_m,alt_max_m:r.alt_max_m,alt_min_m:r.alt_min_m,points:r.points,sample_hz:r.sample_hz,track:r.track||null,finish_mode:r.finish_mode||'auto'}));
   if(sync.busy)return;sync.busy=true;
   try{const {error}=await sb.from('runs').insert(rows);
     if(!error){const now=ls.get('tp.pending',[]);ls.set('tp.pending',now.slice(pend.length));toast(pend.length+' pasada(s) subidas al ranking');renderMine()}}
@@ -490,9 +519,9 @@ function chart(el,xs,ys,col,unit){
 function showRun(r,p,focusVid){
   $('shBody').onclick=null;
   const sg=segById(r.segment)||{name:r.segment};const tr=r.track||[];
-  $('shT').textContent=fmt(r.sec)+' · '+sg.name;
+  $('shT').textContent=(r.finish_mode==='aprox'?'≈ ':'')+fmt(r.sec)+' · '+sg.name;
   let x=0;const xs=[],sp=[],al=[],xa=[];tr.forEach((q,i)=>{if(i)x+=dist({lat:tr[i-1][1],lon:tr[i-1][2]},{lat:q[1],lon:q[2]})/1000;xs.push(x);sp.push(q[4]);if(q[3]!=null){xa.push(x);al.push(q[3])}});
-  $('shBody').innerHTML='<div class="sub">'+esc(p?.name||p?.username||'')+' · '+esc(r.moto||'')+' · '+ago(r.created_at)+'</div>'+
+  $('shBody').innerHTML=(r.finish_mode==='aprox'?'<div class="warn" style="display:block;margin:6px 0">Llegada aproximada: el GPS no registró el paso exacto por la meta, así que el tiempo se tomó en el punto más cercano a ella.</div>':'')+'<div class="sub">'+esc(p?.name||p?.username||'')+' · '+esc(r.moto||'')+' · '+ago(r.created_at)+'</div>'+
     '<div class="met"><div>Tiempo<b>'+fmt(r.sec)+'</b></div><div>Distancia<b>'+nf(r.km,2)+' km</b></div><div>Vel. media<b>'+nf(r.avg_kmh)+' km/h</b></div>'+
     '<div>Vel. máxima<b>'+nf(r.max_kmh)+' km/h</b></div><div>Desnivel −<b>'+nf(r.elev_loss_m)+' m</b></div><div>Desnivel +<b>'+nf(r.elev_gain_m)+' m</b></div>'+
     '<div>Altura máx.<b>'+nf(r.alt_max_m)+' m</b></div><div>Altura mín.<b>'+nf(r.alt_min_m)+' m</b></div><div>Muestras<b>'+(r.points??'–')+' · '+nf(r.sample_hz,1)+' Hz</b></div></div>'+
@@ -514,7 +543,7 @@ function showRun(r,p,focusVid){
 $('shX').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').className=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').className=''});
-const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz,video_url';
+const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz,video_url,finish_mode';
 async function getRun(id){const {data}=await sb.from('runs').select(RUNCOLS+',track,profiles(username,name,avatar_url,moto_url)').eq('id',id).maybeSingle();if(data)return data;
   const {data:pub}=await sb.rpc('public_run',{rid:+id});return pub||null}
 async function openRun(id){const data=await getRun(id);if(data)showRun(data,data.profiles);else toast('No se pudo abrir esta pasada')}
@@ -969,7 +998,7 @@ function restoreLive(){
   const L=ls.get('tp.live',null);if(!L)return;
   const sg=segById(L.seg);if(!sg||Date.now()-L.at>2*3600e3){ls.set('tp.live',null);return}
   active=sg;tStart=L.tStart;track=L.track||[];phase='run';
-  $('on').click();setPhase('run','Pasada recuperada en '+sg.name+'. Seguimos cronometrando desde la salida.');tick();
+  $('on').click();fin=L.fin||null;lastRun=L.lastRun||null;progress=L.progress||0;setPhase('run','Pasada recuperada en '+sg.name+'. Seguimos cronometrando desde la salida.');tick();
 }
 (async()=>{
   renderSegChips();renderMotoCard();route();renderMine();restoreLive();

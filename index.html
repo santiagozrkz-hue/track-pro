@@ -91,6 +91,7 @@ nav.tabs a.on{color:var(--yel)}
 .warn.okm{background:#123222;color:#9ff0c0}
 .warn{background:#3a2a10;color:#ffd98a;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
 .addv{min-height:32px;padding:4px 12px;font-size:13px;border-radius:999px;white-space:nowrap}
+.satl{filter:brightness(.72) saturate(.85) contrast(1.05)}
 .card.off{display:flex;gap:12px;align-items:center;margin-bottom:12px}.card.off button{white-space:nowrap}
 .netb{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;background:#3a2a10;color:#ffd98a;border-radius:999px;padding:6px 14px;font-size:13px;display:none}
 .quick{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -848,24 +849,26 @@ function bindSheetNav(){
 }
 
 /* ===== Preparar para usar sin señal ===== */
+const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
+const C_APP='tp-app-tp-v2',C_CDN='tp-cdn-tp-v2',C_TILES='tp-tiles-sat';
 function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=Math.floor((lon+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]};
   segs.forEach(s=>{const la=[s.start_lat,s.finish_lat],lo=[s.start_lon,s.finish_lon],pad=.02;
     for(let z=z0;z<=z1;z++){const [x0,y0]=t(Math.max(...la)+pad,Math.min(...lo)-pad,z),[x1,y1]=t(Math.min(...la)-pad,Math.max(...lo)+pad,z);
-      for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)out.push('https://'+'abcd'[(x+y)%4]+'.basemaps.cartocdn.com/dark_all/'+z+'/'+x+'/'+y+'.png')}});
+      for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)out.push('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x)}});
   return [...new Set(out)]}
-function offState(){const d=ls.get('tp.offline',null);if(d){$('offT').textContent='Listo para usar sin señal · descargado '+ago(d.at)+'. Abre la app antes de perder la señal o desde el ícono en tu pantalla de inicio.';$('offBtn').textContent='Actualizar'}}
+function offState(){const d=ls.get('tp.offline2',null);if(d){$('offT').textContent='Listo para usar sin señal · descargado '+ago(d.at)+'. Abre la app antes de perder la señal o desde el ícono en tu pantalla de inicio.';$('offBtn').textContent='Actualizar'}}
 $('offBtn').onclick=async()=>{const b=$('offBtn');if(!navigator.onLine){toast('Necesitas señal para descargar');return}
   if(!('caches' in window)){toast('Este navegador no permite guardar la app');return}
   b.disabled=true;b.textContent='Descargando…';
   try{await loadSegs();
     if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js'),await navigator.serviceWorker.ready;
-    const app=await caches.open('tp-app-tp-v1');await app.addAll(['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png']);
-    const cdn=await caches.open('tp-cdn-tp-v1');await Promise.all(['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'].map(u=>cdn.add(u).catch(()=>{})));
-    const tiles=await caches.open('tp-tiles');const list=tilesFor(SEGS,11,16);let done=0;
+    const app=await caches.open(C_APP);await app.addAll(['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png']);
+    const cdn=await caches.open(C_CDN);await Promise.all(['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'].map(u=>cdn.add(u).catch(()=>{})));
+    const tiles=await caches.open(C_TILES);const list=tilesFor(SEGS,11,16);let done=0;
     for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{if(!(await tiles.match(u)))await tiles.add(u).catch(()=>{});done++}));b.textContent='Mapa '+Math.round(done/list.length*100)+'%'}
-    ls.set('tp.offline',{at:new Date().toISOString(),tiles:list.length});offState();toast('Listo: la app, '+SEGS.length+' tramos y el mapa quedaron en tu celular')}
+    ls.set('tp.offline2',{at:new Date().toISOString(),tiles:list.length});offState();toast('Listo: la app, '+SEGS.length+' tramos y el mapa quedaron en tu celular')}
   catch(e){toast('No se pudo descargar todo. Intenta de nuevo con buena señal.');b.textContent='Descargar'}
-  b.disabled=false;if(ls.get('tp.offline',null))b.textContent='Actualizar'};
+  b.disabled=false;if(ls.get('tp.offline2',null))b.textContent='Actualizar'};
 
 /* ===== Repetición del recorrido de una pasada ===== */
 async function openReplay(id){
@@ -882,7 +885,7 @@ async function openReplay(id){
   $('sheet').className='on';
   try{await loadLeaflet()}catch(e){$('cmpMap').innerHTML='<div class="empty">No se pudo cargar el mapa.</div>';return}
   const map=L.map('cmpMap',{zoomControl:false});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+  L.tileLayer(TILE_URL,{maxZoom:18,attribution:TILE_ATTR,className:'satl'}).addTo(map);
   const line=L.polyline(g.tr.map(p=>[p[1],p[2]]),{color:'#2fd47a',weight:4,opacity:.9}).addTo(map);
   const mk=L.marker([g.tr[0][1],g.tr[0][2]],{icon:L.divIcon({className:'',html:'<div class="gdot" style="background:#2fd47a"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);
   map.fitBounds(line.getBounds(),{padding:[20,20]});setTimeout(()=>map.invalidateSize(),200);
@@ -931,7 +934,7 @@ async function openCompare(idA,idB){
   $('sheet').className='on';
   try{await loadLeaflet()}catch(e){$('cmpMap').innerHTML='<div class="empty">No se pudo cargar el mapa.</div>';return}
   const map=L.map('cmpMap',{zoomControl:false,attributionControl:true});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+  L.tileLayer(TILE_URL,{maxZoom:18,attribution:TILE_ATTR,className:'satl'}).addTo(map);
   const lineA=L.polyline(ga.tr.map(p=>[p[1],p[2]]),{color:'#2fd47a',weight:4,opacity:.9}).addTo(map);
   L.polyline(gb.tr.map(p=>[p[1],p[2]]),{color:'#ff3b3b',weight:4,opacity:.75,dashArray:'6 6'}).addTo(map);
   const icon=c=>L.divIcon({className:'',html:'<div class="gdot" style="background:'+c+'"></div>',iconSize:[16,16],iconAnchor:[8,8]});

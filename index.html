@@ -687,9 +687,9 @@ async function openProfile(uid){
   if(uid===me.id){location.hash='perfil';return}
   const [{data:p},{data:runs}]=await Promise.all([
     sb.from('profiles').select('id,username,name,moto_brand,moto_model,avatar_url,moto_url').eq('id',uid).maybeSingle(),
-    sb.from('runs').select(RUNCOLS).eq('user_id',uid).order('created_at',{ascending:false}).limit(50)]);
+    sb.rpc('public_runs_of',{uid,lim:50})]);
   if(!p){toast('No se encontró el perfil');return}
-  const nmP=p.name||p.username,k=isKove(p.moto_brand,p.moto_model),rs=runs||[];
+  const nmP=p.name||p.username,k=isKove(p.moto_brand,p.moto_model),rs=runs||[];const pm=await photosOf(rs.map(r=>r.id));
   const best={};rs.forEach(r=>{if(!best[r.segment]||r.sec<best[r.segment].sec)best[r.segment]=r});
   $('shT').textContent=nmP;
   $('shBody').innerHTML='<div class="row" style="margin:6px 0 14px">'+av(nmP,72,p.avatar_url)+'<div class="grow"><div class="nm" style="font-size:20px">'+esc(nmP)+'</div><div class="mut">@'+esc(p.username)+'</div></div></div>'+
@@ -697,8 +697,10 @@ async function openProfile(uid){
       '<div style="margin-top:10px"><span class="small mut">Su moto</span><b style="display:block;font-family:Saira Condensed;font-size:24px">'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'')+'</div></div>'+
     (rs.length?'<div class="met"><div>Pasadas<b>'+rs.length+'</b></div><div>Vel. máx.<b>'+nf(Math.max(...rs.map(r=>+r.max_kmh||0)))+' km/h</b></div><div>Última<b style="font-size:18px">'+ago(rs[0].created_at)+'</b></div></div>'+
       '<h3 style="margin:16px 0 8px">Mejores tiempos</h3><div class="list">'+Object.values(best).map(r=>'<div class="li tap" data-prun="'+r.id+'"><div class="grow"><div class="nm">'+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div><div class="t" style="font-family:Saira Condensed;font-size:24px">'+fmt(r.sec)+'</div></div>').join('')+'</div>'+
-      '<h3 style="margin:16px 0 8px">Todas sus pasadas</h3><div class="list">'+rs.map(r=>'<div class="li tap" data-prun="'+r.id+'"><div class="grow"><div class="nm">'+fmt(r.sec)+' · '+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+' · media '+nf(r.avg_kmh)+' km/h'+(r.max_kmh?' · máx '+nf(r.max_kmh):'')+'</div></div><span class="mut">›</span></div>').join('')+'</div>'
-     :'<div class="empty">Sus tiempos aparecen aquí cuando sean amigos y haga su primera pasada.</div>');
+      '<h3 style="margin:16px 0 8px">Sus recorridos</h3><div class="list">'+rs.map(r=>{const L=pm[r.id]||[];return '<div class="li"><div class="grow tap" data-prun="'+r.id+'" style="min-width:0"><div class="nm">'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+' · '+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+' · media '+nf(r.avg_kmh)+' km/h'+(r.max_kmh?' · máx '+nf(r.max_kmh):'')+(L.length?' · 📷 '+L.length:'')+'</div>'+
+        (L.length?'<div class="rstrip">'+L.slice(0,6).map(x=>'<img loading="lazy" src="'+esc(x.url)+'" alt="">').join('')+'</div>':'')+'</div>'+
+        (r.has_track?'<button type="button" class="phb" data-prep="'+r.id+'">🗺 Ver</button>':'<span class="mut">›</span>')+'</div>'}).join('')+'</div>'
+     :'<div class="empty">'+esc(nmP)+' todavía no tiene pasadas.</div>');
   $('shBody').insertAdjacentHTML('beforeend','<h3 style="margin:18px 0 8px">Sus tramos</h3><div id="susTramos"><div class="empty">Cargando…</div></div>');
   bindSheetNav();$('sheet').className='on';$('sheet').querySelector('.sh').scrollTop=0;
   $('susTramos').innerHTML=await tramosDe(uid);
@@ -1032,6 +1034,7 @@ function bindSheetNav(){
   $('shBody').onclick=async e=>{
     const rs=e.target.closest('[data-run-seg2]');if(rs){await loadSegs();segPick=rs.dataset.runSeg2;ls.set('tp.segPick',segPick);renderSegChips();$('sheet').className='';location.hash='correr';return}
     const sg=e.target.closest('[data-segd]');if(sg){openSegment(sg.dataset.segd);return}
+    const pp=e.target.closest('[data-prep]');if(pp){$('sheet').className='';openReplay(pp.dataset.prep);return}
     const pr=e.target.closest('[data-prun]');if(pr){openRun(pr.dataset.prun);return}
     const pf=e.target.closest('[data-prof]');if(pf&&pf.dataset.prof){if(pf.dataset.prof===me.id){$('sheet').className='';location.hash='perfil'}else openProfile(pf.dataset.prof)}
   };
@@ -1091,7 +1094,7 @@ setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
-const C_APP='tp-app-tp-v9',C_CDN='tp-cdn-tp-v9',C_TILES='tp-tiles-sat';
+const C_APP='tp-app-tp-v10',C_CDN='tp-cdn-tp-v10',C_TILES='tp-tiles-sat';
 function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=Math.floor((lon+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]};
   segs.forEach(s=>{const la=[s.start_lat,s.finish_lat],lo=[s.start_lon,s.finish_lon],pad=.02;
     for(let z=z0;z<=z1;z++){const [x0,y0]=t(Math.max(...la)+pad,Math.min(...lo)-pad,z),[x1,y1]=t(Math.min(...la)-pad,Math.max(...lo)+pad,z);

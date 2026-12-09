@@ -1,5 +1,5 @@
 /* Track Pro · service worker: la app funciona sin señal */
-const V='tp-v9', APP='tp-app-'+V, CDN='tp-cdn-'+V, TILES='tp-tiles-sat';
+const V='tp-v10', APP='tp-app-'+V, CDN='tp-cdn-'+V, TILES='tp-tiles-sat';
 const CORE=['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png','./nosleep.mp4'];
 const LIBS=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];

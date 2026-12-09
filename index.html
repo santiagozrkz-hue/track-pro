@@ -41,6 +41,28 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#0b0c0e;border-top:1p
 nav.tabs a{display:grid;place-items:center;gap:2px;padding:8px 0 10px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
 nav.tabs a svg{width:24px;height:24px}
 nav.tabs a.on{color:var(--yel)}
+nav.tabs a.rec{position:relative;top:-14px;padding-top:0;color:#fff}
+nav.tabs .recb{width:58px;height:58px;border-radius:50%;background:#0b0c0e;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 4px 18px #ff2d5566}
+nav.tabs .recb i{width:26px;height:26px;border-radius:50%;background:#ff2d55;display:block;transition:.2s}
+nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{border-radius:6px;animation:recp 1s infinite alternate}
+@keyframes recp{to{opacity:.45}}
+.brand{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.brand h1{font-family:"Saira Condensed";font-weight:800;font-size:44px;line-height:.9;margin:0;transform:skewX(-9deg);letter-spacing:.5px}.brand h1 span{color:var(--yel)}
+.brand small{color:var(--mut);font-size:13px}
+.pcard{background:var(--bg2);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.pcard .hd{display:flex;gap:10px;align-items:center;padding:12px 14px}.pcard .hd .grow{min-width:0}
+.pcard .ban{position:relative;height:150px;overflow:hidden;cursor:pointer}
+.pcard .ban img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.15) contrast(1.1) brightness(.8)}
+.pcard .ban::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,61,0,.5),transparent 65%),linear-gradient(0deg,rgba(17,19,22,.92),transparent 65%)}
+.pcard .ban .cr{position:absolute;right:10px;top:8px;font-size:10px;color:#fffa;text-decoration:none;z-index:1}
+.pcard .ban .tm{position:absolute;left:14px;bottom:10px;z-index:1}
+.pcard .ban .tm b{display:block;font-family:"Saira Condensed";font-weight:800;font-size:46px;line-height:.9;transform:skewX(-9deg)}
+.pcard .ban .tm span{font-size:14px;font-weight:700}
+.pcard .ft{display:flex;gap:8px;padding:10px 14px 12px;flex-wrap:wrap;align-items:center}
+.pcard .ft button{min-height:38px;padding:4px 14px;border-radius:999px;font-size:14px}.pcard .ft .lk.on{background:#ff2d55;border-color:#ff2d55;color:#fff}
+.livebar{display:block;background:#ff2d55;color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;text-decoration:none;margin-bottom:14px}
+.recgo{width:100%;min-height:58px;font-size:18px;margin:12px 0 4px;display:flex;align-items:center;justify-content:center;gap:10px}.recgo i{width:16px;height:16px;border-radius:50%;background:#ff2d55;display:block}
+.back{color:var(--mut);text-decoration:none;font-weight:600;display:inline-block;margin:0 0 8px}
 /* hero */
 .hero{position:relative;height:clamp(240px,42vw,320px);background:#07070a;overflow:hidden}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(-45deg,#f6c400 0 10px,#111 10px 20px)}
@@ -192,6 +214,15 @@ footer.credit b{color:var(--ink)}
 <body>
 
 <div class="netb" id="netb"></div>
+<!-- INICIO -->
+<section class="view" id="v-inicio">
+  <div class="pad wrap">
+    <div class="brand"><div><h1>Track <span>Pro</span></h1><small>Tus pasadas y las de tus amigos</small></div><a href="#tramos" class="mut small" style="color:var(--yel)">● Grabar</a></div>
+    <div id="liveBar"></div>
+    <div id="homeFeed"></div>
+  </div>
+</section>
+
 <!-- CORRER -->
 <section class="view" id="v-correr">
   <div class="hero">
@@ -199,6 +230,7 @@ footer.credit b{color:var(--ink)}
     <div class="ttl"><div><h1 id="segName">Alto del Vino → La Vega</h1><small id="segSub">Cundinamarca</small></div><span class="chip"><span class="dot" id="dot"></span><span id="chipT">En espera</span></span></div>
   </div>
   <div class="pad wrap">
+    <a href="#tramos" class="back" id="backT">‹ Tramos</a>
     <div class="quick" id="segChips" role="group" aria-label="Segmento"></div>
     <div class="clock" id="clock">0:00.0</div>
     <div class="state" id="state">Pulsa «Activar GPS» antes de llegar al Alto del Vino y deja la pantalla encendida.</div>
@@ -219,8 +251,9 @@ footer.credit b{color:var(--ink)}
 <!-- TRAMOS -->
 <section class="view" id="v-tramos">
   <div class="pad wrap">
-    <div class="row"><h2 class="grow">Tramos</h2><button id="newSeg">Crear tramo</button></div>
-    <p class="mut small" style="margin:6px 0 0">Tramos publicados por los pilotos. Entre más gente los corre, más suben.</p>
+    <div class="row"><h2 class="grow">Grabar</h2><button id="newSeg">Crear tramo</button></div>
+    <button class="recgo hot" id="recAuto"><i></i>Grabar ya · detecta el tramo solo</button>
+    <p class="mut small" style="margin:6px 0 0">O elige uno de los tramos publicados por los pilotos. Entre más gente los corre, más suben.</p>
     <div class="seg" id="feedSort"><button data-o="hot" class="on">En tendencia</button><button data-o="new">Nuevos</button><button data-o="mine">Míos</button></div>
     <div class="list" id="segFeed"></div>
   </div>
@@ -272,9 +305,9 @@ footer.credit b{color:var(--ink)}
   <footer class="credit" style="margin-top:auto">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
 </div></div>
 <nav class="tabs" id="tabs">
-  <a href="#correr" data-v="correr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6"/></svg>Correr</a>
-  <a href="#tramos" data-v="tramos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21c0-6 4-7 7-10s3-6 3-8"/><circle cx="15" cy="3.5" r="1.5"/><circle cx="5" cy="21" r="1.5"/><path d="M3 21h4"/></svg>Tramos</a>
+  <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Inicio</a>
   <a href="#ranking" data-v="ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 20V11h4v9M13 20V5h4v15"/></svg>Ranking</a>
+  <a href="#tramos" data-v="tramos" class="rec" aria-label="Grabar una pasada"><span class="recb"><i></i></span>Grabar</a>
   <a href="#amigos" data-v="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c1.8.7 3 2.6 3.5 5.5"/></svg>Amigos</a>
   <a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></svg>Perfil</a>
 </nav>
@@ -401,7 +434,7 @@ function finishCheck(fix,acc,sp){
   if(fin.n&&fin.n.d<=300&&d>fin.n.d+150&&progress>.8)return -fin.n.t;  // negativo = llegada aproximada
   return null;
 }
-function setPhase(p,msg){phase=p;$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg}
+function setPhase(p,msg){phase=p;setTimeout(recUI,0);$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg}
 function warn(m){$('warn').style.display=m?'block':'none';$('warn').textContent=m||''}
 /* Puerta por aproximación máxima: dentro del radio busca la lectura más cercana; el cruce es su instante. */
 /* aux: distancia a la meta al entrar a la puerta; sirve para saber el sentido de marcha */
@@ -756,7 +789,7 @@ function openNewPass(){
     $('npBtn').disabled=true;const {error}=await sb.auth.updateUser({password:a});$('npBtn').disabled=false;
     if(error){err(/different|same/i.test(error.message)?'Usa una contraseña distinta a la anterior.':'No se pudo cambiar. Pide otro correo de recuperación.');return}
     const {data}=await sb.auth.getSession();if(data.session)await onSession(data.session);
-    $('onb').className='';$('onbAuth').innerHTML='';location.hash='correr';route();toast('Contraseña actualizada')};
+    $('onb').className='';$('onbAuth').innerHTML='';location.hash='inicio';route();toast('Contraseña actualizada')};
 }
 function openOnb(){$('onbAuth').innerHTML=authHtml();bindAuth();$('onb').className='on'}
 function afterAuth(){$('onb').className='';$('onbAuth').innerHTML='';route();toast('¡Bienvenido a Track Pro!');showTutorial()}
@@ -827,6 +860,7 @@ function drawFeed(){
      '<div class="acts"><button data-run-seg="'+esc(s.id)+'">Correr este tramo</button><button class="sec" data-segd-b="'+esc(s.id)+'">Pilotos</button><button class="sec" data-rk-seg="'+esc(s.id)+'">Ranking</button>'+(s.created_by===me.id?'<button class="ghost" data-del-seg="'+esc(s.id)+'">Borrar</button>':'')+'</div></div></article>'}).join('')
    :'<div class="empty">'+(feedSort==='mine'?'Aún no has publicado tramos. Crea el primero.':'Todavía no hay tramos.')+'</div>';
 }
+$('recAuto').onclick=async()=>{await loadSegs().catch(()=>{});segPick='auto';ls.set('tp.segPick',segPick);renderSegChips();location.hash='correr';setTimeout(()=>{if(watch===null)$('on').click()},300)};
 $('segFeed').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.runSeg){await loadSegs();segPick=b.dataset.runSeg;ls.set('tp.segPick',segPick);renderSegChips();location.hash='correr'}
   if(b.dataset.segdB){openSegment(b.dataset.segdB);return}
@@ -907,6 +941,30 @@ function bindSheetNav(){
     const pf=e.target.closest('[data-prof]');if(pf&&pf.dataset.prof){if(pf.dataset.prof===me.id){$('sheet').className='';location.hash='perfil'}else openProfile(pf.dataset.prof)}
   };
 }
+
+/* ===== Inicio: feed de pasadas tuyas y de tus amigos ===== */
+function recUI(){const r=document.querySelector('#tabs a.rec');if(r)r.classList.toggle('live',phase==='run'||phase==='armed');
+  const lb=$('liveBar');if(lb)lb.innerHTML=phase==='run'?'<a class="livebar" href="#correr">● Pasada en curso en '+esc(active?.name||'')+' · volver al cronómetro</a>':phase==='armed'?'<a class="livebar" style="background:#2fd47a;color:#0b0c0e" href="#correr">GPS activo esperando la salida · ver</a>':''}
+let homeCache=[];
+async function renderHome(){recUI();
+  if(!sb||!me){$('homeFeed').innerHTML='<div class="empty">Crea tu cuenta para ver las pasadas de tus amigos.</div>';return}
+  if(me.offline||!navigator.onLine){$('homeFeed').innerHTML='<div class="empty">Sin conexión. El feed se carga cuando vuelva la señal; puedes grabar igual con el botón ● de abajo.</div>';return}
+  const {data,error}=await sb.from('runs').select(RUNCOLS+',profiles(username,name,avatar_url)').order('created_at',{ascending:false}).limit(30);
+  if(error){$('homeFeed').innerHTML='<div class="empty">No se pudo cargar el feed.</div>';return}
+  homeCache=data||[];const sm=await socMap(homeCache.map(r=>r.id));
+  $('homeFeed').innerHTML=homeCache.length?homeCache.map((r,i)=>{const n=r.user_id===me.id?'Tú':(r.profiles?.name||r.profiles?.username||'Piloto'),x=sm[r.id]||{likes:0,comments:0,liked:false},sg=segById(r.segment)||{name:r.segment};
+    return '<article class="pcard"><div class="hd" data-prof="'+esc(r.user_id)+'">'+av(n,0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+'</div><div class="sub">'+esc(r.moto||'')+' · '+ago(r.created_at)+'</div></div></div>'+
+      '<div class="ban" data-hrun="'+i+'">'+segPhoto(r.segment)+'<div class="tm"><b>'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+'</b><span>'+esc(sg.name)+'</span> <span class="mut" style="font-weight:400">· '+nf(r.avg_kmh)+' km/h</span></div></div>'+
+      '<div class="ft"><button type="button" class="ghost lk'+(x.liked?' on':'')+'" data-hlk="'+i+'">♥ '+x.likes+'</button><button type="button" class="ghost" data-hrun="'+i+'">💬 '+x.comments+'</button><button type="button" class="ghost" data-hrep="'+i+'">Ver recorrido</button>'+vidA(r.video_url).replace('class="vid"','class="vid" style="margin:0"')+'</div></article>'}).join('')
+   :'<div class="empty">Aún no hay pasadas. Agrega amigos en <a href="#amigos" style="color:var(--yel)">Amigos</a> o toca el botón ● para grabar la primera.</div>';
+}
+$('homeFeed').onclick=async e=>{if(e.target.closest('a'))return;
+  const lk=e.target.closest('[data-hlk]');if(lk){const r=homeCache[+lk.dataset.hlk];const on=lk.classList.contains('on');
+    const {error}=on?await sb.from('run_likes').delete().eq('run_id',r.id).eq('user_id',me.id):await sb.from('run_likes').insert({run_id:r.id});
+    if(error){toast('Solo los amigos de este piloto pueden dar like');return}const n=parseInt(lk.textContent.replace(/\D/g,''))||0;lk.classList.toggle('on',!on);lk.textContent='♥ '+(on?n-1:n+1);return}
+  const rp=e.target.closest('[data-hrep]');if(rp){openReplay(homeCache[+rp.dataset.hrep].id);return}
+  const rn=e.target.closest('[data-hrun]');if(rn){const r=homeCache[+rn.dataset.hrun];openRun(r.id).then(()=>setTimeout(()=>{const b=$('socBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},600));return}
+  const pf=e.target.closest('[data-prof]');if(pf){if(pf.dataset.prof===me.id)location.hash='perfil';else openProfile(pf.dataset.prof)}};
 
 /* ===== Likes y comentarios ===== */
 async function socMap(ids){const m={};ids=ids.filter(Boolean).map(Number);if(!sb||!me||me.offline||!ids.length)return m;
@@ -1044,10 +1102,10 @@ async function openCompare(idA,idB){
 
 /* ===== Navegación ===== */
 function route(){
-  const v=(location.hash||'#correr').slice(1);const ok=['correr','tramos','ranking','amigos','perfil'].includes(v)?v:'correr';
+  const v=(location.hash||'#inicio').slice(1);const ok=['inicio','correr','tramos','ranking','amigos','perfil'].includes(v)?v:'inicio';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  if(ok==='tramos')renderFeed();if(ok==='ranking')renderRanking();if(ok==='amigos')renderFriends();if(ok==='perfil')renderPerfil();if(ok==='correr')drawRoute();
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok||(ok==='correr'&&a.dataset.v==='tramos')));recUI();
+  if(ok==='inicio')renderHome();if(ok==='tramos'){if(phase==='run'){location.hash='correr';return}renderFeed()}if(ok==='ranking')renderRanking();if(ok==='amigos')renderFriends();if(ok==='perfil')renderPerfil();if(ok==='correr')drawRoute();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
@@ -1056,7 +1114,7 @@ function restoreLive(){
   const L=ls.get('tp.live',null);if(!L)return;
   const sg=segById(L.seg);if(!sg||Date.now()-L.at>2*3600e3){ls.set('tp.live',null);return}
   active=sg;tStart=L.tStart;track=L.track||[];phase='run';
-  $('on').click();fin=L.fin||null;lastRun=L.lastRun||null;progress=L.progress||0;setPhase('run','Pasada recuperada en '+sg.name+'. Seguimos cronometrando desde la salida.');tick();
+  $('on').click();fin=L.fin||null;lastRun=L.lastRun||null;progress=L.progress||0;setPhase('run','Pasada recuperada en '+sg.name+'. Seguimos cronometrando desde la salida.');tick();location.hash='correr';
 }
 (async()=>{
   renderSegChips();renderMotoCard();route();renderMine();restoreLive();

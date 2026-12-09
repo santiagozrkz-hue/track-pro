@@ -14,8 +14,8 @@
 <style>
 :root{--bg:#111316;--bg2:#1a1d21;--bg3:#24282d;--ink:#f3f4f5;--mut:#9aa1a8;--line:#2f343a;--yel:#f6c400;--hot:#ff5a1f;--ok:#2fd47a;--red:#ff3b3b}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+html{height:100%}body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 h1,h2,h3,.big{font-family:"Saira Condensed",Saira,sans-serif;letter-spacing:-.01em;margin:0}
 h2{font-size:28px;line-height:1.05}
 h3{font-size:20px}
@@ -1091,7 +1091,7 @@ setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
-const C_APP='tp-app-tp-v7',C_CDN='tp-cdn-tp-v7',C_TILES='tp-tiles-sat';
+const C_APP='tp-app-tp-v8',C_CDN='tp-cdn-tp-v8',C_TILES='tp-tiles-sat';
 function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=Math.floor((lon+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]};
   segs.forEach(s=>{const la=[s.start_lat,s.finish_lat],lo=[s.start_lon,s.finish_lon],pad=.02;
     for(let z=z0;z<=z1;z++){const [x0,y0]=t(Math.max(...la)+pad,Math.min(...lo)-pad,z),[x1,y1]=t(Math.min(...la)-pad,Math.max(...lo)+pad,z);

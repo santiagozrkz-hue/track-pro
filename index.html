@@ -879,7 +879,7 @@ function parseCoord(t){t=String(t||'').trim();
 }
 function segForm(){
   $('shBody').onclick=null;$('shT').textContent='Crear tramo';
-  $('shBody').innerHTML='<div class="tut"><details style="margin:4px 0 12px"><summary style="cursor:pointer;color:var(--yel);font-weight:700">Cómo sacar las coordenadas exactas</summary>'+
+  $('shBody').innerHTML='<div class="tut"><p class="small mut" style="margin:4px 0 8px">Cualquier piloto puede crear tramos. No se permiten repetidos: si la salida y la llegada quedan a menos de 300 m de un tramo que ya existe en el mismo sentido, te mostramos el que ya está.</p><details style="margin:4px 0 12px"><summary style="cursor:pointer;color:var(--yel);font-weight:700">Cómo sacar las coordenadas exactas</summary>'+
    '<p class="small mut">Tienes dos formas:</p><ol class="small"><li><b>Estando en el sitio:</b> párate justo en el punto (un letrero, un puente, el inicio de una recta) y toca <b>Usar mi ubicación</b>. Espera a que la precisión sea de menos de 15 m.</li>'+
    '<li><b>Desde Google Maps:</b> abre la app, acerca bien el mapa y <b>deja el dedo presionado</b> sobre la carretera en el punto exacto. Aparece un pin rojo y arriba, en la barra de búsqueda, los números (ej. <code>4.873500, -74.293028</code>). Tócalos para copiarlos y pégalos aquí. En el computador: clic derecho sobre el punto y clic en los números.</li></ol>'+
    '<div class="tip">Pon la salida y la llegada <b>sobre la vía</b>, en un sitio fácil de reconocer. El reloj arranca al pasar a menos de 40 m de la salida yendo hacia la llegada, así que la ida y la vuelta son tramos distintos.</div></details>'+
@@ -904,10 +904,14 @@ function segForm(){
   $('sf').onsubmit=async e=>{e.preventDefault();const err=m=>{$('sErr').style.display=m?'block':'none';$('sErr').textContent=m||''};err('');
     const [a,b]=check();if(!a||!b){err('Revisa las coordenadas de salida y llegada.');return}
     const d=dist(a,b);if(d<300){err('La salida y la llegada están a menos de 300 m. Aléjalas un poco.');return}if(d>150000){err('El tramo es demasiado largo (más de 150 km).');return}
+    const dup=SEGS.find(x=>dist(a,A(x))<300&&dist(b,B(x))<300);
+    if(dup){$('sErr').style.display='block';$('sErr').innerHTML='Ese tramo ya existe: <b>'+esc(dup.name)+'</b> (misma salida y llegada). <a href="#" data-dupseg="'+esc(dup.id)+'" style="color:var(--yel)">Ver el tramo</a>';
+      $('sErr').querySelector('[data-dupseg]').onclick=ev=>{ev.preventDefault();openSegment(dup.id)};return}
     const name=$('sName').value.trim();const slug=(name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'tramo')+'-'+Math.random().toString(36).slice(2,6);
     const row={id:slug,name,region:$('sReg').value.trim()||null,description:$('sDesc').value.trim()||null,start_name:$('sPN').value.trim(),start_lat:+a.lat.toFixed(6),start_lon:+a.lon.toFixed(6),finish_name:$('fPN').value.trim(),finish_lat:+b.lat.toFixed(6),finish_lon:+b.lon.toFixed(6),gate_radius_m:40,created_by:me.id};
     const {error}=await sb.from('segments').insert(row);
-    if(error){err('No se pudo publicar: '+error.message);return}
+    if(error){const m=/DUPLICADO:([^:]+):(.*)/.exec(error.message||'');if(m){$('sErr').style.display='block';$('sErr').innerHTML='Ese tramo ya existe: <b>'+esc(m[2])+'</b>. <a href="#" style="color:var(--yel)" id="dupL">Ver el tramo</a>';$('dupL').onclick=ev=>{ev.preventDefault();openSegment(m[1])};return}
+      err('No se pudo publicar: '+error.message);return}
     $('sheet').className='';toast('¡Tramo publicado!');await loadSegs();feedSort='new';[...$('feedSort').children].forEach(x=>x.classList.toggle('on',x.dataset.o==='new'));renderFeed()};
 }
 $('newSeg').onclick=()=>{if(!me){openOnb();return}segForm()};

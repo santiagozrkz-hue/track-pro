@@ -172,6 +172,11 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .sug button{width:100%;min-height:38px;margin-top:4px;border-radius:10px}
 .sug .x{position:absolute;top:4px;right:4px;width:30px;min-height:30px;height:30px;padding:0;margin:0;background:none;color:var(--mut);font-size:16px}
 .gav{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-family:"Saira Condensed";font-size:22px;font-weight:800;color:#111}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:4px 12px;border-radius:99px;background:var(--bg3);color:var(--ink);font-size:13px;font-weight:600;border:1.5px solid transparent}
+.chip.on{background:var(--yel);color:#111}
+.mchip{display:inline-block;font-size:12px;font-weight:600;background:var(--bg3);color:var(--ink);border-radius:99px;padding:3px 10px}
+.stg{display:inline-block;font-family:"Saira Condensed";font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(90deg,#ff5a1f,#ff2d55);color:#fff;border-radius:6px;padding:1px 8px}
 .li.tap{cursor:pointer}.met .tap{cursor:pointer}.met .tap:active{background:var(--bg3)}
 .appr{border-radius:16px;padding:14px 16px;margin:12px 0 4px;background:#2a2d31;color:#fff;transition:background .4s}
 .appr.far{background:#2a2d31}.appr.near{background:#6b4b00}.appr.close{background:#3f6b12}.appr.ideal{background:#11803f}.appr.over{background:#a3161b}
@@ -388,7 +393,15 @@ const av=(name,size,url)=>okUrl(url)?'<img class="av" src="'+esc(url)+'" alt="" 
 const thumb=u=>okUrl(u)?'<img class="mthumb" src="'+esc(u)+'" alt="Moto" loading="lazy">':'';
 const isKove=(b,m)=>b===MOTO_DESTACADA.marca&&m===MOTO_DESTACADA.modelo;
 const isKoveTxt=t=>(t||'').startsWith('Kove 450 RR');
-const motoTxt=p=>p&&p.moto_brand?(p.moto_brand+' '+(p.moto_model||'')).trim():'Sin vehículo';
+const STAGES={stock:'Original',stage1:'Stage 1',stage2:'Stage 2',stage3:'Stage 3'};
+const motoTxt=p=>p&&p.moto_brand?(p.moto_brand+' '+(p.moto_model||'')).trim()+(p.vehicle_stage&&p.vehicle_stage!=='stock'&&STAGES[p.vehicle_stage]?' · '+STAGES[p.vehicle_stage]:''):'Sin vehículo';
+const MODS={moto:['Escape','Filtro de aire','Reprogramación ECU','Power Commander','Quickshifter','Suspensión','Frenos','Llantas','Piñón y corona','Admisión','Aligeramiento','Embrague','Radiador','Pistón / cilindraje'],
+  carro:['Escape','Filtro de aire','Reprogramación ECU','Turbo','Intercooler','Downpipe','Admisión','Suspensión / coilovers','Frenos','Llantas','Rines','Embrague','Diferencial','Aligeramiento','Inyectores','Bomba de gasolina']};
+function modsHtml(p){if(!p)return '';const L=Array.isArray(p.vehicle_mods)?p.vehicle_mods:[];const st=p.vehicle_stage&&STAGES[p.vehicle_stage];
+  if(!st&&!L.length&&!p.vehicle_mods_note)return '';
+  return '<div style="margin-top:8px;display:grid;gap:6px">'+(st?'<div>'+(p.vehicle_stage==='stock'?'<span class="mchip">Original de fábrica</span>':'<span class="stg">'+esc(st)+'</span>')+'</div>':'')+
+    (L.length?'<div class="chips">'+L.map(m=>'<span class="mchip">'+esc(m)+'</span>').join('')+'</div>':'')+
+    (p.vehicle_mods_note?'<div class="small mut">'+esc(p.vehicle_mods_note)+'</div>':'')+'</div>'}
 const ago=ts=>{const d=(Date.now()-new Date(ts))/1000;if(d<3600)return 'hace '+Math.max(1,Math.round(d/60))+' min';if(d<86400)return 'hace '+Math.round(d/3600)+' h';return new Date(ts).toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
 const mOrKm=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km';
 const nf=(v,d=0)=>v==null||isNaN(v)?'–':(+v).toFixed(d).replace('.',',');
@@ -416,7 +429,7 @@ function bikeSvg(col){return '<svg viewBox="0 0 96 60" aria-hidden="true"><circl
 function renderMotoCard(){
   const p=profile||{};const k=isKove(p.moto_brand,p.moto_model);
   $('motoCard').className='card moto'+(k?' feat':'');
-  if(okUrl(p.moto_url)){$('motoCard').className='card'+(k?' feat':'');$('motoCard').innerHTML='<img class="motophoto" src="'+esc(p.moto_url)+'" alt="Tu moto"><div style="margin-top:10px"><span class="small mut">'+(p.vehicle_type==='carro'?'Tu carro':'Tu moto')+'</span><b style="display:block;font-family:Saira Condensed;font-size:22px">'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'')+'</div>';return}
+  if(okUrl(p.moto_url)){$('motoCard').className='card'+(k?' feat':'');$('motoCard').innerHTML='<img class="motophoto" src="'+esc(p.moto_url)+'" alt="Tu moto"><div style="margin-top:10px"><span class="small mut">'+(p.vehicle_type==='carro'?'Tu carro':'Tu moto')+'</span><b style="display:block;font-family:Saira Condensed;font-size:22px">'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'')+modsHtml(p)+'</div>';return}
   $('motoCard').innerHTML=bikeSvg(k?'#ff5a1f':'#f6c400')+'<div class="grow"><span class="small mut">'+(p.vehicle_type==='carro'?'Tu carro':'Tu moto')+'</span><b>'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'<a href="#perfil" class="small" style="color:var(--yel)">Elegir moto o carro</a>')+'</div>';
 }
 
@@ -708,7 +721,7 @@ async function openProfile(uid){
   if(!sb||!me)return;
   if(uid===me.id){location.hash='perfil';return}
   const [{data:p},{data:runs}]=await Promise.all([
-    sb.from('profiles').select('id,username,name,moto_brand,moto_model,avatar_url,moto_url').eq('id',uid).maybeSingle(),
+    sb.from('profiles').select('id,username,name,moto_brand,moto_model,avatar_url,moto_url,vehicle_type,vehicle_stage,vehicle_mods,vehicle_mods_note').eq('id',uid).maybeSingle(),
     sb.rpc('public_runs_of',{uid,lim:50})]);
   if(!p){toast('No se encontró el perfil');return}
   const nmP=p.name||p.username,k=isKove(p.moto_brand,p.moto_model),rs=runs||[];const pm=await photosOf(rs.map(r=>r.id));
@@ -716,7 +729,7 @@ async function openProfile(uid){
   $('shT').textContent=nmP;
   $('shBody').innerHTML='<div class="row" style="margin:6px 0 14px">'+av(nmP,72,p.avatar_url)+'<div class="grow"><div class="nm" style="font-size:20px">'+esc(nmP)+'</div><div class="mut">@'+esc(p.username)+'</div></div></div>'+
     '<div class="card'+(k?' feat':'')+'">'+(okUrl(p.moto_url)?'<img class="motophoto" src="'+esc(p.moto_url)+'" alt="Moto de '+esc(nmP)+'">':'<div class="motophoto" style="display:grid;place-items:center">'+bikeSvg(k?'#ff5a1f':'#f6c400')+'</div>')+
-      '<div style="margin-top:10px"><span class="small mut">Su moto</span><b style="display:block;font-family:Saira Condensed;font-size:24px">'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'')+'</div></div>'+
+      '<div style="margin-top:10px"><span class="small mut">'+(p.vehicle_type==='carro'?'Su carro':'Su moto')+'</span><b style="display:block;font-family:Saira Condensed;font-size:24px">'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'')+modsHtml(p)+'</div></div>'+
     (rs.length?'<div class="met"><div class="tap" data-goto="susRec">Pasadas<b>'+rs.length+' ›</b></div><div>Vel. máx.<b>'+nf(Math.max(...rs.map(r=>+r.max_kmh||0)))+' km/h</b></div><div>Última<b style="font-size:18px">'+ago(rs[0].created_at)+'</b></div></div>'+
       '<h3 style="margin:16px 0 8px">Mejores tiempos</h3><div class="list">'+Object.values(best).map(r=>'<div class="li tap" data-prun="'+r.id+'"><div class="grow"><div class="nm">'+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+' · '+esc(r.moto||'')+'</div></div><div class="t" style="font-family:Saira Condensed;font-size:24px">'+fmt(r.sec)+'</div></div>').join('')+'</div>'+
       '<h3 id="susRec" style="margin:16px 0 8px">Sus recorridos</h3><div class="list">'+rs.map(r=>{const L=pm[r.id]||[];return '<div class="li"><div class="grow tap" data-prun="'+r.id+'" style="min-width:0"><div class="nm">'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+' · '+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+' · media '+nf(r.avg_kmh)+' km/h'+(r.max_kmh?' · máx '+nf(r.max_kmh):'')+(L.length?' · 📷 '+L.length:'')+'</div>'+
@@ -731,7 +744,7 @@ async function openProfile(uid){
 /* ===== Amigos ===== */
 async function renderFriends(){
   if(!needAuth('reqs'))return;renderActivity();renderSugs();renderGroups();
-  const {data}=await sb.from('friendships').select('id,status,requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url)');
+  const {data}=await sb.from('friendships').select('id,status,requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url,vehicle_stage),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url,vehicle_stage)');
   const all=data||[];
   const inc=all.filter(f=>f.status==='pending'&&f.addressee===me.id);
   const out=all.filter(f=>f.status==='pending'&&f.requester===me.id);
@@ -742,7 +755,7 @@ async function renderFriends(){
 }
 $('findForm').onsubmit=async e=>{e.preventDefault();if(!needAuth('found'))return;
   const q=$('findQ').value.trim().replace(/^@/,'');if(q.length<2)return;
-  const {data}=await sb.from('profiles').select('id,username,name,moto_brand,moto_model,avatar_url,moto_url').ilike('username','%'+q.replace(/[%_]/g,'')+'%').neq('id',me.id).limit(10);
+  const {data}=await sb.from('profiles').select('id,username,name,moto_brand,moto_model,avatar_url,moto_url,vehicle_stage').ilike('username','%'+q.replace(/[%_]/g,'')+'%').neq('id',me.id).limit(10);
   $('found').innerHTML=(data||[]).length?data.map(p=>'<div class="li">'+av(p.name||p.username)+'<div class="grow"><div class="nm">'+esc(p.name||p.username)+'</div><div class="sub">@'+esc(p.username)+' · '+esc(motoTxt(p))+'</div></div><button data-add="'+esc(p.id)+'">Agregar</button></div>').join(''):'<div class="empty">No encontré a nadie con ese usuario.</div>';
 };
 document.addEventListener('click',async e=>{
@@ -851,6 +864,11 @@ function renderPerfil(){
    '<input id="pBrandO" placeholder="Escribe la marca (ej. Suzuki)" style="display:none" maxlength="30" aria-label="Otra marca">'+
    '<label>Referencia<select id="pModel"></select></label>'+
    '<input id="pModelO" placeholder="Escribe la referencia (ej. GSX-R150)" style="display:none" maxlength="40" aria-label="Otra referencia">'+'<p class="small mut" style="margin:-4px 0 0">¿No aparece tu moto o carro? Elige «Otra marca» u «Otra referencia» y escríbela.</p>'+
+   '<h3 style="margin:10px 0 0">Preparación</h3>'+
+   '<label>Nivel<select id="pStage"><option value="">Sin indicar</option>'+Object.entries(STAGES).map(([k,v])=>'<option value="'+k+'"'+(p.vehicle_stage===k?' selected':'')+'>'+(k==='stock'?'Original de fábrica':v)+'</option>').join('')+'</select></label>'+
+   '<p class="small mut" style="margin:-4px 0 0">Stage 1: reprogramación, filtro o escape. Stage 2: además admisión, downpipe o más piezas. Stage 3: turbo, internos o cambios grandes de motor.</p>'+
+   '<div><span class="small mut">Modificaciones (toca las que tenga)</span><div class="chips" id="pMods" style="margin-top:6px"></div></div>'+
+   '<label>Otras modificaciones o detalles<input id="pModsN" maxlength="300" value="'+esc(p.vehicle_mods_note||'')+'" placeholder="Ej. escape Akrapovič, mapa Dynojet, 15 hp más"></label>'+
    '<button type="submit">Guardar perfil</button></form>'+
    '<h3 style="margin:22px 0 8px">Mis tramos</h3><div id="misTramos"><div class="empty">Cargando…</div></div><button class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear tramo</button>'+
    '<h3 style="margin:22px 0 4px">Mis rodadas</h3><p class="small mut" style="margin:0 0 8px">Sube fotos de cada rodada (hasta 10 por pasada). Se ven en el Feed y en la pasada.</p><div id="misRod"><div class="empty">Cargando…</div></div>'+
@@ -866,17 +884,21 @@ function renderPerfil(){
   $('delAcc').onclick=deleteAccount;
   let vt=p.vehicle_type==='carro'?'carro':'moto';
   const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">'+OTRA_R+'</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'',vt);$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
-  const setVT=t=>{vt=t;[...$('pVT').children].forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('koveCard').style.display=t==='moto'?'':'none';
+  let mods=new Set(Array.isArray(p.vehicle_mods)?p.vehicle_mods:[]);
+  const drawMods=()=>{$('pMods').innerHTML=MODS[vt].map(m=>'<button type="button" class="chip'+(mods.has(m)?' on':'')+'" data-mod="'+esc(m)+'" aria-pressed="'+mods.has(m)+'">'+esc(m)+'</button>').join('')};
+  const setVT=t=>{vt=t;drawMods();[...$('pVT').children].forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('koveCard').style.display=t==='moto'?'':'none';
     const same=(p.vehicle_type||'moto')===t;$('pBrand').innerHTML=brandOpts(same?p.moto_brand:'',t);$('pBrandO').value=same&&p.moto_brand&&!CAT(t)[p.moto_brand]?p.moto_brand:'';$('pModelO').value='';upd();
     if(same&&p.moto_model&&$('pModel').value==='__otra')$('pModelO').value=p.moto_model};
   setVT(vt);
+  $('pMods').onclick=e=>{const c=e.target.closest('[data-mod]');if(!c)return;const m=c.dataset.mod;mods.has(m)?mods.delete(m):mods.add(m);c.classList.toggle('on',mods.has(m));c.setAttribute('aria-pressed',mods.has(m))};
   $('pVT').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==vt)setVT(b.dataset.t)};
   $('pBrand').onchange=()=>{upd();if($('pBrand').value==='__otra')$('pBrandO').focus()};$('pModel').onchange=()=>{$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none';if($('pModel').value==='__otra')$('pModelO').focus()};
   $('pickKove').onclick=()=>{$('pBrand').value='Kove';upd();$('pModel').value='450 RR';$('pModelO').style.display='none'};
   $('pf').onsubmit=async e=>{e.preventDefault();
     const b=$('pBrand').value==='__otra'?$('pBrandO').value.trim():$('pBrand').value;const m=$('pModel').value==='__otra'?$('pModelO').value.trim():$('pModel').value;
     if(($('pBrand').value==='__otra'&&!b)||($('pModel').value==='__otra'&&!m)){toast('Escribe la marca y la referencia');return}
-    const row={id:me.id,name:$('pName').value.trim(),username:$('pUser').value.trim().toLowerCase(),vehicle_type:vt,moto_brand:b||null,moto_model:m||null};
+    const row={id:me.id,name:$('pName').value.trim(),username:$('pUser').value.trim().toLowerCase(),vehicle_type:vt,moto_brand:b||null,moto_model:m||null,
+      vehicle_stage:$('pStage').value||null,vehicle_mods:[...mods].filter(x=>MODS[vt].includes(x)).slice(0,25),vehicle_mods_note:$('pModsN').value.trim().slice(0,300)||null};
     const {error}=await sb.from('profiles').upsert(row);
     if(error){toast(error.code==='23505'?'Ese usuario ya está tomado':'No se pudo guardar');return}
     profile={...profile,...row};ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard();
@@ -1123,11 +1145,11 @@ async function onSession(session,username){
   return ok;
 }
 /* ===== Privacidad (Ley 1581 de 2012) ===== */
-const PRIV_V='2026-12-15';let privOk=false;
+const PRIV_V='2026-12-15b';let privOk=false;
 const needPriv=()=>!!(me&&!me.offline&&profile&&profile.id===me.id&&profile.privacy_version!==PRIV_V);
 function openConsent(done){
   $('onbAuth').innerHTML='<div class="auth"><h2>Tus datos, bajo tu control</h2><p class="mut" style="margin:0">Actualizamos la política de privacidad de Track Pro. Para seguir usando la app necesitamos tu autorización.</p>'+
-   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto se ven en el ranking.</li><li>Los grupos son abiertos: quien tenga cuenta ve en qué grupos estás. Te sugerimos como amigo a quien tenga tu misma moto o carro, comparta un grupo contigo o tenga amigos en común.</li><li>El administrador queda como tu amigo y ve la ciudad aproximada y el tipo de celular desde donde creaste la cuenta.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
+   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto (con su stage) se ven en el ranking, y la preparación y modificaciones de tu vehículo en tu perfil.</li><li>Los grupos son abiertos: quien tenga cuenta ve en qué grupos estás. Te sugerimos como amigo a quien tenga tu misma moto o carro, comparta un grupo contigo o tenga amigos en común.</li><li>El administrador queda como tu amigo y ve la ciudad aproximada y el tipo de celular desde donde creaste la cuenta.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
    '<a class="plink" href="privacidad.html" target="_blank" rel="noopener">Leer la política completa</a>'+
    '<label class="chk"><input type="checkbox" id="cPriv"><span>Acepto la política de privacidad y autorizo el tratamiento de mis datos (Ley 1581 de 2012).</span></label>'+
    '<button id="cOk">Aceptar y continuar</button><button class="ghost" id="cNo">No acepto · cerrar sesión</button>'+

@@ -15,7 +15,9 @@
 :root{--bg:#111316;--bg2:#1a1d21;--bg3:#24282d;--ink:#f3f4f5;--mut:#9aa1a8;--line:#2f343a;--yel:#f6c400;--hot:#ff5a1f;--ok:#2fd47a;--red:#ff3b3b}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;min-height:100%;overflow-x:hidden;width:100%;position:relative}img,video,svg,canvas{max-width:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+/* Franja fija bajo la barra de estado del iPhone para que el contenido no se vea detrás de la hora */
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:25;pointer-events:none}
 h1,h2,h3,.big{font-family:"Saira Condensed",Saira,sans-serif;letter-spacing:-.01em;margin:0}
 h2{font-size:28px;line-height:1.05}
 h3{font-size:20px}
@@ -86,7 +88,7 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .hero .ttl{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;align-items:start}
 .ttl h1{font-size:clamp(32px,6vw,46px);line-height:.95;transform:skewX(-9deg);transform-origin:left bottom;text-shadow:0 3px 18px #000,0 0 2px #000;max-width:11em;text-wrap:balance}
 .ttl small{display:inline-block;margin-top:8px;background:#ff3d00;color:#fff;font-weight:700;font-size:13px;padding:2px 10px;transform:skewX(-9deg)}
-.chip{display:inline-flex;gap:6px;align-items:center;background:#0009;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.chip{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none;background:#0009;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%;background:#8a9096}
 .dot.arm{background:var(--yel)}.dot.run{background:var(--ok);box-shadow:0 0 0 4px #2fd47a33}
 .clock{font-family:"Saira Condensed";font-weight:800;font-size:clamp(76px,24vw,132px);line-height:.95;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0 4px}
@@ -120,7 +122,7 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .sub{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{text-align:center;color:var(--mut);padding:24px 8px}
 .seg{display:flex;background:var(--bg2);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
-.seg button{flex:1;background:transparent;color:var(--mut);min-height:40px}
+.seg button{flex:1;background:transparent;color:var(--mut);min-height:40px;white-space:nowrap;padding:8px 6px;font-size:15px}
 .seg button.on{background:var(--bg3);color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 16px;border-radius:12px;display:none;z-index:100;font-weight:600;max-width:90vw}
 #toast.on{display:block}
@@ -157,7 +159,7 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 #tv .tvf button{flex:1}
 #sheet{position:fixed;inset:0;background:#000a;display:none;z-index:30;align-items:end;justify-content:center}
 #sheet.on{display:flex}
-.sh{background:var(--bg);width:100%;max-width:720px;max-height:92svh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.sh{background:var(--bg);width:100%;max-width:720px;max-height:calc(100svh - env(safe-area-inset-top) - 12px);overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
 .met{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .met div{background:var(--bg2);border-radius:12px;padding:10px;font-size:13px;color:var(--mut)}
 .met b{display:block;font-family:"Saira Condensed";font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -173,8 +175,8 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .sug .x{position:absolute;top:4px;right:4px;width:30px;min-height:30px;height:30px;padding:0;margin:0;background:none;color:var(--mut);font-size:16px}
 .gav{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-family:"Saira Condensed";font-size:22px;font-weight:800;color:#111}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:34px;padding:4px 12px;border-radius:99px;background:var(--bg3);color:var(--ink);font-size:13px;font-weight:600;border:1.5px solid transparent}
-.chip.on{background:var(--yel);color:#111}
+.mod{min-height:34px;padding:4px 12px;border-radius:99px;background:var(--bg3);color:var(--ink);font-size:13px;font-weight:600;border:1.5px solid transparent}
+.mod.on{background:var(--yel);color:#111}
 .mchip{display:inline-block;font-size:12px;font-weight:600;background:var(--bg3);color:var(--ink);border-radius:99px;padding:3px 10px}
 .stg{display:inline-block;font-family:"Saira Condensed";font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(90deg,#ff5a1f,#ff2d55);color:#fff;border-radius:6px;padding:1px 8px}
 .li.tap{cursor:pointer}.met .tap{cursor:pointer}.met .tap:active{background:var(--bg3)}
@@ -925,7 +927,7 @@ function renderPerfil(){
   let vt=p.vehicle_type==='carro'?'carro':'moto';
   const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">'+OTRA_R+'</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'',vt);$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
   let mods=new Set(Array.isArray(p.vehicle_mods)?p.vehicle_mods:[]);
-  const drawMods=()=>{$('pMods').innerHTML=MODS[vt].map(m=>'<button type="button" class="chip'+(mods.has(m)?' on':'')+'" data-mod="'+esc(m)+'" aria-pressed="'+mods.has(m)+'">'+esc(m)+'</button>').join('')};
+  const drawMods=()=>{$('pMods').innerHTML=MODS[vt].map(m=>'<button type="button" class="mod'+(mods.has(m)?' on':'')+'" data-mod="'+esc(m)+'" aria-pressed="'+mods.has(m)+'">'+esc(m)+'</button>').join('')};
   const setVT=t=>{vt=t;drawMods();[...$('pVT').children].forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('koveCard').style.display=t==='moto'?'':'none';
     const same=(p.vehicle_type||'moto')===t;$('pBrand').innerHTML=brandOpts(same?p.moto_brand:'',t);$('pBrandO').value=same&&p.moto_brand&&!CAT(t)[p.moto_brand]?p.moto_brand:'';$('pModelO').value='';upd();
     if(same&&p.moto_model&&$('pModel').value==='__otra')$('pModelO').value=p.moto_model};

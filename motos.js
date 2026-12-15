@@ -19,7 +19,7 @@ window.MOTOS = {
   "Moto Guzzi": ["V7","V85 TT","V100 Mandello","Stelvio"],
   "MV Agusta": ["Brutale 800","Dragster 800","F3 800","Superveloce","Enduro Veloce","Lucky Explorer 5.5"],
   "Royal Enfield": ["Hunter 350","Classic 350","Meteor 350","Bullet 350","Scram 411","Himalayan 411","Himalayan 450","Guerrilla 450","Interceptor 650","Continental GT 650","Super Meteor 650","Shotgun 650","Bear 650"],
-  "Suzuki": ["AX4","Best 125","GN 125","Gixxer 150","Gixxer 250","Gixxer SF 250","DR 150","DR 200","DR 650","V-Strom 250","V-Strom 650","V-Strom 800DE","V-Strom 1050","GSX-S 750","GSX-S 1000","GSX-8S","GSX-8R","GSX-R 600","GSX-R 750","GSX-R 1000","Hayabusa","Burgman 125","Address 110"],
+  "Suzuki": ["AX4","Best 125","GN 125","Gixxer 150","Gixxer 250","GSX-R150","GSX-S150","Gixxer SF 250","DR 150","DR 200","DR 650","V-Strom 250","V-Strom 650","V-Strom 800DE","V-Strom 1050","GSX-S 750","GSX-S 1000","GSX-8S","GSX-8R","GSX-R 600","GSX-R 750","GSX-R 1000","Hayabusa","Burgman 125","Address 110"],
   "Triumph": ["Speed 400","Scrambler 400 X","Trident 660","Tiger Sport 660","Street Triple 765","Speed Triple 1200","Tiger 850 Sport","Tiger 900","Tiger 1200","Bonneville T100","Bonneville T120","Scrambler 900","Scrambler 1200","Daytona 660","Rocket 3"],
   "TVS": ["Sport 100","Raider 125","Apache RTR 160","Apache RTR 160 4V","Apache RTR 180","Apache RTR 200 4V","Apache RR 310","Apache RTR 310","Ronin 225","Ntorq 125"],
   "UM": ["DSR Adventure 200","Renegade Sport 200","Xtreet 200","Nitrox 200"],
@@ -28,3 +28,42 @@ window.MOTOS = {
   "Zontes": ["ZT125 U","ZT155 U","ZT310 R","ZT310 T","ZT350 T","ZT350 GK","ZT703 F"]
 };
 window.MOTO_DESTACADA = {marca:"Kove", modelo:"450 RR"};
+
+/* Catálogo de carros: marca -> referencias (mercado colombiano + deportivos). */
+window.CARROS = {
+  "Audi": ["A1","A3","A4","A5","A6","Q2","Q3","Q5","Q7","Q8","S3","RS3","RS5","RS6","R8","e-tron GT","TT"],
+  "BMW": ["Serie 1","Serie 2","Serie 3","Serie 4","Serie 5","X1","X2","X3","X4","X5","X6","X7","M2","M3","M4","M5","Z4","i4","iX"],
+  "BYD": ["Dolphin","Dolphin Mini","Seagull","Yuan Plus","Song Plus","Seal","Shark","Tang","Han"],
+  "Changan": ["CS15","CS35 Plus","CS55 Plus","Hunter","Alsvin","Deepal S07","UNI-T"],
+  "Chery": ["Tiggo 2 Pro","Tiggo 4 Pro","Tiggo 7 Pro","Tiggo 8 Pro","Arrizo 5"],
+  "Chevrolet": ["Spark","Spark GT","Beat","Joy","Onix","Onix Turbo RS","Sail","Aveo","Tracker","Captiva","Equinox","Blazer","Traverse","Tahoe","Colorado","Silverado","Camaro","Corvette","N400","D-Max"],
+  "Citroën": ["C3","C3 Aircross","C4","C4 Cactus","C5 Aircross","Berlingo"],
+  "Dodge / RAM": ["Journey","Durango","Charger","Challenger","RAM 700","RAM 1500","RAM 2500"],
+  "DFSK": ["Glory 500","Glory 580","C31","K01"],
+  "Fiat": ["Mobi","Uno","Argo","Cronos","Pulse","Fastback","Strada","Toro","500"],
+  "Ford": ["Fiesta","Focus","EcoSport","Escape","Territory","Bronco","Bronco Sport","Explorer","Expedition","Edge","Ranger","Ranger Raptor","F-150","F-150 Raptor","Mustang","Mustang Mach-E"],
+  "GWM / Great Wall": ["Poer","Wingle 7","Haval H6","Haval Jolion","Ora 03","Tank 300"],
+  "Honda": ["City","Civic","Civic Type R","Accord","Fit","HR-V","WR-V","CR-V","Pilot"],
+  "Hyundai": ["Grand i10","i20","Accent","Elantra","Venue","Creta","Kona","Tucson","Santa Fe","Palisade","Ioniq 5","Veloster N"],
+  "JAC": ["J7","JS2","JS3","JS4","JS8","T6","T8","E10X","E30X"],
+  "Jeep": ["Renegade","Compass","Commander","Cherokee","Grand Cherokee","Wrangler","Gladiator"],
+  "Kia": ["Picanto","Rio","Soluto","K3","Cerato","Stonic","Sonet","Seltos","Sportage","Sorento","Carnival","Niro","EV6","EV9"],
+  "Land Rover": ["Defender","Discovery","Discovery Sport","Range Rover","Range Rover Sport","Range Rover Evoque","Range Rover Velar"],
+  "Lexus": ["UX","NX","RX","ES","IS","LX"],
+  "Mazda": ["Mazda 2","Mazda 3","Mazda 6","CX-3","CX-30","CX-5","CX-50","CX-60","CX-9","CX-90","MX-5","BT-50"],
+  "Mercedes-Benz": ["Clase A","Clase C","Clase E","Clase S","CLA","GLA","GLB","GLC","GLE","GLS","Clase G","AMG GT","C 63 AMG","EQA","EQB"],
+  "MG": ["MG3","MG5","ZS","ZS EV","HS","RX5","MG4","Cyberster"],
+  "Mini": ["Cooper","Cooper S","John Cooper Works","Countryman","Clubman"],
+  "Mitsubishi": ["Mirage","ASX","Eclipse Cross","Outlander","Montero Sport","L200"],
+  "Nissan": ["March","Versa","Sentra","Kicks","Qashqai","X-Trail","Pathfinder","Frontier","Navara","Leaf","370Z","Z","GT-R"],
+  "Peugeot": ["208","2008","301","308","3008","5008","Partner","Landtrek"],
+  "Porsche": ["911","718 Cayman","718 Boxster","Macan","Cayenne","Panamera","Taycan"],
+  "Renault": ["Kwid","Sandero","Sandero Stepway","Logan","Clio","Symbol","Duster","Koleos","Arkana","Oroch","Alaskan","Captur","Megane"],
+  "Seat / Cupra": ["Ibiza","León","Arona","Ateca","Cupra Formentor","Cupra León"],
+  "Subaru": ["Impreza","WRX","WRX STI","BRZ","XV / Crosstrek","Forester","Outback","Evoltis"],
+  "Suzuki": ["Alto","S-Presso","Celerio","Swift","Swift Sport","Dzire","Baleno","Ignis","Vitara","Grand Vitara","Jimny","S-Cross","Ertiga"],
+  "Tesla": ["Model 3","Model Y","Model S","Model X"],
+  "Toyota": ["Yaris","Yaris Cross","Corolla","Corolla Cross","GR Corolla","GR Yaris","GR86","Supra","Camry","RAV4","Fortuner","Prado","Land Cruiser","Hilux","Hilux GR Sport","4Runner","C-HR"],
+  "Volkswagen": ["Gol","Voyage","Polo","Polo GTS","Virtus","Golf","Golf GTI","Golf R","Jetta","Jetta GLI","T-Cross","Nivus","Taos","Tiguan","Touareg","Amarok","Saveiro"],
+  "Volvo": ["XC40","XC60","XC90","EX30","S60","V60"]
+};

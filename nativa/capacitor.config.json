@@ -1,0 +1,11 @@
+{
+  "appId": "sbs.preflight350.trackpro",
+  "appName": "Track Pro",
+  "webDir": "www",
+  "android": {
+    "useLegacyBridge": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

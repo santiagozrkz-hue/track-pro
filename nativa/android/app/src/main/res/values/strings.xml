@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Track Pro</string>
+    <string name="title_activity_main">Track Pro</string>
+    <string name="package_name">sbs.preflight350.trackpro</string>
+    <string name="custom_url_scheme">sbs.preflight350.trackpro</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Grabación de pasadas</string>
+    <string name="capacitor_background_geolocation_notification_color">#E10600</string>
+</resources>

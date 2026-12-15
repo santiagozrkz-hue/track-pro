@@ -241,6 +241,10 @@ footer.credit{text-align:center;color:var(--mut);font-size:13px;padding:22px 16p
 footer.credit b{color:var(--ink)}
 #onb{position:fixed;inset:0;z-index:40;display:none;overflow:auto;background:radial-gradient(120% 70% at 75% 0%,#ff4d00 0%,#5a1405 35%,#0a0a0c 70%)}
 #onb.on{display:block}
+.apkc{background:linear-gradient(135deg,#2a0d05,#16181b 60%);border:1px solid var(--hot);border-radius:14px;padding:14px;margin:10px 0 14px;position:relative}
+.apkc h4{margin:0 0 4px;font-size:16px;padding-right:22px}.apkc h4 b{color:var(--yel)}.apkc p{margin:0 0 8px;color:var(--mut);font-size:13px}
+.apkc ul{margin:0 0 10px;padding-left:18px;font-size:13px}.apkc .row{display:flex;gap:8px}.apkc .row button{flex:1}
+.apkc .x{position:absolute;top:6px;right:10px;background:none;border:0;color:var(--mut);font-size:18px;padding:4px;width:auto}
 #onb .in{max-width:440px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 24px;min-height:100%;display:flex;flex-direction:column;gap:16px}
 #onb .brand{font-family:"Saira Condensed";font-weight:800;font-size:56px;line-height:.9;transform:skewX(-9deg);text-shadow:0 4px 24px #000}
 #onb .brand span{color:var(--yel)}
@@ -260,6 +264,7 @@ footer.credit b{color:var(--ink)}
   <div class="pad wrap">
     <div class="brand"><div><h1>Track <span>Pro</span></h1><small>Tus pasadas y las de tus amigos</small></div><a href="#tramos" class="mut small" style="color:var(--yel)">● Grabar</a></div>
     <div id="liveBar"></div>
+    <div id="apkBox"></div>
     <div id="homeSugs"></div>
     <div id="homeFeed"></div>
   </div>
@@ -355,6 +360,7 @@ footer.credit b{color:var(--ink)}
 <div id="onb" role="dialog" aria-modal="true" aria-label="Crear cuenta"><div class="in">
   <div class="brand">Track <span>Pro</span></div>
   <p class="tag">Cronometra tus bajadas por segmentos, compite con tus amigos y mira tus métricas.</p>
+  <div id="apkOnb"></div>
   <div id="onbAuth"></div>
   <footer class="credit" style="margin-top:auto">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
 </div></div>
@@ -480,6 +486,28 @@ let watch=null,phase='idle',active=null,tStart=0,prev=null,gates={},raf=0,lock=n
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.nativeCallback);
 const APK_URL='https://trackpro.preflight350.sbs/descargas/track-pro.apk';
 const IS_ANDROID=/Android/i.test(navigator.userAgent);
+const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+async function apkPromo(){
+  if(IS_IOS)return;
+  let info,mine=0;
+  try{info=await (await fetch((NATIVE?'https://trackpro.preflight350.sbs/':'')+'descargas/android.json',{cache:'no-store'})).json()}catch(e){return}
+  if(NATIVE){try{mine=(await (await fetch('build.json')).json()).build||0}catch(e){}if(!(info.build>mine))return}
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const notas=(info.novedades||[]).slice(0,5).map(n=>'<li>'+esc(n)+'</li>').join('');
+  const nueva=NATIVE||ls.get('tp.apkSeen',0)>0;
+  const card=(dismiss)=>'<div class="apkc">'+(dismiss?'<button class="x" data-x="1" aria-label="Cerrar">✕</button>':'')+
+    '<h4>'+(nueva?'🆕 Nueva versión de la app <b>'+esc(info.version)+'</b>':'📲 Descarga la app <b>Track Pro</b> para Android')+'</h4>'+
+    '<p>'+(nueva?'Actualiza para tener lo último'+(info.fecha?' · '+esc(info.fecha):'')+'.':'Graba tus pasadas con la pantalla bloqueada y sin señal. Versión '+esc(info.version)+'.')+'</p>'+
+    (notas?'<ul>'+notas+'</ul>':'')+
+    '<div class="row"><button data-d="1">'+(nueva?'Descargar actualización':'Descargar app Android')+'</button></div></div>';
+  const wire=el=>{el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.d){ls.set('tp.apkSeen',info.build);location.href=APK_URL}
+    if(b.dataset.x){if(!NATIVE)ls.set('tp.apkSeen',info.build);$('apkBox').innerHTML=''}}};
+  /* Pantalla de crear cuenta: siempre (web) */
+  if(!NATIVE&&$('apkOnb')){$('apkOnb').innerHTML=card(false);wire($('apkOnb'))}
+  /* Feed: en la web hasta que la descargue o la cierre, y otra vez con cada versión nueva; en la app, cuando hay una más nueva */
+  if(NATIVE||info.build>ls.get('tp.apkSeen',0)){$('apkBox').innerHTML=card(true);wire($('apkBox'))}
+}
 function gpsStart(){
   if(!NATIVE){watch=navigator.geolocation.watchPosition(onFix,e=>warn('No se pudo leer el GPS: '+e.message+'. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:0,timeout:15000});return}
   watch='bg';
@@ -1532,12 +1560,9 @@ function restoreLive(){
     else if(cached?.id&&(err||!navigator.onLine)){me={id:cached.id,offline:true};profile=cached;renderMotoCard();netUI()}   // sin señal: no pedir login
     else openOnb()}
   else if(ls.get('tp.profile',null)){profile=ls.get('tp.profile',null);renderMotoCard()}
-  /* App Android: avisa si hay un APK más nuevo publicado en el sitio */
-  if(NATIVE)Promise.all([fetch('build.json').then(r=>r.json()),fetch('https://trackpro.preflight350.sbs/descargas/android.json',{cache:'no-store'}).then(r=>r.json())]).then(([a,b])=>{
-    if(!(b.build>a.build))return;const d=document.createElement('div');
-    d.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;z-index:9999;background:#E10600;color:#fff;padding:12px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px #0008';
-    d.innerHTML='Hay una versión nueva de la app. <u>Descargar</u> <span style="float:right;opacity:.8">✕</span>';
-    d.onclick=e=>{d.remove();if(!e.target.matches('span'))location.href=APK_URL};document.body.appendChild(d)}).catch(()=>{});
+  /* App Android: invita a descargar el APK y anuncia cada versión nueva con sus novedades.
+     descargas/android.json = {build, version, fecha, novedades:[...]} — subir build en cada cambio. */
+  apkPromo();
   if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
     /* versión nueva instalada: recarga sola (nunca en medio de una pasada) */

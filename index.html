@@ -801,7 +801,7 @@ async function renderGroups(q){if(!sb||!me)return;const box=$('groups');if(me.of
   const {data,error}=await sb.rpc('groups_list',{q:q||null,lim:40});
   if(error){box.innerHTML='<div class="empty">No se pudieron cargar los grupos.</div>';return}
   grpCache=data||[];
-  box.innerHTML=grpCache.length?grpCache.map((g,i)=>'<div class="li tap" data-grp="'+i+'">'+gav(g)+'<div class="grow" style="min-width:0"><div class="nm">'+esc(g.name)+(g.is_member?' <span class="badge" style="background:var(--yel);color:#111">Miembro</span>':'')+'</div><div class="sub">'+g.members+' miembro'+(g.members===1?'':'s')+(g.friends_in?' · '+g.friends_in+' amigo'+(g.friends_in===1?'':'s')+' tuyo'+(g.friends_in===1?'':'s'):'')+(g.description?' · '+esc(g.description):'')+'</div></div><span class="mut">›</span></div>').join('')
+  box.innerHTML=grpCache.length?grpCache.map((g,i)=>'<div class="li tap" data-grp="'+i+'">'+gav(g)+'<div class="grow" style="min-width:0"><div class="nm">'+esc(g.name)+(g.is_private?' <span class="badge" style="background:var(--bg3);color:var(--ink)">🔒 Privado</span>':'')+(g.is_member?' <span class="badge" style="background:var(--yel);color:#111">Miembro</span>':'')+'</div><div class="sub">'+g.members+' miembro'+(g.members===1?'':'s')+(g.friends_in?' · '+g.friends_in+' amigo'+(g.friends_in===1?'':'s')+' tuyo'+(g.friends_in===1?'':'s'):'')+(g.description?' · '+esc(g.description):'')+'</div></div><span class="mut">›</span></div>').join('')
    :'<div class="empty">'+(q?'No hay grupos con ese nombre. Créalo tú con “+ Crear grupo”.':'Todavía no hay grupos. Crea el primero, por ejemplo “Kove Colombia” o “Rodadas Bogotá”.')+'</div>'}
 $('gFind').onsubmit=e=>{e.preventDefault();if(!needAuth('groups'))return;renderGroups($('gQ').value.trim())};
 $('groups').onclick=e=>{const el=e.target.closest('[data-grp]');if(el)openGroup(grpCache[+el.dataset.grp])};
@@ -809,33 +809,55 @@ $('gNew').onclick=()=>{if(!needAuth('groups'))return;
   $('shT').textContent='Crear grupo';
   $('shBody').innerHTML='<form id="gForm" style="display:grid;gap:12px"><label>Nombre del grupo<input id="gName" maxlength="40" required placeholder="Ej. Kove Colombia, Moteros de Chía"></label>'+
     '<label>Descripción (opcional)<input id="gDesc" maxlength="200" placeholder="De qué se trata, ciudad, tipo de rodadas"></label>'+
-    '<p class="small mut" style="margin:0">El grupo es abierto: cualquier piloto con cuenta lo encuentra, entra y ve quiénes están para agregarlos de amigos.</p>'+
+    '<label>¿Quién puede verlo?<select id="gPriv"><option value="0">🌐 Público</option><option value="1">🔒 Privado</option></select></label>'+
+    '<p class="small mut" style="margin:-4px 0 0">Público: cualquier piloto lo encuentra, entra y ve los miembros. Privado: solo lo ven sus miembros y tú agregas a las personas.</p>'+
     '<button type="submit">Crear y entrar</button></form>';
   $('shBody').onclick=null;$('sheet').className='on';$('gName').focus();
   $('gForm').onsubmit=async ev=>{ev.preventDefault();const name=$('gName').value.trim().replace(/\s+/g,' '),description=$('gDesc').value.trim()||null;
     if(name.length<3){toast('El nombre necesita al menos 3 letras');return}
-    const {data,error}=await sb.from('groups').insert({name,description,created_by:me.id}).select('id').single();
+    const is_private=$('gPriv').value==='1';const {data,error}=await sb.from('groups').insert({name,description,created_by:me.id,is_private}).select('id').single();
     if(error){toast(error.code==='23505'?'Ya existe un grupo con ese nombre: búscalo y únete':'No se pudo crear el grupo');return}
-    toast('¡Grupo creado!');await renderGroups();const g=grpCache.find(x=>x.id===data.id);if(g)openGroup(g);else $('sheet').className=''}};
-async function openGroup(g){if(!g)return;
+    toast('¡Grupo creado!');await renderGroups();const g=grpCache.find(x=>x.id===data.id);if(g)openGroup(g,true);else $('sheet').className=''}};
+async function openGroup(g,addOpen){if(!g)return;
   const {data,error}=await sb.rpc('group_people',{gid:g.id});if(error){toast('No se pudo abrir el grupo');return}
   const P=data||[],isMem=P.some(p=>p.rel==='yo'),mine=g.created_by===me.id||isAdmin(),todo=P.filter(p=>p.rel==='nada');
-  const btn=p=>p.rel==='yo'?'<span class="small mut">Tú</span>':p.rel==='amigo'?'<span class="small mut">Amigo ✓</span>':p.rel==='enviada'?'<span class="small mut">Enviada</span>':p.rel==='recibida'?'<button type="button" data-gacc="'+esc(p.id)+'">Aceptar</button>':'<button type="button" data-gadd="'+esc(p.id)+'">Agregar</button>';
+  const btn=p=>(mine&&p.rel!=='yo'?'<button type="button" class="sec" data-gkick="'+esc(p.id)+'" aria-label="Sacar del grupo" style="min-width:40px;padding:0 10px">✕</button>':'')+(p.rel==='yo'?'<span class="small mut">Tú</span>':p.rel==='amigo'?'<span class="small mut">Amigo ✓</span>':p.rel==='enviada'?'<span class="small mut">Enviada</span>':p.rel==='recibida'?'<button type="button" data-gacc="'+esc(p.id)+'">Aceptar</button>':'<button type="button" data-gadd="'+esc(p.id)+'">Agregar</button>');
   $('shT').textContent=g.name;
-  $('shBody').innerHTML='<div class="row" style="margin:6px 0 12px;align-items:center">'+gav(g,64)+'<div class="grow"><div class="nm" style="font-size:20px">'+esc(g.name)+'</div><div class="mut">'+P.length+' miembro'+(P.length===1?'':'s')+'</div></div></div>'+
+  $('shBody').innerHTML='<div class="row" style="margin:6px 0 12px;align-items:center">'+gav(g,64)+'<div class="grow"><div class="nm" style="font-size:20px">'+esc(g.name)+'</div><div class="mut">'+(g.is_private?'🔒 Privado · ':'Público · ')+P.length+' miembro'+(P.length===1?'':'s')+'</div></div></div>'+
     (g.description?'<p style="margin:0 0 12px">'+esc(g.description)+'</p>':'')+
-    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px">'+(isMem?'<button type="button" class="ghost" data-gleave="1">Salir del grupo</button>':'<button type="button" data-gjoin="1" style="flex:1">Unirme al grupo</button>')+
-      (todo.length>1?'<button type="button" class="sec" data-gall="1" style="flex:1">Agregar a todos ('+todo.length+')</button>':'')+'</div>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px">'+(isMem?'<button type="button" class="ghost" data-gleave="1">Salir del grupo</button>':(!g.is_private||mine?'<button type="button" data-gjoin="1" style="flex:1">Unirme al grupo</button>':''))+
+      (mine?'<button type="button" data-gopen="1" style="flex:1">+ Agregar personas</button>':'')+
+      (todo.length>1?'<button type="button" class="sec" data-gall="1" style="flex:1">Solicitud de amistad a todos ('+todo.length+')</button>':'')+'</div>'+
+    (mine?'<div id="gAdd" class="card" style="margin-bottom:14px'+(addOpen?'':';display:none')+'"><b>Agregar personas al grupo</b><p class="small mut" style="margin:4px 0 8px">Entran de una vez y pueden salirse cuando quieran.</p>'+
+      '<form class="row" id="gpF" style="margin:0 0 8px"><input class="grow" id="gpQ" placeholder="Buscar por usuario" autocomplete="off" autocapitalize="none" style="width:auto" aria-label="Buscar piloto para agregar"><button type="submit" class="sec">Buscar</button></form><div class="list" id="gpL"><div class="empty">Cargando tus amigos…</div></div></div>'+
+      '<label style="display:block;margin-bottom:14px">¿Quién puede ver el grupo?<select id="gPrivE" style="margin-top:6px"><option value="0"'+(g.is_private?'':' selected')+'>🌐 Público: cualquiera lo encuentra</option><option value="1"'+(g.is_private?' selected':'')+'>🔒 Privado: solo sus miembros</option></select></label>':'')+
     '<h3 style="margin:6px 0 8px">Miembros</h3><div class="list">'+P.map(p=>{const n=p.name||p.username||'Piloto';return '<div class="li tap" data-prof="'+esc(p.id)+'">'+av(n,0,p.avatar_url)+'<div class="grow" style="min-width:0"><div class="nm">'+esc(n)+'</div><div class="sub">@'+esc(p.username||'')+' · '+esc(motoTxt(p))+'</div></div>'+thumb(p.moto_url)+btn(p)+'</div>'}).join('')+'</div>'+
     (mine?'<button type="button" class="ghost" data-gdel="1" style="width:100%;margin-top:18px;color:#ff5a5a;border-color:#ff5a5a55">Borrar grupo</button>':'');
   $('sheet').className='on';$('sheet').querySelector('.sh').scrollTop=0;
+  const inG=new Set(P.map(p=>p.id));
+  const candRow=p=>{const n=p.name||p.username||'Piloto';return '<div class="li">'+av(n,0,p.avatar_url)+'<div class="grow" style="min-width:0"><div class="nm">'+esc(n)+'</div><div class="sub">@'+esc(p.username||'')+' · '+esc(motoTxt(p))+'</div></div>'+(inG.has(p.id)?'<span class="small mut">Ya está</span>':'<button type="button" data-gput="'+esc(p.id)+'">Agregar</button>')+'</div>'};
+  const loadCands=async q=>{if(!$('gpL'))return;let L=[];
+    if(q){const {data}=await sb.from('profiles').select('id,username,name,moto_brand,moto_model,avatar_url,vehicle_stage').ilike('username','%'+q.replace(/[%_]/g,'')+'%').neq('id',me.id).limit(15);L=data||[]}
+    else{const {data}=await sb.from('friendships').select('requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model,avatar_url,vehicle_stage),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model,avatar_url,vehicle_stage)').eq('status','accepted');
+      L=(data||[]).map(f=>f.requester===me.id?f.add:f.req).filter(Boolean).sort((a,b)=>inG.has(a.id)-inG.has(b.id))}
+    $('gpL').innerHTML=L.length?L.map(candRow).join(''):'<div class="empty">'+(q?'No encontré a nadie con ese usuario.':'Aún no tienes amigos para agregar. Búscalos por usuario.')+'</div>'};
+  if(mine){if(addOpen)loadCands();$('gpF').onsubmit=ev=>{ev.preventDefault();loadCands($('gpQ').value.trim().replace(/^@/,''))};
+    $('gPrivE').onchange=async ev=>{const v=ev.target.value==='1';const {error}=await sb.from('groups').update({is_private:v}).eq('id',g.id);
+      if(error){toast('No se pudo cambiar');return}g.is_private=v;toast(v?'Ahora el grupo es privado':'Ahora el grupo es público');renderGroups()}}
   const sendReq=async id=>{const {error}=await sb.from('friendships').insert({requester:me.id,addressee:id});return !error||error.code==='23505'};
   $('shBody').onclick=async e=>{const b=e.target.closest('button');
+    if(b&&b.dataset.gopen){const a=$('gAdd');const show=a.style.display==='none';a.style.display=show?'':'none';if(show){loadCands();a.scrollIntoView({behavior:'smooth',block:'start'})}return}
+    if(b&&b.dataset.gput){b.disabled=true;const {error}=await sb.from('group_members').insert({group_id:g.id,user_id:b.dataset.gput});
+      if(error&&error.code!=='23505'){toast('No se pudo agregar');b.disabled=false;return}
+      inG.add(b.dataset.gput);b.outerHTML='<span class="small mut">Agregado ✓</span>';toast('Agregado al grupo');return}
+    if(b&&b.type==='submit')return;
     if(b){b.disabled=true;
       if(b.dataset.gjoin){const {error}=await sb.from('group_members').insert({group_id:g.id,user_id:me.id});toast(error&&error.code!=='23505'?'No se pudo entrar':'¡Ya estás en '+g.name+'!');sugCache=null}
       else if(b.dataset.gleave){await sb.from('group_members').delete().eq('group_id',g.id).eq('user_id',me.id);toast('Saliste del grupo');sugCache=null}
       else if(b.dataset.gadd){const ok=await sendReq(b.dataset.gadd);toast(ok?'Solicitud enviada':'No se pudo enviar')}
       else if(b.dataset.gacc){await sb.from('friendships').update({status:'accepted'}).eq('requester',b.dataset.gacc).eq('addressee',me.id);toast('¡Ahora son amigos!')}
+      else if(b.dataset.gkick){if(!b.dataset.sure){b.dataset.sure=1;b.disabled=false;b.textContent='¿Sacar?';return}
+        await sb.from('group_members').delete().eq('group_id',g.id).eq('user_id',b.dataset.gkick);toast('Lo sacaste del grupo')}
       else if(b.dataset.gall){let n=0;for(const p of todo)if(await sendReq(p.id))n++;toast(n+' solicitud'+(n===1?'':'es')+' enviada'+(n===1?'':'s'))}
       else if(b.dataset.gdel){if(!b.dataset.sure){b.dataset.sure=1;b.disabled=false;b.textContent='Toca otra vez para borrar el grupo';return}
         const {error}=await sb.from('groups').delete().eq('id',g.id);if(error){toast('No se pudo borrar');b.disabled=false;return}
@@ -1145,11 +1167,11 @@ async function onSession(session,username){
   return ok;
 }
 /* ===== Privacidad (Ley 1581 de 2012) ===== */
-const PRIV_V='2026-12-15b';let privOk=false;
+const PRIV_V='2026-12-15c';let privOk=false;
 const needPriv=()=>!!(me&&!me.offline&&profile&&profile.id===me.id&&profile.privacy_version!==PRIV_V);
 function openConsent(done){
   $('onbAuth').innerHTML='<div class="auth"><h2>Tus datos, bajo tu control</h2><p class="mut" style="margin:0">Actualizamos la política de privacidad de Track Pro. Para seguir usando la app necesitamos tu autorización.</p>'+
-   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto (con su stage) se ven en el ranking, y la preparación y modificaciones de tu vehículo en tu perfil.</li><li>Los grupos son abiertos: quien tenga cuenta ve en qué grupos estás. Te sugerimos como amigo a quien tenga tu misma moto o carro, comparta un grupo contigo o tenga amigos en común.</li><li>El administrador queda como tu amigo y ve la ciudad aproximada y el tipo de celular desde donde creaste la cuenta.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
+   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto (con su stage) se ven en el ranking, y la preparación y modificaciones de tu vehículo en tu perfil.</li><li>En los grupos públicos, quien tenga cuenta ve que estás; en los privados, solo sus miembros. Quien crea un grupo puede agregarte y tú puedes salirte cuando quieras. Te sugerimos como amigo a quien tenga tu misma moto o carro, comparta un grupo contigo o tenga amigos en común.</li><li>El administrador queda como tu amigo y ve la ciudad aproximada y el tipo de celular desde donde creaste la cuenta.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
    '<a class="plink" href="privacidad.html" target="_blank" rel="noopener">Leer la política completa</a>'+
    '<label class="chk"><input type="checkbox" id="cPriv"><span>Acepto la política de privacidad y autorizo el tratamiento de mis datos (Ley 1581 de 2012).</span></label>'+
    '<button id="cOk">Aceptar y continuar</button><button class="ghost" id="cNo">No acepto · cerrar sesión</button>'+

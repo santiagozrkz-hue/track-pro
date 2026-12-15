@@ -1,0 +1,19 @@
+{
+  "name": "track-pro-nativa",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "www": "node copiar-web.js",
+    "sync": "node copiar-web.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capgo/background-geolocation": "^8.0.0",
+    "@supabase/supabase-js": "2.45.4",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

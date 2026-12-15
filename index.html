@@ -241,6 +241,10 @@ footer.credit{text-align:center;color:var(--mut);font-size:13px;padding:22px 16p
 footer.credit b{color:var(--ink)}
 #onb{position:fixed;inset:0;z-index:40;display:none;overflow:auto;background:radial-gradient(120% 70% at 75% 0%,#ff4d00 0%,#5a1405 35%,#0a0a0c 70%)}
 #onb.on{display:block}
+.apkc{background:linear-gradient(135deg,#2a0d05,#16181b 60%);border:1px solid var(--hot);border-radius:14px;padding:14px;margin:10px 0 14px;position:relative}
+.apkc h4{margin:0 0 4px;font-size:16px;padding-right:22px}.apkc h4 b{color:var(--yel)}.apkc p{margin:0 0 8px;color:var(--mut);font-size:13px}
+.apkc ul{margin:0 0 10px;padding-left:18px;font-size:13px}.apkc .row{display:flex;gap:8px}.apkc .row button{flex:1}
+.apkc .x{position:absolute;top:6px;right:10px;background:none;border:0;color:var(--mut);font-size:18px;padding:4px;width:auto}
 #onb .in{max-width:440px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 24px;min-height:100%;display:flex;flex-direction:column;gap:16px}
 #onb .brand{font-family:"Saira Condensed";font-weight:800;font-size:56px;line-height:.9;transform:skewX(-9deg);text-shadow:0 4px 24px #000}
 #onb .brand span{color:var(--yel)}
@@ -260,6 +264,7 @@ footer.credit b{color:var(--ink)}
   <div class="pad wrap">
     <div class="brand"><div><h1>Track <span>Pro</span></h1><small>Tus pasadas y las de tus amigos</small></div><a href="#tramos" class="mut small" style="color:var(--yel)">● Grabar</a></div>
     <div id="liveBar"></div>
+    <div id="apkBox"></div>
     <div id="homeSugs"></div>
     <div id="homeFeed"></div>
   </div>
@@ -355,6 +360,7 @@ footer.credit b{color:var(--ink)}
 <div id="onb" role="dialog" aria-modal="true" aria-label="Crear cuenta"><div class="in">
   <div class="brand">Track <span>Pro</span></div>
   <p class="tag">Cronometra tus bajadas por segmentos, compite con tus amigos y mira tus métricas.</p>
+  <div id="apkOnb"></div>
   <div id="onbAuth"></div>
   <footer class="credit" style="margin-top:auto">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
 </div></div>
@@ -476,6 +482,43 @@ new ResizeObserver(drawRoute).observe(svg);
    Se guarda CADA lectura que entrega el teléfono (sin descartar ninguna). El navegador no deja fijar la
    frecuencia: la pone el chip GPS (normalmente 1 Hz, algunos Android hasta 5-10 Hz). Se muestra la real. */
 let watch=null,phase='idle',active=null,tStart=0,prev=null,gates={},raf=0,lock=null,track=[],fixTimes=[],fin=null,lastRun=null,stopArm=0;
+/* App nativa Android (Capacitor): GPS en segundo plano con notificación fija, sigue grabando con la pantalla bloqueada. */
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.nativeCallback);
+const APK_URL='https://trackpro.preflight350.sbs/descargas/track-pro.apk';
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+async function apkPromo(){
+  if(IS_IOS)return;
+  let info,mine=0;
+  try{info=await (await fetch((NATIVE?'https://trackpro.preflight350.sbs/':'')+'descargas/android.json',{cache:'no-store'})).json()}catch(e){return}
+  if(NATIVE){try{mine=(await (await fetch('build.json')).json()).build||0}catch(e){}if(!(info.build>mine))return}
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const notas=(info.novedades||[]).slice(0,5).map(n=>'<li>'+esc(n)+'</li>').join('');
+  const nueva=NATIVE||ls.get('tp.apkSeen',0)>0;
+  const card=(dismiss)=>'<div class="apkc">'+(dismiss?'<button class="x" data-x="1" aria-label="Cerrar">✕</button>':'')+
+    '<h4>'+(nueva?'🆕 Nueva versión de la app <b>'+esc(info.version)+'</b>':'📲 Descarga la app <b>Track Pro</b> para Android')+'</h4>'+
+    '<p>'+(nueva?'Actualiza para tener lo último'+(info.fecha?' · '+esc(info.fecha):'')+'.':'Graba tus pasadas con la pantalla bloqueada y sin señal. Versión '+esc(info.version)+'.')+'</p>'+
+    (notas?'<ul>'+notas+'</ul>':'')+
+    '<div class="row"><button data-d="1">'+(nueva?'Descargar actualización':'Descargar app Android')+'</button></div></div>';
+  const wire=el=>{el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.d){ls.set('tp.apkSeen',info.build);location.href=APK_URL}
+    if(b.dataset.x){if(!NATIVE)ls.set('tp.apkSeen',info.build);$('apkBox').innerHTML=''}}};
+  /* Pantalla de crear cuenta: siempre (web) */
+  if(!NATIVE&&$('apkOnb')){$('apkOnb').innerHTML=card(false);wire($('apkOnb'))}
+  /* Feed: en la web hasta que la descargue o la cierre, y otra vez con cada versión nueva; en la app, cuando hay una más nueva */
+  if(NATIVE||info.build>ls.get('tp.apkSeen',0)){$('apkBox').innerHTML=card(true);wire($('apkBox'))}
+}
+function gpsStart(){
+  if(!NATIVE){watch=navigator.geolocation.watchPosition(onFix,e=>warn('No se pudo leer el GPS: '+e.message+'. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:0,timeout:15000});return}
+  watch='bg';
+  Capacitor.nativeCallback('BackgroundGeolocation','start',{backgroundTitle:'Track Pro está grabando',backgroundMessage:'GPS activo. Puedes bloquear la pantalla.',requestPermissions:true,stale:false,distanceFilter:0,minIntervalMs:200},(l,err)=>{
+    if(watch===null)return;
+    if(err){warn(err.code==='NOT_AUTHORIZED'?'Track Pro no tiene permiso de ubicación. Ve a Ajustes › Aplicaciones › Track Pro › Permisos › Ubicación y elige «Permitir solo con la app en uso» con ubicación precisa.':'No se pudo leer el GPS: '+(err.message||err.code||''));return}
+    if(l)onFix({coords:{latitude:l.latitude,longitude:l.longitude,accuracy:l.accuracy,altitude:l.altitude,speed:l.speed},timestamp:l.time||Date.now()})})}
+function gpsStop(){
+  if(NATIVE){if(watch!==null)Capacitor.nativePromise('BackgroundGeolocation','stop',{}).catch(()=>{})}
+  else if(watch!==null)navigator.geolocation.clearWatch(watch);
+  watch=null}
 /* Meta robusta: busca el punto más cercano a la meta en el TRAMO entre dos lecturas (sirve aunque el GPS salte
    20-30 m por lectura o se pause con la pantalla apagada). fin={c:{t,d} candidato dentro de la meta, n:{t,d} lo más cerca que ha estado} */
 function segClosest(a,b,F){const k=Math.cos(F.lat*Math.PI/180)*111320,m=110540;
@@ -581,21 +624,22 @@ async function finish(sec,mode){dist2fin=fin&&fin.n?fin.n.d:0;
 /* Pantalla siempre encendida: Wake Lock y, si el teléfono no lo permite (iPhone antiguo, app instalada en iOS < 18.4),
    un video negro silencioso en bucle que hace lo mismo. */
 let nsv=null;
-function awakeUI(){const on=!!(lock&&!lock.released)||(nsv&&!nsv.paused);const el=$('awake');el.hidden=watch===null;
+function awakeUI(){if(NATIVE){const el=$('awake');el.hidden=watch===null;el.className='awake on';el.textContent='🔒 Grabando en segundo plano: puedes bloquear la pantalla';return}
+  const on=!!(lock&&!lock.released)||(nsv&&!nsv.paused);const el=$('awake');el.hidden=watch===null;
   el.className='awake '+(on?'on':'off');el.textContent=on?'☀ Pantalla siempre encendida':'⚠ La pantalla se puede bloquear: desactiva el bloqueo automático'}
 function noSleepVideo(){if(!nsv){nsv=document.createElement('video');nsv.src='nosleep.mp4';nsv.muted=true;nsv.loop=true;nsv.playsInline=true;nsv.setAttribute('playsinline','');nsv.setAttribute('muted','');
   nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0.01;left:0;bottom:0;pointer-events:none';document.body.appendChild(nsv);nsv.addEventListener('pause',awakeUI);nsv.addEventListener('playing',awakeUI)}
   return nsv.play().catch(()=>{})}
-async function keepAwake(){
+async function keepAwake(){if(NATIVE){awakeUI();return}
   try{if('wakeLock' in navigator&&!(lock&&!lock.released)){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{awakeUI();if(document.visibilityState==='visible'&&watch!==null)setTimeout(keepAwake,500)})}}catch(e){lock=null}
   if(!(lock&&!lock.released))await noSleepVideo();
   awakeUI()}
 function letSleep(){try{lock&&lock.release()}catch(e){}lock=null;if(nsv)nsv.pause();awakeUI()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watch!==null)keepAwake()});
 $('on').onclick=()=>{
-  if(!('geolocation' in navigator)){warn('Este navegador no da acceso al GPS.');return}
-  if(!ls.get('tp.tutDone',0)&&!ls.get('tp.live',null))showTutorial();
-  watch=navigator.geolocation.watchPosition(onFix,e=>warn('No se pudo leer el GPS: '+e.message+'. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+  if(!NATIVE&&!('geolocation' in navigator)){warn('Este navegador no da acceso al GPS.');return}
+  if(!NATIVE&&!ls.get('tp.tutDone',0)&&!ls.get('tp.live',null))showTutorial();
+  gpsStart();
   keepAwake();prev=null;gates={};fixTimes=[];progress=0;$('prog').style.width='0';$('on').disabled=true;$('off').disabled=false;
   setPhase('armed','GPS activo. El reloj arranca solo al cruzar la salida'+(segPick==='auto'?' de cualquier segmento.':'.'));
 };
@@ -604,7 +648,7 @@ $('off').onclick=()=>{
     if(fin&&fin.n&&fin.n.d<=300){finish(fin.n.t-tStart,fin.c&&fin.c.d<=(active.gate_radius_m||40)+40?'auto':'aprox');return}
     if(Date.now()-stopArm>6000){stopArm=Date.now();warn('Aún no has pasado por la meta ('+mOrKm(prev?dist(prev,B(active)):0)+'). Si detienes ahora la pasada NO se guarda. Toca Detener otra vez para anularla.');return}
   }
-  stopArm=0;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;letSleep();cancelAnimationFrame(raf);const was=phase;active=null;$('appr').hidden=true;apState='';ls.set('tp.live',null);renderSegChips();$('on').disabled=false;$('off').disabled=true;setPhase('idle',was==='run'?'Pasada anulada.':'GPS detenido.')};
+  stopArm=0;gpsStop();letSleep();cancelAnimationFrame(raf);const was=phase;active=null;$('appr').hidden=true;apState='';ls.set('tp.live',null);renderSegChips();$('on').disabled=false;$('off').disabled=true;setPhase('idle',was==='run'?'Pasada anulada.':'GPS detenido.')};
 
 /* ===== Sincronización: pendientes se suben con sesión y señal ===== */
 async function sync(){
@@ -894,7 +938,7 @@ function renderPerfil(){
    '<button type="submit">Guardar perfil</button></form>'+
    '<h3 style="margin:22px 0 8px">Mis tramos</h3><div id="misTramos"><div class="empty">Cargando…</div></div><button class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear tramo</button>'+
    '<h3 style="margin:22px 0 4px">Mis rodadas</h3><p class="small mut" style="margin:0 0 8px">Sube fotos de cada rodada (hasta 10 por pasada). Se ven en el Feed y en la pasada.</p><div id="misRod"><div class="empty">Cargando…</div></div>'+
-   '<button class="ghost" id="tutB" style="margin-top:20px;width:100%">Cómo evitar que el celular se bloquee</button>'+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">▶ Ver videos tutoriales</button>'+
+   (NATIVE?'':(IS_ANDROID?'<button id="apkB" style="margin-top:20px;width:100%">📲 Descargar app Android · graba con pantalla bloqueada</button>':'')+'<button class="ghost" id="tutB" style="margin-top:'+(IS_ANDROID?10:20)+'px;width:100%">Cómo evitar que el celular se bloquee</button>')+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">▶ Ver videos tutoriales</button>'+
    '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>'+
    '<h3 style="margin:26px 0 6px">Privacidad</h3><div class="card"><label>¿Quién ve el recorrido en el mapa de tus pasadas?<select id="pVis" style="margin-top:6px"><option value="all"'+(p.track_visibility!=='friends'?' selected':'')+'>Todos los pilotos con cuenta</option><option value="friends"'+(p.track_visibility==='friends'?' selected':'')+'>Solo mis amigos</option></select></label>'+
    '<p class="small mut" style="margin:8px 0 0">Tu tiempo, moto y foto siguen en el ranking. Puedes cambiarlo en cada pasada.</p>'+
@@ -925,7 +969,7 @@ function renderPerfil(){
     if(error){toast(error.code==='23505'?'Ese usuario ya está tomado':'No se pudo guardar');return}
     profile={...profile,...row};ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard();
     if(row.moto_brand){await loadSugs(true);paintSugs();const n=(sugCache||[]).filter(x=>x.same_model).length;if(n)setTimeout(()=>toast(n+' piloto'+(n===1?' tiene':'s tienen')+' tu mism'+(vt==='carro'?'o carro':'a moto')+': míralos en Amigos'),1600)}};
-  $('tutB').onclick=showTutorial;$('vidB').onclick=()=>playTuts();$('newSeg2').onclick=segForm;
+  if($('tutB'))$('tutB').onclick=showTutorial;if($('apkB'))$('apkB').onclick=()=>{location.href=APK_URL};$('vidB').onclick=()=>playTuts();$('newSeg2').onclick=segForm;
   tramosDe(me.id).then(x=>{if($('misTramos'))$('misTramos').innerHTML=x});
   $('misTramos').onclick=e=>{const sg=e.target.closest('[data-segd]');if(sg)openSegment(sg.dataset.segd)};
   renderRodadas();if(isAdmin())renderAdmin();
@@ -1076,7 +1120,7 @@ function bindAuth(){
   $('aSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('aSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('lUser').style.display=$('lPriv').style.display=$('aAdm').style.display=mode==='up'?'':'none';$('aBtn').textContent=mode==='up'?'Crear cuenta':'Entrar';$('aForgot').style.display=mode==='in'?'':'none'};
   $('aForgot').onclick=async()=>{const box=$('aErr');const say=(m,ok)=>{box.style.display='block';box.textContent=m;box.classList.toggle('okm',!!ok)};
     const email=$('aMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(email)){say('Escribe arriba el correo de tu cuenta y vuelve a tocar «Olvidé mi contraseña».');$('aMail').focus();return}
-    $('aForgot').disabled=true;const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});$('aForgot').disabled=false;
+    $('aForgot').disabled=true;const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:NATIVE?'https://trackpro.preflight350.sbs/':location.origin+location.pathname});$('aForgot').disabled=false;
     if(error){say(/rate|seconds/i.test(error.message)?'Espera un momento antes de pedir otro correo.':'No se pudo enviar el correo. Intenta de nuevo.');return}
     say('Listo. Si ese correo tiene cuenta, te llegará un link para crear una contraseña nueva. Revisa también spam.',true)};
   $('af').onsubmit=async e=>{e.preventDefault();const err=m=>{$('aErr').classList.remove('okm');$('aErr').style.display=m?'block':'none';$('aErr').textContent=m||''};err('');
@@ -1126,7 +1170,7 @@ function playTuts(done){
   $('tvNext').onclick=()=>go(i+1);$('tvPrev').onclick=()=>go(i-1);$('tvSkip').onclick=close;
   box.className='on';cancelAnimationFrame(raf);tick();go(0);
 }
-function afterAuth(){$('onb').className='';$('onbAuth').innerHTML='';route();toast('¡Bienvenido a Track Pro!');if(!ls.get('tp.vidsDone',0)&&navigator.onLine)playTuts(showTutorial);else showTutorial()}
+function afterAuth(){$('onb').className='';$('onbAuth').innerHTML='';route();toast('¡Bienvenido a Track Pro!');if(!ls.get('tp.vidsDone',0)&&navigator.onLine)playTuts(NATIVE?undefined:showTutorial);else if(!NATIVE)showTutorial()}
 function showTutorial(){
   $('shBody').onclick=null;
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1137,7 +1181,7 @@ function showTutorial(){
   const T={ios:'<ol><li>Abre <b>Ajustes</b>.</li><li>Entra a <b>Pantalla y brillo</b>.</li><li>Toca <b>Bloqueo automático</b>.</li><li>Elige <b>Nunca</b>.</li></ol>'+
      '<div class="tip">Desactiva también el <b>Modo de bajo consumo</b> (Ajustes › Batería): con él activo el iPhone se bloquea a los 30 segundos aunque elijas «Nunca».</div>'+
      '<div class="tip">En Ajustes › Privacidad y seguridad › Localización › Safari (o Chrome), deja la ubicación en <b>Al usar la app</b> y activa <b>Ubicación exacta</b>.</div>',
-   and:'<ol><li>Abre <b>Ajustes</b>.</li><li>Entra a <b>Pantalla</b>.</li><li>Toca <b>Tiempo de espera de pantalla</b> (en algunos equipos se llama <b>Suspender</b> o <b>Apagar pantalla</b>).</li><li>Elige el tiempo más largo disponible (10 o 30 minutos).</li></ol>'+
+   and:(NATIVE?'':'<div class="tip">📲 <b>Mejor:</b> instala la <a href="'+APK_URL+'">app Android de Track Pro</a>. Sigue grabando con la pantalla bloqueada y no tienes que cambiar nada de esto.</div>')+'<ol><li>Abre <b>Ajustes</b>.</li><li>Entra a <b>Pantalla</b>.</li><li>Toca <b>Tiempo de espera de pantalla</b> (en algunos equipos se llama <b>Suspender</b> o <b>Apagar pantalla</b>).</li><li>Elige el tiempo más largo disponible (10 o 30 minutos).</li></ol>'+
      '<div class="tip">Desactiva el <b>Ahorro de batería</b> durante la bajada: limita el GPS y puede apagar la pantalla antes.</div>'+
      '<div class="tip">En Ajustes › Ubicación, activa la <b>precisión de ubicación de Google</b> y da permiso de ubicación a Chrome.</div>'};
   const show=o=>{$('tutBody').innerHTML=T[o];[...$('tutSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.o===o))};
@@ -1516,6 +1560,9 @@ function restoreLive(){
     else if(cached?.id&&(err||!navigator.onLine)){me={id:cached.id,offline:true};profile=cached;renderMotoCard();netUI()}   // sin señal: no pedir login
     else openOnb()}
   else if(ls.get('tp.profile',null)){profile=ls.get('tp.profile',null);renderMotoCard()}
+  /* App Android: invita a descargar el APK y anuncia cada versión nueva con sus novedades.
+     descargas/android.json = {build, version, fecha, novedades:[...]} — subir build en cada cambio. */
+  apkPromo();
   if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
     /* versión nueva instalada: recarga sola (nunca en medio de una pasada) */

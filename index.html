@@ -639,7 +639,7 @@ $('shX').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').className=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').className=''});
 const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz,video_url,finish_mode';
-/* El recorrido solo llega por public_run: completo si es tuyo; a los demás, sin los primeros y últimos 300 m, y solo si el piloto lo comparte */
+/* El recorrido solo llega por public_run: completo, si es tuyo o si el piloto lo comparte (todos o solo amigos) */
 async function getRun(id){const {data:pub}=await sb.rpc('public_run',{rid:+id});return pub||null}
 async function openRun(id){const data=await getRun(id);if(data)showRun(data,data.profiles);else toast('No se pudo abrir esta pasada')}
 
@@ -762,7 +762,7 @@ function renderPerfil(){
    '<button class="ghost" id="tutB" style="margin-top:20px;width:100%">Cómo evitar que el celular se bloquee</button>'+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">▶ Ver videos tutoriales</button>'+
    '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>'+
    '<h3 style="margin:26px 0 6px">Privacidad</h3><div class="card"><label>¿Quién ve el recorrido en el mapa de tus pasadas?<select id="pVis" style="margin-top:6px"><option value="all"'+(p.track_visibility!=='friends'?' selected':'')+'>Todos los pilotos con cuenta</option><option value="friends"'+(p.track_visibility==='friends'?' selected':'')+'>Solo mis amigos</option></select></label>'+
-   '<p class="small mut" style="margin:8px 0 0">Tu tiempo, moto y foto siguen en el ranking. A los demás nunca les mostramos los primeros ni los últimos 300 m de tus recorridos. Puedes cambiarlo en cada pasada.</p>'+
+   '<p class="small mut" style="margin:8px 0 0">Tu tiempo, moto y foto siguen en el ranking. Puedes cambiarlo en cada pasada.</p>'+
    '<a class="plink small" href="privacidad.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">Política de privacidad</a>'+(p.privacy_accepted_at?'<span class="small mut"> · aceptada el '+new Date(p.privacy_accepted_at).toLocaleDateString('es-CO')+'</span>':'')+'</div>'+
    '<button class="danger" id="delAcc" style="margin-top:12px;width:100%">Borrar mi cuenta</button>'+
    (isAdmin()?'<div id="adminBox" style="margin-top:26px"></div>':'');
@@ -999,7 +999,7 @@ const PRIV_V='2026-12-14';let privOk=false;
 const needPriv=()=>!!(me&&!me.offline&&profile&&profile.id===me.id&&profile.privacy_version!==PRIV_V);
 function openConsent(done){
   $('onbAuth').innerHTML='<div class="auth"><h2>Tus datos, bajo tu control</h2><p class="mut" style="margin:0">Actualizamos la política de privacidad de Track Pro. Para seguir usando la app necesitamos tu autorización.</p>'+
-   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto se ven en el ranking.</li><li>El administrador queda como tu amigo y ve la ciudad aproximada y el tipo de celular desde donde creaste la cuenta.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos, y a los demás nunca les mostramos los primeros ni los últimos 300 m.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
+   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto se ven en el ranking.</li><li>El administrador queda como tu amigo y ve la ciudad aproximada y el tipo de celular desde donde creaste la cuenta.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
    '<a class="plink" href="privacidad.html" target="_blank" rel="noopener">Leer la política completa</a>'+
    '<label class="chk"><input type="checkbox" id="cPriv"><span>Acepto la política de privacidad y autorizo el tratamiento de mis datos (Ley 1581 de 2012).</span></label>'+
    '<button id="cOk">Aceptar y continuar</button><button class="ghost" id="cNo">No acepto · cerrar sesión</button>'+
@@ -1238,7 +1238,6 @@ async function openReplay(id){
    '<div id="cmpMap"></div><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Momento del recorrido">'+
    '<div class="row" style="margin-top:6px"><button id="play" class="grow">Reproducir</button><div class="seg" id="spd" style="margin:0;flex:1"><button data-x="1">×1</button><button data-x="10" class="on">×10</button><button data-x="30">×30</button></div></div>'+
    '<div class="met" style="margin-top:14px"><div>Tiempo<b>'+fmt(A.sec)+'</b></div><div>Vel. media<b>'+nf(A.avg_kmh)+' km/h</b></div><div>Moto<b style="font-size:16px">'+esc(A.moto||'–')+'</b></div></div>'+(vidUrl(A.video_url)?'<a class="vid" style="font-size:15px;padding:8px 16px" href="'+esc(A.video_url)+'" target="_blank" rel="noopener noreferrer">▶ Ver video de esta bajada</a>':'')+
-   (A.track_scope==='trimmed'?'<p class="small mut" style="margin:10px 0 0">🔒 Por privacidad no se muestran los primeros ni los últimos 300 m del recorrido.</p>':'')+
    (A.user_id!==me.id?'<button class="hot" id="vsB" style="width:100%;margin-top:12px">Competir contra este fantasma</button><div id="vsMsg"></div>':'');
   $('sheet').className='on';
   if($('vsB'))$('vsB').onclick=async()=>{cancelAnimationFrame(cmpRaf);$('vsB').disabled=true;$('vsB').textContent='Buscando tu mejor pasada…';

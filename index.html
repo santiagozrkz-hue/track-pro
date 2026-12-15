@@ -813,7 +813,7 @@ async function renderAdmin(again){
     '<div class="met" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div>Cuentas<b>'+n+'</b></div><div>Hoy<b>'+hoy+'</b></div><div>7 días<b>'+sem+'</b></div><div>Con pasadas<b>'+act+'</b></div></div>'+
     '<div id="admMap" style="height:240px;border-radius:12px;overflow:hidden;background:var(--bg3);margin-bottom:10px"></div>'+
     '<input id="admQ" placeholder="Buscar por usuario, nombre, correo o ciudad" style="width:100%;margin-bottom:10px" aria-label="Buscar cuenta">'+
-    '<div class="list" id="admList"></div>'+(pend?'<p class="small mut">Buscando la ubicación de algunas cuentas… <button class="linkb" id="admRe">Actualizar</button></p>':'');
+    '<div class="list" id="admList"></div>'+'<div id="admSegs" style="margin-top:22px"></div>'+(pend?'<p class="small mut">Buscando la ubicación de algunas cuentas… <button class="linkb" id="admRe">Actualizar</button></p>':'');
   const draw=()=>{const q=($('admQ').value||'').toLowerCase().trim();
     const L2=admRows.filter(r=>!q||[r.username,r.name,r.email,r.city,r.region,r.device,r.brand,r.model].some(x=>(x||'').toLowerCase().includes(q)));
     $('admList').innerHTML=L2.length?L2.map(r=>{const nm=r.name||r.username||r.email;
@@ -829,6 +829,7 @@ async function renderAdmin(again){
   $('admList').onclick=e=>{const el=e.target.closest('[data-admp]');if(!el)return;if(el.dataset.admp===me.id)return;const r=admRows.find(x=>x.id===el.dataset.admp);if(r&&r.username)openProfile(r.id)};
   if($('admRe'))$('admRe').onclick=()=>renderAdmin(true);
   if(pend&&!again)setTimeout(()=>{if($('adminBox'))renderAdmin(true)},6000);
+  renderAdmSegs();
   try{await loadLeaflet()}catch(e){$('admMap').style.display='none';return}
   const Lf=window.L,el=$('admMap');if(!el)return;
   const g={};admRows.forEach(r=>{if(r.lat==null||r.lon==null)return;const k=r.lat+','+r.lon;(g[k]=g[k]||{lat:+r.lat,lon:+r.lon,name:r.city||r.region||'',u:[]}).u.push(r.username||r.email)});
@@ -837,6 +838,37 @@ async function renderAdmin(again){
   Lf.tileLayer(TILE_URL,{maxZoom:14,className:'satl'}).addTo(map);
   pts.forEach(p=>Lf.circleMarker([p.lat,p.lon],{radius:7+Math.min(14,p.u.length*2),color:'#ff5a1f',weight:2,fillColor:'#f6c400',fillOpacity:.75}).addTo(map).bindPopup('<b>'+esc(p.name)+'</b> · '+p.u.length+' cuenta'+(p.u.length==1?'':'s')+'<br>'+p.u.map(esc).join(', ')));
   map.fitBounds(Lf.latLngBounds(pts.map(p=>[p.lat,p.lon])).pad(.3),{maxZoom:9});
+}
+/* Panel: tramos creados por los pilotos (quién, cuándo, de dónde a dónde) */
+async function renderAdmSegs(){
+  const box=$('admSegs');if(!box)return;
+  const {data,error}=await sb.from('segments').select('id,name,region,start_name,start_lat,start_lon,finish_name,finish_lat,finish_lon,active,created_at,created_by').order('created_at',{ascending:false});
+  if(!$('admSegs'))return;
+  if(error){box.innerHTML='<h3 style="margin:0 0 8px">Tramos creados</h3><div class="empty">No se pudieron cargar los tramos.</div>';return}
+  const S=data||[],wk=Date.now()-7*864e5,who=id=>{const r=admRows.find(x=>x.id===id);return r?(r.username?'@'+r.username:(r.name||r.email)):'Piloto'};
+  const nuevos=S.filter(x=>new Date(x.created_at)>wk).length;
+  box.innerHTML='<h3 style="margin:0 0 4px">Tramos creados</h3><p class="small mut" style="margin:0 0 10px">'+S.length+' tramo'+(S.length===1?'':'s')+' en total · '+nuevos+' nuevo'+(nuevos===1?'':'s')+' en los últimos 7 días. Verde = salida, rojo = llegada.</p>'+
+    '<div id="admSegMap" style="height:240px;border-radius:12px;overflow:hidden;background:var(--bg3);margin-bottom:10px"></div>'+
+    '<div class="list" id="admSegList">'+(S.length?S.map((x,i)=>{const km=dist({lat:x.start_lat,lon:x.start_lon},{lat:x.finish_lat,lon:x.finish_lon})/1000;
+      const fecha=new Date(x.created_at).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+      return '<div class="li tap" data-admseg="'+i+'"><div class="grow"><div class="nm">'+esc(x.name||x.id)+(new Date(x.created_at)>wk?' <span class="badge">nuevo</span>':'')+(x.active===false?' <span class="badge" style="background:var(--bg3);color:var(--mut)">inactivo</span>':'')+'</div>'+
+        '<div class="sub">🟢 '+esc(x.start_name||'Salida')+' → 🔴 '+esc(x.finish_name||'Llegada')+' · '+km.toFixed(1).replace('.',',')+' km en línea recta</div>'+
+        '<div class="sub">Creado por '+esc(who(x.created_by))+' · '+esc(fecha)+(x.region?' · '+esc(x.region):'')+'</div></div><button type="button" class="sec" data-admsego="'+esc(x.id)+'" style="min-height:38px;padding:6px 12px">Ver</button></div>'}).join(''):'<div class="empty">Nadie ha creado tramos todavía.</div>')+'</div>';
+  let map=null;
+  $('admSegList').onclick=e=>{const o=e.target.closest('[data-admsego]');if(o){openSegment(o.dataset.admsego);return}
+    const el=e.target.closest('[data-admseg]');if(el&&map){const x=S[+el.dataset.admseg];map.fitBounds(window.L.latLngBounds([[x.start_lat,x.start_lon],[x.finish_lat,x.finish_lon]]).pad(.4));$('admSegMap').scrollIntoView({behavior:'smooth',block:'center'})}};
+  if(!S.length){$('admSegMap').style.display='none';return}
+  try{await loadLeaflet()}catch(e){$('admSegMap').style.display='none';return}
+  const Lf=window.L,el=$('admSegMap');if(!el)return;
+  map=Lf.map(el,{zoomControl:false,attributionControl:false});
+  Lf.tileLayer(TILE_URL,{maxZoom:17,className:'satl'}).addTo(map);
+  const all=[];
+  S.forEach(x=>{const a=[x.start_lat,x.start_lon],b=[x.finish_lat,x.finish_lon];all.push(a,b);
+    const tip='<b>'+esc(x.name||x.id)+'</b><br>'+esc(who(x.created_by))+'<br>'+esc(x.start_name||'Salida')+' → '+esc(x.finish_name||'Llegada');
+    Lf.polyline([a,b],{color:'#f6c400',weight:3,dashArray:'6 6',opacity:.9}).addTo(map).bindPopup(tip);
+    Lf.circleMarker(a,{radius:7,color:'#fff',weight:2,fillColor:'#2fd47a',fillOpacity:1}).addTo(map).bindPopup(tip);
+    Lf.circleMarker(b,{radius:7,color:'#fff',weight:2,fillColor:'#ff3b3b',fillOpacity:1}).addTo(map).bindPopup(tip)});
+  map.fitBounds(Lf.latLngBounds(all).pad(.3));
 }
 function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.85)};img.onerror=()=>rej(new Error('img'));img.src=u})}
 async function uploadPhoto(file,kind,max){

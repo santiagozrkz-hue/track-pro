@@ -1,10 +1,12 @@
 {
-  "build": 2,
-  "version": "1.0.2",
+  "build": 3,
+  "version": "1.0.3",
   "fecha": "15 dic 2026",
   "novedades": [
-    "Graba tus pasadas con la pantalla bloqueada (notificación «Track Pro está grabando»)",
-    "Abre y cronometra sin señal; las pasadas se suben solas cuando vuelve la red",
-    "Te avisa aquí mismo cada vez que haya una versión nueva"
+    "Papeles de tu moto o carro: SOAT, técnico-mecánica, impuesto y licencia",
+    "Te avisa en el Feed antes de que se te venza algo",
+    "Calcula sola la primera técnico-mecánica (motos nuevas: a los 2 años)",
+    "Guarda fotos de tus papeles para verlas sin señal",
+    "Recordatorios al calendario del celular"
   ]
 }

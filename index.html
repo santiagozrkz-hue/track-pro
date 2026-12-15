@@ -164,6 +164,14 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .chart{position:relative;height:170px;background:var(--bg2);border-radius:12px;margin:8px 0 14px}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .chart text{font-size:12px;fill:var(--mut)}
+.sugs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
+.sug{flex:none;width:156px;background:var(--bg2);border-radius:16px;padding:14px 10px 12px;text-align:center;position:relative;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sug .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug .why{font-size:12px;line-height:1.3;color:var(--yel);min-height:31px}
+.sug .mo{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug button{width:100%;min-height:38px;margin-top:4px;border-radius:10px}
+.sug .x{position:absolute;top:4px;right:4px;width:30px;min-height:30px;height:30px;padding:0;margin:0;background:none;color:var(--mut);font-size:16px}
+.gav{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-family:"Saira Condensed";font-size:22px;font-weight:800;color:#111}
 .li.tap{cursor:pointer}.met .tap{cursor:pointer}.met .tap:active{background:var(--bg3)}
 .appr{border-radius:16px;padding:14px 16px;margin:12px 0 4px;background:#2a2d31;color:#fff;transition:background .4s}
 .appr.far{background:#2a2d31}.appr.near{background:#6b4b00}.appr.close{background:#3f6b12}.appr.ideal{background:#11803f}.appr.over{background:#a3161b}
@@ -247,6 +255,7 @@ footer.credit b{color:var(--ink)}
   <div class="pad wrap">
     <div class="brand"><div><h1>Track <span>Pro</span></h1><small>Tus pasadas y las de tus amigos</small></div><a href="#tramos" class="mut small" style="color:var(--yel)">● Grabar</a></div>
     <div id="liveBar"></div>
+    <div id="homeSugs"></div>
     <div id="homeFeed"></div>
   </div>
 </section>
@@ -313,10 +322,18 @@ footer.credit b{color:var(--ink)}
       <button type="submit">Buscar</button>
     </form>
     <div class="list" id="found"></div>
+    <div id="sugWrap" hidden><h3 style="margin:20px 0 10px">Personas que quizá conozcas</h3><div class="sugs" id="sugs"></div></div>
     <h3 style="margin:20px 0 10px">Solicitudes</h3>
     <div class="list" id="reqs"></div>
     <h3 style="margin:20px 0 10px">Mis amigos</h3>
     <div class="list" id="friends"></div>
+    <div class="row" style="margin:26px 0 8px;align-items:center"><h3 class="grow" style="margin:0">Grupos</h3><button type="button" id="gNew">+ Crear grupo</button></div>
+    <p class="small mut" style="margin:0 0 10px">Únete a un grupo (tu marca, tu ciudad, tu parche) y agrega a los pilotos que encuentres ahí.</p>
+    <form class="row" id="gFind" style="margin:0 0 10px">
+      <input class="grow" id="gQ" placeholder="Buscar grupo, ej. Kove, Medellín" aria-label="Buscar grupo" autocomplete="off" style="width:auto">
+      <button type="submit" class="sec">Buscar</button>
+    </form>
+    <div class="list" id="groups"></div>
   </div>
 </section>
 
@@ -713,7 +730,7 @@ async function openProfile(uid){
 
 /* ===== Amigos ===== */
 async function renderFriends(){
-  if(!needAuth('reqs'))return;renderActivity();
+  if(!needAuth('reqs'))return;renderActivity();renderSugs();renderGroups();
   const {data}=await sb.from('friendships').select('id,status,requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model,avatar_url,moto_url)');
   const all=data||[];
   const inc=all.filter(f=>f.status==='pending'&&f.addressee===me.id);
@@ -734,6 +751,84 @@ document.addEventListener('click',async e=>{
   if(b.dataset.acc){await sb.from('friendships').update({status:'accepted'}).eq('id',b.dataset.acc);toast('¡Ahora son amigos!');renderFriends()}
   if(b.dataset.del){await sb.from('friendships').delete().eq('id',b.dataset.del);renderFriends()}
 });
+
+/* ===== Sugerencias de amistad (misma moto/carro, grupos y amigos en común) ===== */
+let sugCache=null;
+async function loadSugs(force){if(!sb||!me||me.offline||!navigator.onLine)return [];
+  if(sugCache&&!force)return sugCache;const {data,error}=await sb.rpc('friend_suggestions',{lim:20});
+  const hide=ls.get('tp.sugHide',[]);sugCache=error?[]:(data||[]).filter(x=>!hide.includes(x.id));return sugCache}
+function sugWhy(x){const car=x.vehicle_type==='carro';
+  if(x.same_model)return (car?'Tiene tu mismo carro':'Tiene tu misma moto');
+  if(x.same_brand)return (car?'También maneja ':'También anda en ')+esc(x.moto_brand);
+  if(x.common_groups)return 'En '+esc(x.group_name||'tu grupo')+(x.common_groups>1?' y '+(x.common_groups-1)+' más':'');
+  return x.common_friends+' amigo'+(x.common_friends===1?'':'s')+' en común'}
+const sugCard=x=>{const n=x.name||x.username;return '<div class="sug" data-prof="'+esc(x.id)+'"><button type="button" class="x" data-shide="'+esc(x.id)+'" aria-label="Ocultar sugerencia">✕</button>'+av(n,64,x.avatar_url)+
+  '<div class="nm">'+esc(n)+'</div><div class="mo">'+esc(motoTxt(x))+'</div><div class="why">'+sugWhy(x)+(x.same_model||x.same_brand?(x.common_friends?' · '+x.common_friends+' en común':''):'')+'</div>'+
+  '<button type="button" data-sadd="'+esc(x.id)+'">Agregar</button></div>'};
+async function sugClick(e){const h=e.target.closest('[data-shide]');
+  if(h){const L=ls.get('tp.sugHide',[]);L.push(h.dataset.shide);ls.set('tp.sugHide',L.slice(-300));sugCache=(sugCache||[]).filter(x=>x.id!==h.dataset.shide);h.closest('.sug').remove();paintSugs();return}
+  const a=e.target.closest('[data-sadd]');
+  if(a){a.disabled=true;const {error}=await sb.from('friendships').insert({requester:me.id,addressee:a.dataset.sadd});
+    toast(error?(error.code==='23505'?'Ya existe una solicitud con esa persona':'No se pudo enviar'):'Solicitud enviada');
+    a.textContent='Enviada';sugCache=(sugCache||[]).filter(x=>x.id!==a.dataset.sadd);setTimeout(()=>{paintSugs();if(location.hash==='#amigos')renderFriends()},900);return}
+  const p=e.target.closest('[data-prof]');if(p)openProfile(p.dataset.prof)}
+function paintSugs(){const L=sugCache||[];
+  if($('sugs')){$('sugWrap').hidden=!L.length;$('sugs').innerHTML=L.map(sugCard).join('')}
+  const same=L.filter(x=>x.same_model||x.same_brand),hs=$('homeSugs');
+  if(hs)hs.innerHTML=same.length&&!ls.get('tp.sugHomeOff',0)?'<div class="row" style="align-items:center;margin:4px 0 8px"><h3 class="grow" style="margin:0">'+(profile?.vehicle_type==='carro'?'Pilotos con tu mismo carro':'Pilotos con tu misma moto')+'</h3><a href="#amigos" class="small" style="color:var(--yel)">Ver todos</a></div><div class="sugs">'+same.slice(0,10).map(sugCard).join('')+'</div>':''}
+async function renderSugs(force=true){await loadSugs(force);paintSugs();
+  const ids=(sugCache||[]).map(x=>x.id);if(location.hash==='#amigos')ls.set('tp.sugSeen',ids)}
+$('sugs').onclick=sugClick;$('homeSugs').onclick=sugClick;
+function sugNew(){const seen=ls.get('tp.sugSeen',[]);return (sugCache||[]).some(x=>(x.same_model||x.common_groups)&&!seen.includes(x.id))}
+
+/* ===== Grupos ===== */
+let grpCache=[];
+const gav=(g,size)=>okUrl(g.photo_url)?'<img class="gav" src="'+esc(g.photo_url)+'" alt="" loading="lazy"'+(size?' style="width:'+size+'px;height:'+size+'px"':'')+'>':'<span class="gav" style="background:hsl('+hue(g.name)+' 80% 62%)'+(size?';width:'+size+'px;height:'+size+'px;font-size:'+(size/2)+'px':'')+'">'+esc((g.name||'?').trim().charAt(0).toUpperCase())+'</span>';
+async function renderGroups(q){if(!sb||!me)return;const box=$('groups');if(me.offline||!navigator.onLine){box.innerHTML='<div class="empty">Sin conexión.</div>';return}
+  const {data,error}=await sb.rpc('groups_list',{q:q||null,lim:40});
+  if(error){box.innerHTML='<div class="empty">No se pudieron cargar los grupos.</div>';return}
+  grpCache=data||[];
+  box.innerHTML=grpCache.length?grpCache.map((g,i)=>'<div class="li tap" data-grp="'+i+'">'+gav(g)+'<div class="grow" style="min-width:0"><div class="nm">'+esc(g.name)+(g.is_member?' <span class="badge" style="background:var(--yel);color:#111">Miembro</span>':'')+'</div><div class="sub">'+g.members+' miembro'+(g.members===1?'':'s')+(g.friends_in?' · '+g.friends_in+' amigo'+(g.friends_in===1?'':'s')+' tuyo'+(g.friends_in===1?'':'s'):'')+(g.description?' · '+esc(g.description):'')+'</div></div><span class="mut">›</span></div>').join('')
+   :'<div class="empty">'+(q?'No hay grupos con ese nombre. Créalo tú con “+ Crear grupo”.':'Todavía no hay grupos. Crea el primero, por ejemplo “Kove Colombia” o “Rodadas Bogotá”.')+'</div>'}
+$('gFind').onsubmit=e=>{e.preventDefault();if(!needAuth('groups'))return;renderGroups($('gQ').value.trim())};
+$('groups').onclick=e=>{const el=e.target.closest('[data-grp]');if(el)openGroup(grpCache[+el.dataset.grp])};
+$('gNew').onclick=()=>{if(!needAuth('groups'))return;
+  $('shT').textContent='Crear grupo';
+  $('shBody').innerHTML='<form id="gForm" style="display:grid;gap:12px"><label>Nombre del grupo<input id="gName" maxlength="40" required placeholder="Ej. Kove Colombia, Moteros de Chía"></label>'+
+    '<label>Descripción (opcional)<input id="gDesc" maxlength="200" placeholder="De qué se trata, ciudad, tipo de rodadas"></label>'+
+    '<p class="small mut" style="margin:0">El grupo es abierto: cualquier piloto con cuenta lo encuentra, entra y ve quiénes están para agregarlos de amigos.</p>'+
+    '<button type="submit">Crear y entrar</button></form>';
+  $('shBody').onclick=null;$('sheet').className='on';$('gName').focus();
+  $('gForm').onsubmit=async ev=>{ev.preventDefault();const name=$('gName').value.trim().replace(/\s+/g,' '),description=$('gDesc').value.trim()||null;
+    if(name.length<3){toast('El nombre necesita al menos 3 letras');return}
+    const {data,error}=await sb.from('groups').insert({name,description,created_by:me.id}).select('id').single();
+    if(error){toast(error.code==='23505'?'Ya existe un grupo con ese nombre: búscalo y únete':'No se pudo crear el grupo');return}
+    toast('¡Grupo creado!');await renderGroups();const g=grpCache.find(x=>x.id===data.id);if(g)openGroup(g);else $('sheet').className=''}};
+async function openGroup(g){if(!g)return;
+  const {data,error}=await sb.rpc('group_people',{gid:g.id});if(error){toast('No se pudo abrir el grupo');return}
+  const P=data||[],isMem=P.some(p=>p.rel==='yo'),mine=g.created_by===me.id||isAdmin(),todo=P.filter(p=>p.rel==='nada');
+  const btn=p=>p.rel==='yo'?'<span class="small mut">Tú</span>':p.rel==='amigo'?'<span class="small mut">Amigo ✓</span>':p.rel==='enviada'?'<span class="small mut">Enviada</span>':p.rel==='recibida'?'<button type="button" data-gacc="'+esc(p.id)+'">Aceptar</button>':'<button type="button" data-gadd="'+esc(p.id)+'">Agregar</button>';
+  $('shT').textContent=g.name;
+  $('shBody').innerHTML='<div class="row" style="margin:6px 0 12px;align-items:center">'+gav(g,64)+'<div class="grow"><div class="nm" style="font-size:20px">'+esc(g.name)+'</div><div class="mut">'+P.length+' miembro'+(P.length===1?'':'s')+'</div></div></div>'+
+    (g.description?'<p style="margin:0 0 12px">'+esc(g.description)+'</p>':'')+
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px">'+(isMem?'<button type="button" class="ghost" data-gleave="1">Salir del grupo</button>':'<button type="button" data-gjoin="1" style="flex:1">Unirme al grupo</button>')+
+      (todo.length>1?'<button type="button" class="sec" data-gall="1" style="flex:1">Agregar a todos ('+todo.length+')</button>':'')+'</div>'+
+    '<h3 style="margin:6px 0 8px">Miembros</h3><div class="list">'+P.map(p=>{const n=p.name||p.username||'Piloto';return '<div class="li tap" data-prof="'+esc(p.id)+'">'+av(n,0,p.avatar_url)+'<div class="grow" style="min-width:0"><div class="nm">'+esc(n)+'</div><div class="sub">@'+esc(p.username||'')+' · '+esc(motoTxt(p))+'</div></div>'+thumb(p.moto_url)+btn(p)+'</div>'}).join('')+'</div>'+
+    (mine?'<button type="button" class="ghost" data-gdel="1" style="width:100%;margin-top:18px;color:#ff5a5a;border-color:#ff5a5a55">Borrar grupo</button>':'');
+  $('sheet').className='on';$('sheet').querySelector('.sh').scrollTop=0;
+  const sendReq=async id=>{const {error}=await sb.from('friendships').insert({requester:me.id,addressee:id});return !error||error.code==='23505'};
+  $('shBody').onclick=async e=>{const b=e.target.closest('button');
+    if(b){b.disabled=true;
+      if(b.dataset.gjoin){const {error}=await sb.from('group_members').insert({group_id:g.id,user_id:me.id});toast(error&&error.code!=='23505'?'No se pudo entrar':'¡Ya estás en '+g.name+'!');sugCache=null}
+      else if(b.dataset.gleave){await sb.from('group_members').delete().eq('group_id',g.id).eq('user_id',me.id);toast('Saliste del grupo');sugCache=null}
+      else if(b.dataset.gadd){const ok=await sendReq(b.dataset.gadd);toast(ok?'Solicitud enviada':'No se pudo enviar')}
+      else if(b.dataset.gacc){await sb.from('friendships').update({status:'accepted'}).eq('requester',b.dataset.gacc).eq('addressee',me.id);toast('¡Ahora son amigos!')}
+      else if(b.dataset.gall){let n=0;for(const p of todo)if(await sendReq(p.id))n++;toast(n+' solicitud'+(n===1?'':'es')+' enviada'+(n===1?'':'s'))}
+      else if(b.dataset.gdel){if(!b.dataset.sure){b.dataset.sure=1;b.disabled=false;b.textContent='Toca otra vez para borrar el grupo';return}
+        const {error}=await sb.from('groups').delete().eq('id',g.id);if(error){toast('No se pudo borrar');b.disabled=false;return}
+        $('sheet').className='';toast('Grupo borrado');renderGroups();return}
+      await renderGroups();const ng=grpCache.find(x=>x.id===g.id)||g;openGroup(ng);if(location.hash==='#amigos')renderFriends();return}
+    const pf=e.target.closest('[data-prof]');if(pf){if(pf.dataset.prof===me.id){$('sheet').className='';location.hash='perfil'}else openProfile(pf.dataset.prof)}}}
 
 /* ===== Perfil y moto ===== */
 const CAT=t=>t==='carro'?(window.CARROS||{}):MOTOS;
@@ -784,7 +879,8 @@ function renderPerfil(){
     const row={id:me.id,name:$('pName').value.trim(),username:$('pUser').value.trim().toLowerCase(),vehicle_type:vt,moto_brand:b||null,moto_model:m||null};
     const {error}=await sb.from('profiles').upsert(row);
     if(error){toast(error.code==='23505'?'Ese usuario ya está tomado':'No se pudo guardar');return}
-    profile={...profile,...row};ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard()};
+    profile={...profile,...row};ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard();
+    if(row.moto_brand){await loadSugs(true);paintSugs();const n=(sugCache||[]).filter(x=>x.same_model).length;if(n)setTimeout(()=>toast(n+' piloto'+(n===1?' tiene':'s tienen')+' tu mism'+(vt==='carro'?'o carro':'a moto')+': míralos en Amigos'),1600)}};
   $('tutB').onclick=showTutorial;$('vidB').onclick=()=>playTuts();$('newSeg2').onclick=segForm;
   tramosDe(me.id).then(x=>{if($('misTramos'))$('misTramos').innerHTML=x});
   $('misTramos').onclick=e=>{const sg=e.target.closest('[data-segd]');if(sg)openSegment(sg.dataset.segd)};
@@ -1027,11 +1123,11 @@ async function onSession(session,username){
   return ok;
 }
 /* ===== Privacidad (Ley 1581 de 2012) ===== */
-const PRIV_V='2026-12-14';let privOk=false;
+const PRIV_V='2026-12-15';let privOk=false;
 const needPriv=()=>!!(me&&!me.offline&&profile&&profile.id===me.id&&profile.privacy_version!==PRIV_V);
 function openConsent(done){
   $('onbAuth').innerHTML='<div class="auth"><h2>Tus datos, bajo tu control</h2><p class="mut" style="margin:0">Actualizamos la política de privacidad de Track Pro. Para seguir usando la app necesitamos tu autorización.</p>'+
-   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto se ven en el ranking.</li><li>El administrador queda como tu amigo y ve la ciudad aproximada y el tipo de celular desde donde creaste la cuenta.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
+   '<ul class="small" style="margin:0;padding-left:18px;line-height:1.5;color:#e9e9ea"><li>Guardamos tu correo, usuario, moto, fotos y tus pasadas con su recorrido GPS.</li><li>Tu tiempo, nombre, foto y moto se ven en el ranking.</li><li>Los grupos son abiertos: quien tenga cuenta ve en qué grupos estás. Te sugerimos como amigo a quien tenga tu misma moto o carro, comparta un grupo contigo o tenga amigos en común.</li><li>El administrador queda como tu amigo y ve la ciudad aproximada y el tipo de celular desde donde creaste la cuenta.</li><li>Tú decides si tus recorridos los ven todos los pilotos o solo tus amigos.</li><li>Las fotos se suben sin la ubicación de la cámara.</li><li>Puedes borrar tu cuenta y todo lo tuyo cuando quieras desde Perfil.</li></ul>'+
    '<a class="plink" href="privacidad.html" target="_blank" rel="noopener">Leer la política completa</a>'+
    '<label class="chk"><input type="checkbox" id="cPriv"><span>Acepto la política de privacidad y autorizo el tratamiento de mis datos (Ley 1581 de 2012).</span></label>'+
    '<button id="cOk">Aceptar y continuar</button><button class="ghost" id="cNo">No acepto · cerrar sesión</button>'+
@@ -1189,6 +1285,7 @@ function recUI(){const r=document.querySelector('#tabs a.rec');if(r)r.classList.
   const lb=$('liveBar');if(lb)lb.innerHTML=phase==='run'?'<a class="livebar" href="#correr">● Pasada en curso en '+esc(active?.name||'')+' · volver al cronómetro</a>':phase==='armed'?'<a class="livebar" style="background:#2fd47a;color:#0b0c0e" href="#correr">GPS activo esperando la salida · ver</a>':''}
 let homeCache=[],homePh={};
 async function renderHome(){recUI();
+  if(sb&&me&&!me.offline&&navigator.onLine)loadSugs(false).then(paintSugs);else if($('homeSugs'))$('homeSugs').innerHTML='';
   if(!sb||!me){$('homeFeed').innerHTML='<div class="empty">Crea tu cuenta para ver las pasadas de tus amigos.</div>';return}
   if(me.offline||!navigator.onLine){$('homeFeed').innerHTML='<div class="empty">Sin conexión. El feed se carga cuando vuelva la señal; puedes grabar igual con el botón ● de abajo.</div>';return}
   const {data,error}=await sb.from('runs').select(RUNCOLS+',profiles!runs_user_id_fkey(username,name,avatar_url)').order('created_at',{ascending:false}).limit(30);
@@ -1229,10 +1326,10 @@ async function loadSocial(r){const box=$('socBox');if(!box||!r.id||!me||me.offli
 let actCache=[];
 async function checkActivity(){if(!sb||!me||me.offline)return;const {data}=await sb.rpc('my_activity');actCache=data||[];
   const seen=ls.get('tp.actSeen','');const nw=actCache.length&&actCache[0].created_at>seen;
-  const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.toggle('new',!!nw&&location.hash!=='#amigos');return actCache}
+  await loadSugs(true);paintSugs();const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.toggle('new',(!!nw||sugNew())&&location.hash!=='#amigos');return actCache}
 async function renderActivity(){const a=await checkActivity()||[];$('actWrap').hidden=!a.length;
   $('act').innerHTML=a.slice(0,15).map(x=>{const n=x.name||x.username||'Piloto';return '<div class="li tap" data-run="'+x.run_id+'">'+av(n,0,x.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+(x.kind==='like'?' le dio ♥ a tu ':' comentó tu ')+fmt(x.run_sec)+'</div><div class="sub">'+(x.body?'“'+esc(x.body)+'” · ':'')+ago(x.created_at)+'</div></div></div>'}).join('');
-  if(a.length)ls.set('tp.actSeen',a[0].created_at);const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.remove('new')}
+  if(a.length)ls.set('tp.actSeen',a[0].created_at);ls.set('tp.sugSeen',(sugCache||[]).map(x=>x.id));const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.remove('new')}
 $('act').onclick=e=>{const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
 setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 

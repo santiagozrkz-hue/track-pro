@@ -1,4 +1,4 @@
-/* Catálogo de motos: marca -> referencias. La Kove 450 RR va destacada al inicio del selector. */
+/* Catálogo de motos: marca -> referencias (orden alfabético en el selector). */
 window.MOTOS = {
   "Kove": ["450 RR","450 Rally","450 Rally Pro","800X","800X Pro","500X","321R","321RR","321X","250X","Sport 450"],
   "AKT": ["NKD 125","Special 110","Flex 125","Dynamic Pro 125","CR4 125","CR4 162","CR5 180","TT 125","TT DS 150","TTR 200","TTX 180","RTX 150","Jet 5 150","Jet 4","Dynamic RS 125","EVO NE 110","AK 200 DS","XM 200","650 Twin"],

@@ -460,6 +460,7 @@ body.ecoOn *,body.ecoOn *::before,body.ecoOn *::after{animation:none!important;t
 body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* Semáforo de piques en la vista horizontal: se enciende al acercarte a la salida */
 #tele.armed .tspd b,#tele.go .tspd b{font-size:clamp(60px,30vh,220px)}
+#tele .tspd b{transition:font-size .5s ease}
 #tele .tseg,#tele .tref{z-index:1;background:#0c0c0cd9;padding:3px 6px;margin:-3px -6px;border-radius:8px;width:max-content;max-width:calc(100% - 12px)}
 #tele .ttree{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:1vh}
 #tele.armed .ttree,#tele.go .ttree{display:flex}
@@ -474,7 +475,13 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 #tele .ttree .rd.on i{background:#ff3b30;box-shadow:0 0 22px #ff3b30,0 0 0 3px #0d0d0d}
 #tele .ttree b{font-family:Michroma,Inter,sans-serif;font-weight:400;font-size:clamp(11px,3.4vh,16px);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
 #tele .ttree b em{font-style:normal;color:var(--yel)}
-#tele.go .ttree b{color:#3ddc84}
+#tele.go .ttree b{visibility:hidden}
+#tele .ttree{transition:opacity .5s ease}
+#tele.go.fade .ttree{opacity:0}
+#tele.clkin .tclk{animation:tpClkIn .5s ease both}
+@keyframes tpClkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.ecoOn #tele .ttree{transition:opacity .5s ease!important}
+body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
 </style>
 </head>
 <body>
@@ -857,7 +864,7 @@ function finishCheck(fix,acc,sp){
   if(fin.n&&fin.n.d<=300&&d>fin.n.d+150&&progress>.8)return -fin.n.t;  // negativo = llegada aproximada
   return null;
 }
-function setPhase(p,msg){phase=p;setTimeout(recUI,0);$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg;if(p==='run'&&teleOn){teleShowSec=null;teleMax=0;teleBuzz=0;teleLast=null;$('tele').classList.remove('fin');goUntil=Date.now()+3000;setTimeout(teleTree,3100)}teleState();teleTree()}
+function setPhase(p,msg){phase=p;setTimeout(recUI,0);$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg;if(p==='run'&&teleOn){teleShowSec=null;teleMax=0;teleBuzz=0;teleLast=null;$('tele').classList.remove('fin');teleGo()}teleState();teleTree()}
 function warn(m){$('warn').style.display=m?'block':'none';$('warn').textContent=m||''}
 /* Puerta por aproximación máxima: dentro del radio busca la lectura más cercana; el cruce es su instante. */
 /* aux: distancia a la meta al entrar a la puerta; sirve para saber el sentido de marcha */
@@ -2390,9 +2397,13 @@ function teleFix(fix,sp){
 }
 /* Semáforo: blancas a 300 y 200 m, ámbar a 200, 60 y 25 m (mismos puntos del aviso de salida), verde al arrancar, rojo si te pasaste */
 let goUntil=0;
+/* Al cruzar la salida: verde 0,6 s, el semáforo se difumina en 0,5 s y aparece el cronómetro */
+function teleGo(){const el=$('tele');goUntil=Date.now()+1100;el.classList.remove('armed','fade','clkin');el.classList.add('go');setTree(7,'');
+  setTimeout(()=>el.classList.add('fade'),600);
+  setTimeout(()=>{el.classList.remove('go','fade');el.classList.add('clkin');setTimeout(()=>el.classList.remove('clkin'),600)},1100)}
 function teleTree(){const el=$('tele');if(!teleOn)return;
-  if(phase==='run'&&Date.now()<goUntil){el.classList.add('go');el.classList.remove('armed');setTree(7,'¡Ya! <em>Cronometrando</em>');return}
-  el.classList.remove('go');
+  if(phase==='run'&&Date.now()<goUntil)return;
+  el.classList.remove('go','fade');
   const a=apInfo;if(phase!=='armed'||!a||a.dS>300&&a.st!=='over'){el.classList.remove('armed');return}
   el.classList.add('armed');
   if(a.st==='over'){setTree(-1,'Te pasaste · devuélvete');return}

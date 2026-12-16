@@ -119,6 +119,10 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{text-align:center;color:var(--mut);padding:24px 8px}
+.nfC{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:var(--bg3);color:var(--mut);font-size:12px;font-weight:700;vertical-align:1px}.nfC[hidden]{display:none}.nfC.hot{background:var(--yel,#ff6b1a);color:#000}
+.li.nf{align-items:flex-start;transition:opacity .2s,transform .2s}.li.nf.out{opacity:0;transform:translateX(40px)}.li.nf .nm,.li.nf .sub{font-weight:400;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}#nfAll{min-height:36px;padding:6px 14px;font-size:14px;display:inline-flex;align-items:center;gap:6px}.li.nf .nm b{font-weight:700}
+.nfI{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bg3);color:var(--yel,#ff6b1a)}
+.nfX{flex:none;background:transparent;color:var(--mut);min-height:36px;width:36px;padding:0;display:grid;place-items:center}.nfX:hover{color:var(--ink)}
 .seg{display:flex;background:var(--bg2);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
 .seg button{flex:1;background:transparent;color:var(--mut);min-height:40px}
 .seg button.on{background:var(--bg3);color:var(--ink)}
@@ -516,13 +520,14 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 #tele .tw b.up{color:#ff5a4f}#tele .tw b.dn{color:#3ddc84}
 #tele .trow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 #tele .trow:empty{display:none}
-#tele .trow .tw{position:relative;background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;overflow:hidden}
-#tele .trow .tw .tl{display:block}
-#tele .trow .tw b{display:flex;align-items:baseline;gap:4px;font-size:clamp(18px,5.5vh,32px);letter-spacing:-.02em;line-height:1.1}
+#tele .trow .tw{position:relative;background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;overflow:hidden;container-type:inline-size}
+#tele .trow .tw .tl{display:block;overflow:hidden;text-overflow:ellipsis;font-size:clamp(7.5px,6.4cqw,9.5px);letter-spacing:.16em}
+#tele .trow .tw b{display:flex;align-items:baseline;gap:4px;font-size:min(clamp(18px,5.5vh,32px),calc(100cqw / (var(--ch,3) * .62)));letter-spacing:-.02em;line-height:1.1}
+#tele .trow .tlean b{font-size:min(clamp(18px,5.5vh,32px),calc((100cqw - 34px) / 2.6))}#tele .trow .tlean .tl,#tele .trow .tlean small{padding-right:32px}
 #tele .tw b em{font-style:normal;font-size:.42em;color:var(--mut);letter-spacing:.1em;margin-left:.15em}
 #tele .trow .tw b em{font-size:.55em}
 #tele .tw small#tLeanM{display:block;font-size:9px;letter-spacing:.06em;text-transform:none;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#tele .tslot .tw small#tLeanM{font-size:clamp(10px,5cqh,15px);letter-spacing:.04em}
+#tele .tslot .tw small#tLeanM{font-size:max(10px,min(5cqh,6.5cqw,15px));letter-spacing:.02em;white-space:normal;text-align:center;padding:0 6px}
 #tele .tlean{cursor:pointer}
 #tele .lnb{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1px solid var(--line)}
 #tele .lnb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff2a}
@@ -534,9 +539,10 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 #tele .tslot .tlean b{display:flex;flex-direction:column;align-items:center;font-size:min(calc((100cqh - 70px)*.62),calc(100cqw / (3.1 * .6)))}
 #tele .tslot .tlean b em{font-size:max(10px,.2em);letter-spacing:.32em;margin:.25em 0 0;color:var(--yel)}
 #tele.armed .ttree i,#tele.go .ttree i{width:min(30px,6.6vh);height:min(30px,6.6vh)}#tele.armed .ttree .st i,#tele.go .ttree .st i{width:min(18px,4vh);height:min(18px,4vh)}#tele .ttree{gap:4px}
-#tele .tlean.need b,#tele .tlean.err b{font-size:clamp(13px,3.6vh,20px)!important;letter-spacing:0!important}
+#tele .tlean.need b,#tele .tlean.err b,#tele .tlean.cal b{font-size:max(12px,min(3.6vh,calc((100cqw - 34px) / 7),20px))!important;letter-spacing:0!important;white-space:normal!important;line-height:1.1!important}
+#tele .tlean.cal b{color:#3ddc84}
 #tele .tlean.need b{color:var(--yel)}#tele .tlean.err b{color:#ff5a4f}
-#tele .tslot .tlean.need b,#tele .tslot .tlean.err b{font-size:clamp(16px,9cqh,30px)!important}
+#tele .tslot .tlean.need b,#tele .tslot .tlean.err b,#tele .tslot .tlean.cal b{font-size:max(14px,min(8cqh,9cqw,30px))!important;text-align:center;padding:0 6px;display:block!important}
 #tele .ttree{grid-area:b;align-self:center;justify-self:center}
 #tele.armed #tS2,#tele.go #tS2{visibility:hidden}
 #tele.armed .tbig.no2 .ttree,#tele.go .tbig.no2 .ttree{grid-area:b}
@@ -786,7 +792,11 @@ play:'<path d="M7 4l13 8-13 8z"/>',
 clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
 check:'<path d="M5 12l5 5 9-10"/>',
 start:'<circle cx="12" cy="12" r="5"/>',
-flag:'<path d="M5 21V4M5 4h13l-2 4 2 4H5"/>'};
+flag:'<path d="M5 21V4M5 4h13l-2 4 2 4H5"/>',
+bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const I=(n,st)=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+ICO[n]+'</svg>';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1400,7 +1410,7 @@ function renderPerfil(){
   if(!sb){box.innerHTML='<h2>Perfil</h2><p class="mut">No se pudo cargar la conexión con el servidor.</p>';return}
   if(!me){box.innerHTML='<h2>Perfil</h2><p class="mut">Crea tu cuenta o entra para guardar tus tiempos y agregar amigos.</p><button id="openOnb" style="width:100%">Crear cuenta o entrar</button><button class="ghost" id="tutB" style="width:100%;margin-top:10px">Cómo evitar que el celular se bloquee</button><button class="ghost" id="vidB" style="width:100%;margin-top:10px">Ver videos tutoriales</button>';$('openOnb').onclick=openOnb;$('tutB').onclick=showTutorial;$('vidB').onclick=()=>playTuts();return}
   const p=garNew?{...(profile||{}),vehicle_type:'moto',moto_brand:null,moto_model:null,vehicle_stage:null,vehicle_mods:[],vehicle_mods_note:null,moto_url:null}:(profile||{});
-  box.innerHTML='<div class="phero"><label class="upl pring" title="Cambiar foto de perfil">'+av(p.name||p.username||'?',88,p.avatar_url)+'<span class="cam">+</span><input type="file" id="avFile" accept="image/*" aria-label="Subir foto de perfil"></label>'+'<h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut small">@'+esc(p.username||'')+(p.moto_brand?' · '+esc(motoTxt(p)):'')+'</div><div class="pkpi" id="pKpi"><div><b>–</b>Pasadas</div><div><b>–</b>Km</div><div><b>–</b>Tramos</div></div></div>'+
+  box.innerHTML='<div class="seg" id="pTabs" role="tablist"><button type="button" data-pt="perfil" role="tab">Mi perfil</button><button type="button" data-pt="notif" role="tab">Notificaciones<span class="nfC" id="nfC" hidden></span></button></div><div id="pNotif" hidden></div><div id="pMain"><div class="phero"><label class="upl pring" title="Cambiar foto de perfil">'+av(p.name||p.username||'?',88,p.avatar_url)+'<span class="cam">+</span><input type="file" id="avFile" accept="image/*" aria-label="Subir foto de perfil"></label>'+'<h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut small">@'+esc(p.username||'')+(p.moto_brand?' · '+esc(motoTxt(p)):'')+'</div><div class="pkpi" id="pKpi"><div><b>–</b>Pasadas</div><div><b>–</b>Km</div><div><b>–</b>Tramos</div></div></div>'+
    '<form id="pf" style="display:grid;gap:12px">'+
    '<label>Nombre<input id="pName" maxlength="40" value="'+esc(p.name||'')+'"></label>'+
    '<label>Usuario (así te encuentran tus amigos)<input id="pUser" maxlength="20" pattern="[a-z0-9_.]{3,20}" value="'+esc(p.username||'')+'" autocapitalize="none"></label>'+
@@ -1427,7 +1437,8 @@ function renderPerfil(){
    '<p class="small mut" style="margin:8px 0 0">Tu tiempo, moto y foto siguen en el ranking. Puedes cambiarlo en cada pasada.</p>'+
    '<a class="plink small" href="privacidad.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">Política de privacidad</a>'+(p.privacy_accepted_at?'<span class="small mut"> · aceptada el '+new Date(p.privacy_accepted_at).toLocaleDateString('es-CO')+'</span>':'')+'</div>'+
    '<button class="danger" id="delAcc" style="margin-top:12px;width:100%">Borrar mi cuenta</button>'+
-   (isAdmin()?'<div id="adminBox" style="margin-top:26px"></div>':'');
+   (isAdmin()?'<div id="adminBox" style="margin-top:26px"></div>':'')+'</div>';
+  $('pTabs').onclick=e=>{const b=e.target.closest('[data-pt]');if(b)setPTab(b.dataset.pt)};setPTab(pTab);
   $('pVis').onchange=async e=>{const v=e.target.value;const {error}=await sb.from('profiles').update({track_visibility:v}).eq('id',me.id);
     if(error){toast('No se pudo guardar');return}profile={...profile,track_visibility:v};ls.set('tp.profile',profile);toast(v==='friends'?'Tus recorridos ahora solo los ven tus amigos':'Tus recorridos los ven todos los pilotos')};
   $('delAcc').onclick=deleteAccount;
@@ -1729,7 +1740,7 @@ async function onSession(session,username){
     data=row}
   profile=data;
   if(privOk&&profile.privacy_version!==PRIV_V){const {error:pe2}=await sb.rpc('accept_privacy',{ver:PRIV_V});if(!pe2)profile={...profile,privacy_version:PRIV_V,privacy_accepted_at:new Date().toISOString()}}
-  privOk=false;ls.set('tp.profile',profile);renderMotoCard();loadGarage().then(()=>{renderMotoCard();loadDocs(true)});await sync();renderMine();checkActivity();
+  privOk=false;ls.set('tp.profile',profile);renderMotoCard();loadGarage().then(()=>{renderMotoCard();loadDocs(true)});await sync();renderMine();nfBuild();
   if(needPriv()&&!$('onb').classList.contains('on'))openConsent();
   return ok;
 }
@@ -2171,6 +2182,46 @@ async function renderActivity(){const a=await checkActivity()||[];$('actWrap').h
   if(a.length)ls.set('tp.actSeen',a[0].created_at);ls.set('tp.sugSeen',(sugCache||[]).map(x=>x.id));const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.remove('new')}
 $('act').onclick=e=>{const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
 setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
+
+/* ===== Notificaciones (pestaña en Perfil) ===== */
+let pTab='perfil',nfList=[],nfGone=null,nfDb=true;
+const nfLocal=()=>{const o=ls.get('tp.nfGone',null);return o&&o.u===me.id?o.k:[]};
+async function nfLoadGone(){if(nfGone&&nfGone.u===me.id)return nfGone.s;const s=new Set(nfLocal());
+  if(sb&&!me.offline&&navigator.onLine){const {data,error}=await sb.from('notif_dismissed').select('key').limit(2000);if(error)nfDb=false;else{nfDb=true;(data||[]).forEach(x=>s.add(x.key))}}
+  nfGone={u:me.id,s};return s}
+function nfSaveLocal(){ls.set('tp.nfGone',{u:me.id,k:[...nfGone.s].slice(-2000)})}
+async function nfDismiss(keys){if(!keys.length)return;keys.forEach(k=>nfGone.s.add(k));nfSaveLocal();
+  if(nfDb&&sb&&navigator.onLine){const {error}=await sb.from('notif_dismissed').upsert(keys.map(k=>({key:k})),{onConflict:'user_id,key',ignoreDuplicates:true});if(error)nfDb=false}}
+async function nfBuild(){if(!sb||!me||me.offline)return [];const out=[];
+  const [act,fr]=await Promise.all([checkActivity(),sb.from('friendships').select('id,created_at,req:profiles!friendships_requester_fkey(id,username,name,avatar_url)').eq('addressee',me.id).eq('status','pending')]);
+  (act||[]).forEach(x=>{const n=x.name||x.username||'Piloto';out.push({key:(x.kind==='like'?'l:':'c:')+x.run_id+':'+x.user_id+':'+x.created_at,at:x.created_at,ic:x.kind==='like'?'heart':'chat',who:n,av:x.avatar_url,run:x.run_id,
+    t:'<b>'+esc(n)+'</b>'+(x.kind==='like'?' le dio like a tu pasada de ':' comentó tu pasada de ')+fmt(x.run_sec),sub:x.body?'“'+esc(x.body)+'”':''})});
+  ((fr&&fr.data)||[]).forEach(f=>{const p=f.req||{},n=p.name||p.username||'Piloto';out.push({key:'f:'+f.id,at:f.created_at,ic:'user',who:n,av:p.avatar_url,prof:p.id,acc:f.id,t:'<b>'+esc(n)+'</b> te envió una solicitud de amistad',sub:p.username?'@'+esc(p.username):''})});
+  try{await loadDocs();docsAlerts().forEach(it=>{const l=docLvl(it),d=dLeft(it.due);out.push({key:'d:'+it.n+':'+it.due+':'+l,at:new Date().toISOString(),ic:'doc',docs:1,
+    t:'<b>'+esc(it.n)+'</b> '+(d<0?'está vencido':d===0?'vence hoy':'vence en '+d+' día'+(d>1?'s':'')),sub:'Papeles y vencimientos',fixed:1})})}catch(e){}
+  const gone=await nfLoadGone();nfList=out.filter(x=>!gone.has(x.key)).sort((a,b)=>(b.fixed||0)-(a.fixed||0)||(b.at>a.at?1:-1));nfPaintCount();return nfList}
+function nfPaintCount(){const seen=ls.get('tp.nfSeen','');const nw=nfList.filter(x=>x.at>seen&&!x.fixed).length,c=$('nfC');
+  if(c){c.hidden=!nfList.length;c.textContent=nfList.length>99?'99+':nfList.length;c.classList.toggle('hot',nw>0)}
+  const t=document.querySelector('#tabs a[data-v="perfil"]');if(t)t.classList.toggle('new',nw>0&&!(location.hash==='#perfil'&&pTab==='notif'))}
+function nfRow(x){return '<div class="li nf'+(x.run||x.prof||x.docs?' tap':'')+'" data-k="'+esc(x.key)+'">'+(x.av!==undefined?av(x.who,0,x.av):'<span class="nfI">'+I(x.ic)+'</span>')+
+  '<div class="grow"><div class="nm">'+x.t+'</div><div class="sub">'+(x.sub?x.sub+' · ':'')+(x.fixed?'Se quita sola al renovarlo':ago(x.at))+'</div>'+
+  (x.acc?'<div class="row" style="gap:8px;margin-top:8px"><button type="button" data-nacc="'+x.acc+'">Aceptar</button><button type="button" class="sec" data-nrej="'+x.acc+'">Rechazar</button></div>':'')+'</div>'+
+  '<button type="button" class="nfX" data-ndel="'+esc(x.key)+'" aria-label="Eliminar notificación">'+I('x')+'</button></div>'}
+async function renderNotif(){const box=$('pNotif');if(!box)return;
+  if(!nfList.length)box.innerHTML='<div class="empty">Cargando…</div>';await nfBuild();if(pTab!=='notif')return;
+  box.innerHTML=nfList.length?'<div class="row" style="justify-content:space-between;margin:4px 0 10px"><span class="small mut">'+nfList.length+' notificaci'+(nfList.length>1?'ones':'ón')+'</span><button type="button" class="ghost small" id="nfAll">'+I('trash')+' Borrar todas</button></div><div class="list" id="nfL">'+nfList.map(nfRow).join('')+'</div>'+(nfDb?'':'<p class="small mut" style="margin-top:12px">Las notificaciones que borres se quitan en este teléfono.</p>')
+    :'<div class="empty">'+I('bell','width:30px;height:30px;opacity:.5')+'<br>No tienes notificaciones.<br><span class="small">Aquí verás likes, comentarios, solicitudes de amistad y papeles por vencer.</span></div>';
+  if(nfList.length)ls.set('tp.nfSeen',nfList.reduce((m,x)=>x.at>m&&!x.fixed?x.at:m,ls.get('tp.nfSeen','')));nfPaintCount();
+  const all=$('nfAll');if(all)all.onclick=async()=>{const k=nfList.map(x=>x.key);nfList=[];await nfDismiss(k);toast('Notificaciones borradas');renderNotif()}}
+document.addEventListener('click',async e=>{const box=$('pNotif');if(!box||!box.contains(e.target))return;
+  const del=e.target.closest('[data-ndel]');if(del){const k=del.dataset.ndel,row=del.closest('.nf');if(row){row.classList.add('out');setTimeout(()=>row.remove(),220)}nfList=nfList.filter(x=>x.key!==k);await nfDismiss([k]);setTimeout(renderNotif,260);return}
+  const a=e.target.closest('[data-nacc]');if(a){a.disabled=true;await sb.from('friendships').update({status:'accepted'}).eq('id',a.dataset.nacc);toast('Ahora son amigos');renderNotif();return}
+  const r=e.target.closest('[data-nrej]');if(r){r.disabled=true;await sb.from('friendships').delete().eq('id',r.dataset.nrej);renderNotif();return}
+  const row=e.target.closest('.nf');if(!row||e.target.closest('button'))return;const x=nfList.find(y=>y.key===row.dataset.k);if(!x)return;
+  if(x.run)openRun(x.run);else if(x.prof)openProfile(x.prof);else if(x.docs){setPTab('perfil');setTimeout(()=>{const d=$('docsBox');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
+function setPTab(t){pTab=t==='notif'?'notif':'perfil';const tb=$('pTabs');if(!tb)return;[...tb.children].forEach(b=>{b.classList.toggle('on',b.dataset.pt===pTab);b.setAttribute('aria-selected',b.dataset.pt===pTab)});
+  $('pMain').hidden=pTab!=='perfil';$('pNotif').hidden=pTab!=='notif';if(pTab==='notif')renderNotif();else nfBuild()}
+setInterval(()=>{if(me&&navigator.onLine&&!document.hidden)nfBuild()},120000);
 
 /* ===== Preparar para usar sin señal ===== */
 const TILE_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',TILE_ATTR='Imágenes © Esri, Maxar, Earthstar Geographics';
@@ -2630,14 +2681,14 @@ $('obdBtn').onclick=obdConnect;obdUI();
    y el sesgo del giroscopio. En marcha el ángulo sale de integrar el giro alrededor del eje de la moto (giroscopio),
    corregido despacio hacia atan(v·ω/g) (física de la curva: velocidad × giro), porque en una curva el acelerómetro solo
    "ve" la moto derecha. Detenido se corrige con el acelerómetro. Positivo = derecha. */
-const LEAN={disp:0,on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
+const LEAN={disp:0,rs:0,corr:0,flip:ls.get('tp.leanFlip',1)===-1?-1:1,on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
 const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vnorm=a=>{const n=Math.hypot(a[0],a[1],a[2])||1;return a.map(x=>x/n)},
   vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 let leanListen=false,leanRaf=0,leanTs=0,leanTxtV='',leanTxtM='';
 /* Dibujo fluido: cada cuadro de pantalla (60/s; 30/s en ultra ahorro) la aguja y los grados se acercan suave al valor medido.
    Solo es la animación: la lectura de los sensores sigue igual. */
 function leanLoop(ts){if(!teleOn||LEAN.st!=='ok'){leanRaf=0;return}leanRaf=requestAnimationFrame(leanLoop);
-  const dt=leanTs?Math.min(.1,(ts-leanTs)/1000):0;if(ECO&&dt<.03)return;leanTs=ts;
+  if(!leanTs){leanTs=ts;return}const dt=Math.min(.1,(ts-leanTs)/1000);if(ECO&&dt<.03)return;leanTs=ts;
   LEAN.disp+=(LEAN.ang-LEAN.disp)*(1-Math.exp(-dt/.09));leanDraw()}
 function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
   const now=performance.now(),dt=LEAN.t?Math.min(.1,(now-LEAN.t)/1000):0;LEAN.t=now;
@@ -2647,8 +2698,16 @@ function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)r
   const c=LEAN.cal;if(!c||!dt)return;
   const D=180/Math.PI,v=(LEAN.v||0)/3.6,accL=Math.atan2(-vdot(A,c.r),vdot(A,c.u))*D;
   if(W){const w=W.map((x,i)=>(x-c.b[i])/D),yu=vdot(w,c.u),yr=vdot(w,c.r);
-    LEAN.ang+=vdot(w,c.f)*D*dt;
-    const ref=v>3?Math.atan(-v*Math.sign(yu)*Math.hypot(yu,yr)/9.81)*D:accL;
+    const roll=vdot(w,c.f)*D;LEAN.ang+=roll*dt;
+    /* Algunos celulares (iPhone) entregan la gravedad con el signo contrario. Se detecta solo: al entrar o salir de una
+       curva, el giro del giroscopio y el cambio de la curva (velocidad × giro) deben ir al mismo lado; si van al revés
+       se invierte y se guarda en tp.leanFlip. */
+    let ref=accL;
+    if(v>3){const raw=Math.atan(-v*Math.sign(yu)*Math.hypot(yu,yr)/9.81)*D,prev=LEAN.rs;LEAN.rs+=(raw-LEAN.rs)*Math.min(1,dt/.25);
+      const dr=(LEAN.rs-prev)/dt;
+      if(v>8&&Math.abs(roll)>8&&Math.abs(dr)>8){LEAN.corr=Math.max(-1,Math.min(1,LEAN.corr+Math.sign(roll*LEAN.flip*dr)*dt));
+        if(LEAN.corr<-.4){LEAN.flip=-LEAN.flip;LEAN.corr=0;ls.set('tp.leanFlip',LEAN.flip);LEAN.maxL=LEAN.maxR=0}}
+      ref=LEAN.flip*raw}else LEAN.rs=0;
     LEAN.ang+=(ref-LEAN.ang)*Math.min(1,dt/(v>3?1.2:.5));
   }else LEAN.ang+=(accL-LEAN.ang)*Math.min(1,dt/.3);
   LEAN.ang=Math.max(-70,Math.min(70,LEAN.ang));

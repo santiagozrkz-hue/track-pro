@@ -520,13 +520,14 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 #tele .tw b.up{color:#ff5a4f}#tele .tw b.dn{color:#3ddc84}
 #tele .trow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 #tele .trow:empty{display:none}
-#tele .trow .tw{position:relative;background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;overflow:hidden}
-#tele .trow .tw .tl{display:block}
-#tele .trow .tw b{display:flex;align-items:baseline;gap:4px;font-size:clamp(18px,5.5vh,32px);letter-spacing:-.02em;line-height:1.1}
+#tele .trow .tw{position:relative;background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;overflow:hidden;container-type:inline-size}
+#tele .trow .tw .tl{display:block;overflow:hidden;text-overflow:ellipsis;font-size:clamp(7.5px,6.4cqw,9.5px);letter-spacing:.16em}
+#tele .trow .tw b{display:flex;align-items:baseline;gap:4px;font-size:min(clamp(18px,5.5vh,32px),calc(100cqw / (var(--ch,3) * .62)));letter-spacing:-.02em;line-height:1.1}
+#tele .trow .tlean b{font-size:min(clamp(18px,5.5vh,32px),calc((100cqw - 34px) / 2.6))}#tele .trow .tlean .tl,#tele .trow .tlean small{padding-right:32px}
 #tele .tw b em{font-style:normal;font-size:.42em;color:var(--mut);letter-spacing:.1em;margin-left:.15em}
 #tele .trow .tw b em{font-size:.55em}
 #tele .tw small#tLeanM{display:block;font-size:9px;letter-spacing:.06em;text-transform:none;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#tele .tslot .tw small#tLeanM{font-size:clamp(10px,5cqh,15px);letter-spacing:.04em}
+#tele .tslot .tw small#tLeanM{font-size:max(10px,min(5cqh,6.5cqw,15px));letter-spacing:.02em;white-space:normal;text-align:center;padding:0 6px}
 #tele .tlean{cursor:pointer}
 #tele .lnb{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1px solid var(--line)}
 #tele .lnb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff2a}
@@ -538,9 +539,10 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 #tele .tslot .tlean b{display:flex;flex-direction:column;align-items:center;font-size:min(calc((100cqh - 70px)*.62),calc(100cqw / (3.1 * .6)))}
 #tele .tslot .tlean b em{font-size:max(10px,.2em);letter-spacing:.32em;margin:.25em 0 0;color:var(--yel)}
 #tele.armed .ttree i,#tele.go .ttree i{width:min(30px,6.6vh);height:min(30px,6.6vh)}#tele.armed .ttree .st i,#tele.go .ttree .st i{width:min(18px,4vh);height:min(18px,4vh)}#tele .ttree{gap:4px}
-#tele .tlean.need b,#tele .tlean.err b{font-size:clamp(13px,3.6vh,20px)!important;letter-spacing:0!important}
+#tele .tlean.need b,#tele .tlean.err b,#tele .tlean.cal b{font-size:max(12px,min(3.6vh,calc((100cqw - 34px) / 7),20px))!important;letter-spacing:0!important;white-space:normal!important;line-height:1.1!important}
+#tele .tlean.cal b{color:#3ddc84}
 #tele .tlean.need b{color:var(--yel)}#tele .tlean.err b{color:#ff5a4f}
-#tele .tslot .tlean.need b,#tele .tslot .tlean.err b{font-size:clamp(16px,9cqh,30px)!important}
+#tele .tslot .tlean.need b,#tele .tslot .tlean.err b,#tele .tslot .tlean.cal b{font-size:max(14px,min(8cqh,9cqw,30px))!important;text-align:center;padding:0 6px;display:block!important}
 #tele .ttree{grid-area:b;align-self:center;justify-self:center}
 #tele.armed #tS2,#tele.go #tS2{visibility:hidden}
 #tele.armed .tbig.no2 .ttree,#tele.go .tbig.no2 .ttree{grid-area:b}

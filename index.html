@@ -1662,7 +1662,7 @@ function playTuts(done){
   const close=()=>{cancelAnimationFrame(raf);v.pause();v.removeAttribute('src');v.load();box.className='';ls.set('tp.vidsDone',1);if(done)done()};
   const go=n=>{if(n<0)n=0;if(n>=L.length){close();return}i=n;bars.forEach((b,k)=>b.style.width=k<i?'100%':'0');
     $('tvN').textContent=(i+1)+' de '+L.length+' · '+L[i][1];$('tvNext').textContent=i===L.length-1?'Empezar a rodar':'Siguiente ›';$('tvPrev').disabled=!i;
-    v.src='tut/'+L[i][0]+'.mp4?v=carbono';v.play().catch(()=>{})};
+    v.src='tut/'+L[i][0]+'.mp4?v=safari26';v.play().catch(()=>{})};
   v.onended=()=>go(i+1);v.onerror=()=>{if(!navigator.onLine){toast('Los videos necesitan señal');close()}};
   v.onclick=e=>{const r=v.getBoundingClientRect();go(e.clientX-r.left<r.width/3?i-1:i+1)};
   $('tvNext').onclick=()=>go(i+1);$('tvPrev').onclick=()=>go(i-1);$('tvSkip').onclick=close;

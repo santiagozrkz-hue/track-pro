@@ -1,12 +1,12 @@
 {
-  "build": 11,
-  "version": "1.0.11",
+  "build": 12,
+  "version": "1.0.12",
   "fecha": "16 dic 2026",
   "novedades": [
+    "Video tutorial de iPhone actualizado al nuevo Safari",
     "Ángulo de inclinación de la moto y recuadros grandes a tu gusto en la vista horizontal",
     "Conecta un adaptador OBD2 Bluetooth: RPM, marcha, velocidad real y luces de cambio",
     "Vista horizontal con telemetría en vivo, semáforo en la salida y zoom en las curvas",
-    "Ultra ahorro de batería",
-    "Mapas sin conexión por ruta"
+    "Ultra ahorro de batería"
   ]
 }

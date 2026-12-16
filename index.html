@@ -410,17 +410,6 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tele .tst #tState{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tele .tst .tarr{margin-right:auto}
 #tele .tst button{padding:7px 14px;font-size:12px;letter-spacing:.06em;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
-#tele .tmain{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;min-height:0}
-#tele .tspd{display:flex;align-items:flex-end;gap:12px;line-height:.8}
-#tele .tspd b{font-weight:300;font-size:clamp(80px,46vh,340px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-#tele .tspd{position:relative}#tele .tclk{position:relative}
-#tele .tspd span{position:absolute;left:100%;bottom:0;padding-left:12px;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel);margin-bottom:.9vh}
-#tele .tclk{display:flex;align-items:flex-end;justify-content:center;gap:12px;font-weight:300;font-size:clamp(44px,23vh,170px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:.95;margin-top:1vh}
-#tele .tclk small{position:absolute;left:100%;bottom:1.2vh;padding-left:12px;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--mut);}
-#tele .trow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tele .trow div{background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
-#tele .trow b{display:block;font-weight:300;font-size:clamp(18px,5.5vh,32px);letter-spacing:-.02em;color:var(--ink);text-transform:none;font-variant-numeric:tabular-nums;line-height:1.1}
-#tele .trow b.up{color:#ff5a4f}#tele .trow b.dn{color:#3ddc84}
 #tele .tbar{height:6px;border-radius:9px;background:#1c1c1c;overflow:hidden;position:relative}
 #tele .tbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ff6b1a,var(--yel));border-radius:9px;transition:width .4s}
 #tele .tarr{padding:6px 14px;border-radius:999px;font-family:Michroma,Inter,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:var(--yel);color:#111;box-shadow:0 6px 30px #0009;white-space:nowrap}
@@ -437,9 +426,6 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tele .trot{display:none}
 @media (orientation:portrait){
   #tele{grid-template-columns:1fr;grid-template-rows:minmax(0,36fr) minmax(0,64fr)}
-  #tele .tclk{font-size:clamp(36px,17vw,96px)}
-  #tele .tspd b{font-size:clamp(56px,36vw,200px)}
-  #tele .trow b{font-size:clamp(18px,6vw,30px)}
   #tele .trot{display:block;font-size:12px;color:var(--mut);text-align:center}
 }
 .telebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:-6px 0 18px;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
@@ -460,13 +446,9 @@ body.ecoOn #tele .teco{display:inline-block}
 body.ecoOn *,body.ecoOn *::before,body.ecoOn *::after{animation:none!important;transition:none!important}
 body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* Semáforo de piques en la vista horizontal: se enciende al acercarte a la salida */
-#tele.armed .tspd b,#tele.go .tspd b{font-size:clamp(60px,30vh,220px)}
-#tele .tspd b{transition:font-size .5s ease}
-#tele.fin .tspd b{font-size:clamp(50px,26vh,200px)}#tele.fin .trpm{display:none!important}#tele.fin .tgear b{font-size:clamp(30px,15vh,110px)}#tele.fin .tclk{font-size:clamp(40px,18vh,140px)}
 #tele .tseg,#tele .tref{z-index:1;background:#0c0c0cd9;padding:3px 6px;margin:-3px -6px;border-radius:8px;width:max-content;max-width:calc(100% - 12px)}
 #tele .ttree{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:1vh}
 #tele.armed .ttree,#tele.go .ttree{display:flex}
-#tele.armed .tclk,#tele.go .tclk{display:none}
 #tele .ttree .lt{display:flex;gap:12px;padding:10px 14px;border-radius:16px;background:repeating-linear-gradient(45deg,#181818 0 3px,#111 3px 6px);border:1px solid #ffffff1c;box-shadow:0 14px 40px #000c}
 #tele .ttree .c{display:flex;flex-direction:column;gap:8px}
 #tele .ttree i{display:block;width:min(34px,8vh);height:min(34px,8vh);border-radius:50%;background:#1b1b1b;box-shadow:inset 0 3px 6px #000,0 0 0 3px #0d0d0d,0 0 0 4px #ffffff10}
@@ -480,10 +462,10 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 #tele.go .ttree b{visibility:hidden}
 #tele .ttree{transition:opacity .5s ease}
 #tele.go.fade .ttree{opacity:0}
-#tele.clkin .tclk{animation:tpClkIn .5s ease both}
+#tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both}
 @keyframes tpClkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 body.ecoOn #tele .ttree{transition:opacity .5s ease!important}
-body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
+body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!important}
 /* ===== OBD2 Bluetooth ===== */
 #obdCard{display:block}
 #obdCard .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#obdCard .row .grow{min-width:220px}#obdBtn{flex:1 0 auto}
@@ -493,7 +475,7 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
 #obdLive div{background:#0c0c0c;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--mut)}
 #obdLive b{display:block;font-weight:300;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
 #tele .tgear,#tele .trpm{display:none}
-#tele.obd .tgear{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-right:18px;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:var(--carb);align-self:stretch}
+#tele.obd .tgear{grid-area:g;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:var(--carb)}
 #tele .tgear b{font-weight:500;font-size:clamp(40px,22vh,150px);line-height:1;color:var(--yel);font-variant-numeric:tabular-nums}
 #tele .tgear span{font-family:Michroma,Inter,sans-serif;font-size:9px;letter-spacing:.22em;color:var(--mut);margin-top:4px}
 #tele.obd .trpm{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin-bottom:1vh}
@@ -504,25 +486,73 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
 @keyframes tpShift{50%{opacity:.25}}
 #tele .trpm b{font-weight:300;font-size:clamp(16px,5vh,28px);font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
 #tele .trpm small{font-family:Michroma,Inter,sans-serif;font-size:9px;letter-spacing:.2em;color:var(--mut)}
-#tele.obd .tspd b{font-size:clamp(70px,38vh,280px)}
-#tele.obd .tspdw{display:flex;align-items:center}
 /* ===== Ángulo de inclinación (moto) ===== */
 #leanBox.on{border-color:#3ddc84}
-#tele .tlean{display:none!important}
-#tele.lean .trow{grid-template-columns:repeat(4,minmax(0,1fr))}
-#tele.lean .tlean{display:block!important;position:relative;cursor:pointer;overflow:hidden}
-#tele .tlean b{display:flex!important;align-items:baseline;gap:4px}
-#tele .tlean b em{font-style:normal;font-size:.55em;color:var(--mut);letter-spacing:.08em}
-#tele .tlean small{display:block;font-size:9px;letter-spacing:.06em;text-transform:none;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tele .tlean .lnb{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1px solid var(--line)}
-#tele .tlean .lnb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff2a}
-#tele .tlean .lnb i{position:absolute;left:50%;bottom:50%;width:3px;height:12px;margin-left:-1.5px;border-radius:2px;background:var(--yel);transform-origin:50% 100%;transition:transform .12s linear}
 #tele .tlean.need{border-color:var(--yel)}
-#tele .tlean.need b{color:var(--yel);font-size:clamp(13px,3.6vh,20px)}
 #tele .tlean.cal b{color:#3ddc84}
-#tele .tlean.err b{color:#ff5a4f;font-size:clamp(12px,3.2vh,18px)}
 #tele .tlean.need{animation:tpls2 1s ease-in-out infinite alternate}
 @keyframes tpls2{to{box-shadow:0 0 0 4px #ffd60a22}}
+
+/* ===== Recuadros: 3 grandes configurables (Stock: velocidad, cronómetro debajo, inclinación a la derecha) y el resto abajo ===== */
+#tele .tmain{flex:1;display:flex;flex-direction:column;min-height:0;gap:6px}
+#tele .tbig{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"g a c" "g b c";gap:8px}
+#tele .tbig.no3{grid-template-columns:auto minmax(0,1fr) 0;column-gap:0}#tele .tbig.no3 #tS3{display:none}
+#tele .tbig.no2 #tS1{grid-row:1/3}#tele .tbig.no2 #tS2{display:none}
+#tele .tbig.no1 #tS2{grid-row:1/3}#tele .tbig.no1 #tS1{display:none}
+#tele #tS1{grid-area:a}#tele #tS2{grid-area:b}#tele #tS3{grid-area:c}
+#tele.obd .tbig{grid-template-columns:auto minmax(0,1.55fr) minmax(0,1fr)}
+#tele .tslot{container-type:size;min-width:0;min-height:0;position:relative}
+#tele #tS3{border-left:1px solid var(--line)}
+#tele .tslot .tw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-transform:uppercase}
+#tele .tw .tl{font-family:Michroma,Inter,sans-serif;font-size:9.5px;letter-spacing:.2em;color:var(--mut);white-space:nowrap;text-transform:uppercase}
+#tele .tslot .tw .tl{font-size:10px;letter-spacing:.24em}
+#tele .tw b{font-weight:300;font-variant-numeric:tabular-nums;color:var(--ink);text-transform:none;white-space:nowrap}
+#tele .tslot .tw b{line-height:.84;letter-spacing:-.045em;font-size:min(calc((100cqh - 34px)*1.18),calc(100cqw / (var(--ch,3) * .6)))}
+#tele .tw[data-m="spd"]{--ch:3}#tele .tw[data-m="clk"]{--ch:6}#tele .tw[data-m="lean"]{--ch:3.3}#tele .tw[data-m="fin"]{--ch:6.3}#tele .tw[data-m="dlt"]{--ch:6.3}#tele .tw[data-m="max"]{--ch:3}
+#tele .tw .tu{font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel)}
+#tele .trow .tw .tu{display:none}
+#tele .tw b.up{color:#ff5a4f}#tele .tw b.dn{color:#3ddc84}
+#tele .trow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#tele .trow:empty{display:none}
+#tele .trow .tw{position:relative;background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;overflow:hidden}
+#tele .trow .tw .tl{display:block}
+#tele .trow .tw b{display:flex;align-items:baseline;gap:4px;font-size:clamp(18px,5.5vh,32px);letter-spacing:-.02em;line-height:1.1}
+#tele .tw b em{font-style:normal;font-size:.42em;color:var(--mut);letter-spacing:.1em;margin-left:.15em}
+#tele .trow .tw b em{font-size:.55em}
+#tele .tw small#tLeanM{display:block;font-size:9px;letter-spacing:.06em;text-transform:none;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#tele .tslot .tw small#tLeanM{font-size:clamp(10px,5cqh,15px);letter-spacing:.04em}
+#tele .tlean{cursor:pointer}
+#tele .lnb{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1px solid var(--line)}
+#tele .lnb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff2a}
+#tele .lnb i{position:absolute;left:50%;bottom:50%;width:3px;height:44%;margin-left:-1.5px;border-radius:2px;background:var(--yel);transform-origin:50% 100%;transition:transform .12s linear}
+#tele .tslot .tlean .lnb{position:relative;right:auto;top:auto;margin:2px 0 4px;order:-1;width:min(30cqh,50cqw);height:min(30cqh,50cqw);border-width:1.5px}
+#tele .tslot .tlean .lnb i{width:max(3px,2.4cqh);margin-left:calc(max(3px,2.4cqh) / -2)}
+#tele .tslot .tlean .tl{order:-2}
+#tele .tslot .tw{border-radius:18px}#tele .tslot .tlean.need{border:1px solid var(--yel)}
+#tele .tslot .tlean b{display:flex;flex-direction:column;align-items:center;font-size:min(calc((100cqh - 70px)*.62),calc(100cqw / (3.1 * .6)))}
+#tele .tslot .tlean b em{font-size:max(10px,.2em);letter-spacing:.32em;margin:.25em 0 0;color:var(--yel)}
+#tele.armed .ttree i,#tele.go .ttree i{width:min(30px,6.6vh);height:min(30px,6.6vh)}#tele.armed .ttree .st i,#tele.go .ttree .st i{width:min(18px,4vh);height:min(18px,4vh)}#tele .ttree{gap:4px}
+#tele .tlean.need b,#tele .tlean.err b{font-size:clamp(13px,3.6vh,20px)!important;letter-spacing:0!important}
+#tele .tlean.need b{color:var(--yel)}#tele .tlean.err b{color:#ff5a4f}
+#tele .tslot .tlean.need b,#tele .tslot .tlean.err b{font-size:clamp(16px,9cqh,30px)!important}
+#tele .ttree{grid-area:b;align-self:center;justify-self:center}
+#tele.armed #tS2,#tele.go #tS2{visibility:hidden}
+#tele.armed .tbig.no2 .ttree,#tele.go .tbig.no2 .ttree{grid-area:b}
+#tStash{display:none}
+#tele .tst .tcfgb{padding:7px 12px}
+#tCfg{position:absolute;inset:0;z-index:5;background:#070707f2;display:flex;align-items:center;justify-content:center;padding:14px}
+#tCfg[hidden]{display:none}
+#tCfg .bx{width:min(760px,100%);max-height:100%;overflow:auto;background:var(--carb);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+#tCfg h3{margin:0 0 2px;font-family:Michroma,Inter,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:400}
+#tCfg p{margin:0 0 10px;font-size:12.5px;color:var(--mut)}
+#tCfg .rw{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+#tCfg .rw>span{font-size:12px;color:var(--mut);line-height:1.25}#tCfg .rw>span b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+#tCfg .ch{display:flex;flex-wrap:wrap;gap:6px}
+#tCfg .ch button{min-height:0;padding:7px 11px;font-size:12.5px;border-radius:999px;background:#141414;color:var(--ink);border:1px solid var(--line)}
+#tCfg .ch button.on{background:var(--yel);border-color:var(--yel);color:#111;font-weight:600}
+#tCfg .ft{display:flex;gap:8px;margin-top:12px}#tCfg .ft button{flex:1;min-height:42px}
+#tCfg .ft .ghost{background:#141414;color:var(--ink);border:1px solid var(--line)}
+@media (orientation:portrait){#tele .tbig{grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr)}#tCfg .rw{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -691,19 +721,31 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
 <div id="tele" hidden>
   <div class="tmap"><svg id="tSvg" aria-label="Mapa del tramo"></svg><div class="tseg" id="tSeg"></div><div class="tref" id="tRef"></div></div>
   <div class="tdat">
-    <div class="tst"><span class="dot" id="tDot"></span><div class="tarr" id="tArr" hidden></div><span id="tState">En espera</span><span class="teco">AHORRO</span><button type="button" id="tX">Salir</button></div>
+    <div class="tst"><span class="dot" id="tDot"></span><div class="tarr" id="tArr" hidden></div><span id="tState">En espera</span><span class="teco">AHORRO</span><button type="button" class="tcfgb" id="tCfgB">Pantalla</button><button type="button" id="tX">Salir</button></div>
     <div class="tmain">
       <div class="trpm" id="tRpm"><div class="sg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="tRpmN">–</b><small>RPM</small></div>
-      <div class="tspdw"><div class="tgear"><b id="tGearN">N</b><span>MARCHA</span></div><div class="tspd"><b id="tV">0</b><span>KM/H</span></div></div>
-      <div class="tclk"><small>TIEMPO</small><span id="tClk">0:00.0</span></div>
-      <div class="ttree" id="tTree" aria-live="polite"><div class="lt"><div class="c st"><i></i><i></i></div><div class="c st"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c gr"><i></i><i></i></div><div class="c rd"><i></i><i></i></div></div><b id="tTreeT">Salida</b></div>
+      <div class="tbig" id="tBig">
+        <div class="tgear"><b id="tGearN">N</b><span>MARCHA</span></div>
+        <div class="tslot" id="tS1"></div><div class="tslot" id="tS2"></div><div class="tslot" id="tS3"></div>
+        <div class="ttree" id="tTree" aria-live="polite"><div class="lt"><div class="c st"><i></i><i></i></div><div class="c st"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c gr"><i></i><i></i></div><div class="c rd"><i></i><i></i></div></div><b id="tTreeT">Salida</b></div>
+      </div>
     </div>
-    <div class="trow"><div><span id="tFL">A la meta</span><b id="tF">–</b></div><div><span id="tDL">Vs récord</span><b id="tD">–</b></div><div>Máxima<b id="tMax">–</b></div><div class="tlean" id="tLean" role="button" aria-label="Inclinación: toca para calibrar"><span>Inclinación</span><b id="tLeanV">–</b><small id="tLeanM">Toca para calibrar</small><span class="lnb"><i id="tLeanI"></i></span></div></div>
+    <div class="trow" id="tRow"></div>
+    <div id="tStash">
+      <div class="tw" data-m="spd"><span class="tl">Velocidad</span><b id="tV">0</b><small class="tu">KM/H</small></div>
+      <div class="tw" data-m="clk"><span class="tl">Tiempo</span><b id="tClk">0:00.0</b></div>
+      <div class="tw tlean" data-m="lean" id="tLean" role="button" aria-label="Inclinación: toca para calibrar"><span class="tl">Inclinación</span><b id="tLeanV">–</b><small id="tLeanM">Toca para calibrar</small><span class="lnb"><i id="tLeanI"></i></span></div>
+      <div class="tw" data-m="fin"><span class="tl" id="tFL">A la meta</span><b id="tF">–</b></div>
+      <div class="tw" data-m="dlt"><span class="tl" id="tDL">Vs récord</span><b id="tD">–</b></div>
+      <div class="tw" data-m="max"><span class="tl">Máxima</span><b id="tMax">–</b><small class="tu">KM/H</small></div>
+    </div>
     <div class="tbar"><i id="tP"></i></div>
     <div class="tfin"><button type="button" id="tRes">Ver resultado</button></div>
     <div class="trot">Gira el teléfono en horizontal para verla más grande</div>
     <div class="tcr">Desarrollada por Santiago Sanabria Idarraga</div>
   </div>
+  <div id="tCfg" hidden><div class="bx"><h3>Recuadros grandes</h3><p>Elige qué ves en grande. Lo que no esté arriba queda en los recuadros pequeños de abajo.</p><div id="tCfgR"></div>
+    <div class="ft"><button type="button" class="ghost" id="tCfgStock">Restaurar Stock</button><button type="button" id="tCfgOk">Listo</button></div></div></div>
 </div>
 <nav class="tabs" id="tabs">
   <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="8" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/></svg>Feed</a>
@@ -2610,9 +2652,28 @@ async function leanCalibrate(){if(LEAN.st==='cal')return;if(!(await leanPerm()))
   if(Math.hypot(...zz)<.35)return fail('Celular acostado');/* la pantalla debe mirar al piloto, no al cielo */
   const f=vnorm(zz.map(x=>-x)),r=vcross(f,u);
   LEAN.cal={u,f,r,b};LEAN.ang=0;LEAN.maxL=LEAN.maxR=0;LEAN.st='ok';LEAN.t=0;leanShow();if(navigator.vibrate)navigator.vibrate(80)}
-function leanUI(){$('leanChk').checked=LEAN.on;$('leanBox').classList.toggle('on',LEAN.on);$('tele').classList.toggle('lean',LEAN.on)}
+function leanUI(){$('leanChk').checked=LEAN.on;$('leanBox').classList.toggle('on',LEAN.on);$('tele').classList.toggle('lean',LEAN.on);teleLayout()}
 $('leanChk').onchange=async()=>{LEAN.on=$('leanChk').checked;ls.set('tp.lean',LEAN.on?1:0);leanUI();if(LEAN.on)await leanPerm();else leanSensors(false)};
-$('tLean').onclick=leanCalibrate;leanUI();
+$('tLean').onclick=leanCalibrate;
+/* Recuadros grandes: 3 configurables por el piloto (tp.teleLay). Stock: velocidad, cronómetro debajo, inclinación a la derecha */
+const TW_ALL=['spd','clk','lean','fin','dlt','max'],TW_N={spd:'Velocidad',clk:'Cronómetro',lean:'Inclinación',fin:'A la meta',dlt:'Vs récord',max:'Máxima'},TW_STOCK=['spd','clk','lean'];
+let teleLay=(a=>Array.isArray(a)&&a.length===3?a:TW_STOCK.slice())(ls.get('tp.teleLay',null));
+function teleLayout(){const av=m=>m&&(m!=='lean'||LEAN.on),w=m=>document.querySelector('#tele .tw[data-m="'+m+'"]'),st=$('tStash');
+  TW_ALL.forEach(m=>st.appendChild(w(m)));
+  const big=teleLay.map(m=>av(m)?m:null);
+  ['tS1','tS2','tS3'].forEach((id,i)=>{if(big[i])$(id).appendChild(w(big[i]))});
+  TW_ALL.filter(m=>av(m)&&!big.includes(m)).forEach(m=>$('tRow').appendChild(w(m)));
+  const g=$('tBig');['no1','no2','no3'].forEach((c,i)=>g.classList.toggle(c,!big[i]))}
+function teleCfg(){const R=$('tCfgR'),names=['Grande principal','Grande abajo','Grande a la derecha'],hint=['Arriba a la izquierda','Debajo del principal','Al lado derecho'];
+  R.innerHTML=names.map((n,i)=>'<div class="rw"><span><b>'+n+'</b>'+hint[i]+'</span><div class="ch">'+TW_ALL.concat(i?['']:[]).map(m=>'<button type="button" data-i="'+i+'" data-m="'+m+'" class="'+((teleLay[i]||'')===m?'on':'')+'">'+(m?TW_N[m]:'Vacío')+'</button>').join('')+'</div></div>').join('');
+  R.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i,m=b.dataset.m||null,j=m?teleLay.indexOf(m):-1;
+    if(j>=0&&j!==i)teleLay[j]=teleLay[i];teleLay[i]=m;
+    if(m==='lean'&&!LEAN.on){LEAN.on=true;ls.set('tp.lean',1);leanUI();await leanPerm();LEAN.cal=null;LEAN.st='need'}
+    ls.set('tp.teleLay',teleLay);teleLayout();leanShow();teleCfg()})}
+$('tCfgB').onclick=()=>{teleCfg();$('tCfg').hidden=false};
+$('tCfgOk').onclick=()=>{$('tCfg').hidden=true};
+$('tCfgStock').onclick=()=>{teleLay=TW_STOCK.slice();ls.set('tp.teleLay',teleLay);teleLayout();leanShow();teleCfg()};
+leanUI();
 $('teleIc').outerHTML=I('map');
 function route(){
   const v=(location.hash||'#inicio').slice(1);const ok=['inicio','correr','tramos','ranking','amigos','perfil'].includes(v)?v:'inicio';

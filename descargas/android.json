@@ -1,11 +1,11 @@
 {
-  "build": 5,
-  "version": "1.0.5",
-  "fecha": "15 dic 2026",
+  "build": 6,
+  "version": "1.0.6",
+  "fecha": "16 dic 2026",
   "novedades": [
-    "Mi garaje: agrega varios vehículos (carro y moto, o varias motos)",
-    "Elige con cuál vas antes de grabar; la pasada queda con ese vehículo",
-    "Papeles y vencimientos por cada vehículo, con avisos de todos en el Feed",
-    "Botones para consultar el impuesto y el RUNT con tu placa"
+    "Ruedita de vigencia por cada papel: verde y llena cuando está al día, roja y vacía cuando se vence",
+    "Sube tus papeles en PDF o varias fotos (frente y reverso)",
+    "Ver mis papeles sin internet: quedan guardados en el celular",
+    "Arreglado: el botón Guardar papeles no guardaba"
   ]
 }

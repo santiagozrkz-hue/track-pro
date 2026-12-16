@@ -131,6 +131,7 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .danger{background:transparent;border:1px solid var(--red);color:var(--red)}
 .dbg{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}.dbg.ok{background:#12351f;color:#6df0a2}.dbg.na{background:var(--bg3);color:var(--mut)}.dbg.warn{background:#3a2f08;color:#ffd84a}.dbg.hot{background:#4a1f0c;color:#ff9a6b}.dbg.bad{background:#4a0f14;color:#ff7b85}
 .gar{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}.gv{display:grid;gap:2px;justify-items:center;text-align:center;background:var(--bg2);border:1.5px solid var(--line);color:var(--ink);padding:10px 8px;border-radius:14px;font-weight:600}.gv.on{border-color:var(--yel);background:#2a2508}.gv img{width:100%;height:64px;object-fit:cover;border-radius:10px}.gv .gi{height:64px;display:grid;place-items:center;width:100%}.gv .gi svg{max-height:60px}.gv .gn{font-size:14px;line-height:1.2}.gv .gs{font-size:12px;color:var(--mut)}.gv.on .gs{color:var(--yel)}.gv.add{border-style:dashed}
+.dring{flex:none;width:48px;height:48px}
 .cBtn{display:block;text-align:center;background:var(--bg3);border-radius:12px;padding:11px;font-weight:700;color:var(--ink);text-decoration:none}
 .dAlert{display:block;background:linear-gradient(90deg,#4a0f14,#2a1a10);border:1.5px solid #ff3b3b66;border-radius:16px;padding:12px 14px;margin-bottom:14px;color:var(--ink);text-decoration:none}
 .warn{background:#3a2a10;color:#ffd98a;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
@@ -1367,26 +1368,35 @@ function taxInfo(D){
 }
 function docItems(D){
   if(!D)return [];const L=[],moto=!isCarro(D),pub=D.service==='publico';
-  L.push({k:'soat',n:'SOAT',due:D.soat_until,tip:D.soat_until?'Se renueva cada año. Puedes comprarlo antes y arranca cuando vence el actual.':'Escribe hasta cuándo va tu SOAT.',fine:'Sin SOAT: multa de 30 salarios diarios e inmovilización.'});
+  L.push({k:'soat',n:'SOAT',per:365,due:D.soat_until,tip:D.soat_until?'Se renueva cada año. Puedes comprarlo antes y arranca cuando vence el actual.':'Escribe hasta cuándo va tu SOAT.',fine:'Sin SOAT: multa de 30 salarios diarios e inmovilización.'});
   let rd=D.rtm_until,tip='';
   if(!rd&&D.matricula){const n=(moto||pub)?2:5;rd=dAddY(D.matricula,n);
     tip=dLeft(rd)>0?(moto?'Tu moto':'Tu carro')+' es nuev'+(moto?'a':'o')+': no necesita técnico-mecánica hasta cumplir '+n+' años de matriculad'+(moto?'a':'o')+'. Después es cada año.':'Le tocaba la primera técnico-mecánica el '+dTxt(rd)+' ('+n+' años de matrícula). Si ya la hiciste, edita y escribe hasta cuándo va.'}
   else if(rd)tip='Se hace cada año. Puedes ir hasta el mismo día que vence.';
   else tip='Escribe la fecha de matrícula o hasta cuándo va tu última revisión.';
-  L.push({k:'rtm',n:'Técnico-mecánica',due:rd,tip,fine:'Sin ella: multa de 15 salarios diarios e inmovilización.'});
+  L.push({k:'rtm',n:'Técnico-mecánica',per:!D.rtm_until&&D.matricula?((moto||pub)?2:5)*365:365,due:rd,tip,fine:'Sin ella: multa de 15 salarios diarios e inmovilización.'});
   const t=taxInfo(D);
   if(t.exento)L.push({k:'impuesto',n:'Impuesto vehicular',due:null,ok:true,tip:'Las motos de hasta 125 cc no pagan impuesto vehicular.'});
-  else L.push({k:'impuesto',n:'Impuesto '+(t.yr||''),due:t.paid&&!TAX_CAL[D.tax_dept]&&!D.tax_due?null:t.due,disc:t.paid?null:t.disc,paid:t.paid,
+  else L.push({k:'impuesto',per:t.due?Math.max(30,Math.round((dParse(t.due)-new Date(dParse(t.due).getFullYear(),0,1))/864e5)):365,n:'Impuesto '+(t.yr||''),due:t.paid&&!TAX_CAL[D.tax_dept]&&!D.tax_due?null:t.due,disc:t.paid?null:t.disc,paid:t.paid,
     tip:(t.paid?'Pagaste el '+D.tax_paid_year+'. ':(t.due&&dLeft(t.due)<0?'Si ya lo pagaste, márcalo en Editar papeles. ':''))+(TAX_CAL[D.tax_dept]?(t.disc&&!t.paid&&dLeft(t.disc)>=0?'Con '+t.discTxt+' hasta el '+dTxt(t.disc)+'. ':'')+'Plazo en '+TAX_CAL[D.tax_dept].name+': '+dTxt(t.due)+(t.est?' (estimado: el calendario '+t.yr+' aún no sale)':'')+'.':(t.due?'Fecha que pusiste'+(t.est?' (estimada para '+t.yr+')':'')+'.':'Elige el departamento donde está matriculad'+(moto?'a':'o')+' o escribe la fecha límite.')),
     fine:'Si se pasa la fecha se cobran intereses de mora.'});
-  if(D.license_until)L.push({k:'licencia',n:'Licencia de conducción',due:D.license_until,tip:'Particulares: cada 10 años (5 desde los 60 años, 1 desde los 80).',fine:''});
-  (Array.isArray(D.extras)?D.extras:[]).forEach((x,i)=>{if(x&&x.n)L.push({k:'x'+i,n:x.n,due:x.d||null,tip:x.e?'Se repite cada '+x.e+' mes'+(x.e>1?'es':'')+'.':'',fine:''})});
+  if(D.license_until)L.push({k:'licencia',per:3650,n:'Licencia de conducción',due:D.license_until,tip:'Particulares: cada 10 años (5 desde los 60 años, 1 desde los 80).',fine:''});
+  (Array.isArray(D.extras)?D.extras:[]).forEach((x,i)=>{if(x&&x.n)L.push({k:'x'+i,per:365,n:x.n,due:x.d||null,tip:x.e?'Se repite cada '+x.e+' mes'+(x.e>1?'es':'')+'.':'',fine:''})});
   return L;
 }
 const docLvl=it=>{if(it.ok)return 'ok';if(!it.due)return 'na';const n=dLeft(it.due);return n<0?'bad':n<=15?'hot':n<=30?'warn':'ok'};
 const docBadge=it=>{const l=docLvl(it),n=dLeft(it.due);
   const t=it.ok?'Exento':!it.due?'Sin fecha':n<0?'Vencido hace '+(-n)+' día'+(n===-1?'':'s'):n===0?'Vence hoy':n<=60?'Vence en '+n+' día'+(n===1?'':'s'):'Al día · '+dTxt(it.due);
   return '<span class="dbg '+l+'">'+t+'</span>'};
+/* Ruedita de vigencia: llena y verde recién renovado; se va vaciando y pasando a rojo a medida que se acerca el vencimiento */
+function docRing(it){const R=19,C=2*Math.PI*R;let f,col,txt;
+  if(it.ok){f=1;col='hsl(140 70% 48%)';txt='✓'}
+  else if(!it.due){f=0;col='var(--mut)';txt='–'}
+  else{const n=dLeft(it.due);f=Math.max(0,Math.min(1,n/(it.per||365)));col='hsl('+Math.round(130*Math.pow(f,.7))+' 85% 50%)';
+    txt=n<0?'!':n>=730?Math.round(n/365)+'a':n>=60?Math.round(n/30)+'m':n+'d'}
+  return '<svg class="dring" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="'+esc(it.n)+': '+Math.round(f*100)+' % de vigencia"><circle cx="24" cy="24" r="'+R+'" fill="none" stroke="var(--bg3)" stroke-width="6"/>'+
+    (f>0?'<circle cx="24" cy="24" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*f).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 24 24)"/>':'')+
+    '<text x="24" y="28.5" text-anchor="middle" font-size="'+(txt.length>2?11:13)+'" font-weight="800" fill="'+(it.due&&dLeft(it.due)<0?'#ff5a5a':'var(--ink)')+'">'+txt+'</text></svg>'}
 function docsAlerts(){const many=docsAll.length>1;return docsAll.flatMap(D=>{const v=garage.find(x=>x.id===D.vehicle_id);return docItems(D).filter(it=>['bad','hot','warn'].includes(docLvl(it))).map(it=>many&&v?{...it,n:it.n+' · '+vehName(v)}:it)})}
 function paintDocsDot(){const t=document.querySelector('#tabs a[data-v="perfil"]');if(t)t.classList.toggle('new',docsAlerts().some(it=>docLvl(it)!=='warn'))}
 async function loadDocs(force){
@@ -1395,39 +1405,71 @@ async function loadDocs(force){
     if(!garage.length){const g=ls.get('tp.garage',null);if(g&&g.u===me.id){garage=g.v||[];garageOn=true}}}
   if(!sb||me.offline||!navigator.onLine||(!force&&Date.now()-docsAt<300000))return pickDocs();
   const {data,error}=await sb.from('vehicle_docs').select('*').eq('user_id',me.id);
-  docsErr=!!error;if(!error){docsAll=data||[];docsAt=Date.now();ls.set('tp.docsAll',docsAll)}
+  docsErr=!!error;if(!error){docsAll=data||[];docsAt=Date.now();ls.set('tp.docsAll',docsAll);setTimeout(cacheAllDocs,1500)}
   return pickDocs()}
 function docsHomeHtml(){const A=docsAlerts();if(!A.length)return '';
   return '<a href="#perfil" class="dAlert" data-docs="1"><b>⚠ Papeles por vencer</b>'+A.map(it=>'<div class="row" style="gap:8px;margin-top:6px"><span class="grow">'+esc(it.n)+'</span>'+docBadge(it)+'</div>').join('')+'</a>'}
 function docsBoxHtml(){
   if(docsErr&&!docs)return '<div class="empty">Esta función se está activando en el servidor. Intenta más tarde.</div>';
-  if(!docs)return '<div class="card"><p style="margin:0 0 10px">Anota las fechas de tu SOAT, técnico-mecánica, impuesto y licencia, y guarda una foto de cada papel. La app te avisa antes de que se venzan.</p><button id="docsEdit" style="width:100%">+ Agregar mis papeles</button></div>';
+  if(!docs)return '<div class="card"><p style="margin:0 0 10px">Anota las fechas de tu SOAT, técnico-mecánica, impuesto y licencia, y guarda una foto de cada papel. La app te avisa antes de que se venzan.</p><button id="docsEdit" style="width:100%">+ Agregar mis papeles</button>'+(allDocPaths().length?'<button type="button" class="sec" id="docsView" style="width:100%;margin-top:8px">📄 Ver mis papeles</button><div class="small" id="docsOff" style="color:var(--ok);margin-top:4px"></div>':'')+'</div>';
   const L=docItems(docs),ph=Array.isArray(docs.photos)?docs.photos:[];
-  return '<div class="card" style="display:grid;gap:10px">'+L.map(it=>'<div><div class="row" style="gap:8px"><b class="grow">'+esc(it.n)+'</b>'+docBadge(it)+'</div>'+(it.tip?'<div class="small mut">'+esc(it.tip)+'</div>':'')+'</div>').join('')+
-    (ph.length?'<div class="chips">'+ph.map(p=>{const k=(p.split('/')[1]||'').split('-')[0];return '<button type="button" class="chip" data-dph="'+esc(p)+'">📄 '+esc(DOC_PH[k]||'Papel')+'</button>'}).join('')+'</div>':'')+
+  return '<div class="card" style="display:grid;gap:10px">'+L.map(it=>'<div class="row" style="gap:12px;align-items:flex-start">'+docRing(it)+'<div class="grow"><div class="row" style="gap:8px;flex-wrap:wrap"><b class="grow">'+esc(it.n)+'</b>'+docBadge(it)+'</div>'+(it.tip?'<div class="small mut">'+esc(it.tip)+'</div>':'')+'</div></div>').join('')+
+    (allDocPaths().length?'<button type="button" id="docsView" style="width:100%">📄 Ver mis papeles</button><div class="small" id="docsOff" style="color:var(--ok);margin-top:-4px"></div>':'')+
+    (ph.length?'<div class="chips">'+phGroups(ph).map(G=>'<button type="button" class="chip" data-dph="'+esc(G.pages[0])+'">📄 '+esc(DOC_PH[G.k]||'Papel')+(G.pages.length>1?' ('+G.pages.length+' pág.)':'')+'</button>').join('')+'</div>':'')+
     consultaHtml()+
     '<div class="row" style="gap:8px;flex-wrap:wrap"><button id="docsEdit" class="grow">Editar papeles</button><button class="sec grow" id="docsIcs">📅 Recordatorios al calendario</button></div>'+
     '<p class="small mut" style="margin:0">Solo tú ves tus papeles. Fechas según la norma vigente; confirma en el RUNT (runt.gov.co) y en la secretaría de hacienda de tu departamento.</p></div>'}
 function paintDocsBox(){const b=$('docsBox');if(!b)return;b.innerHTML=docsBoxHtml();
-  if($('docsEdit'))$('docsEdit').onclick=docsForm;if($('docsIcs'))$('docsIcs').onclick=docsIcs;
+  if($('docsEdit'))$('docsEdit').onclick=docsForm;if($('docsIcs'))$('docsIcs').onclick=docsIcs;if($('docsView'))$('docsView').onclick=viewAllDocs;paintOffState();
   b.onclick=e=>{const c=e.target.closest('[data-dph]');if(c)viewDocPhoto(c.dataset.dph);
     if(e.target.closest('[data-cons]')){const pl=placaGet();if(pl&&navigator.clipboard)navigator.clipboard.writeText(pl).then(()=>toast('Placa '+pl+' copiada: pégala en la página')).catch(()=>{})}}}
 /* Fotos de papeles: se guardan también en el celular (Cache API) para mostrarlas sin señal en un retén */
 const DOC_CACHE='tp-papeles';
+/* Un papel puede tener varias páginas: archivos {tipo}-{ts}[-pN].jpg; se agrupan por {tipo}-{ts} */
+const phKind=p=>(p.split('/')[1]||'').split('-')[0];
+const phGroup=p=>(p.split('/')[1]||'').replace(/-p\d+\.jpg$|\.jpg$/,'');
+function phGroups(L){const g=[];(L||[]).forEach(p=>{const k=phGroup(p);let x=g.find(y=>y.g===k);if(!x)g.push(x={g:k,k:phKind(p),pages:[]});x.pages.push(p)});return g}
+const allDocPaths=()=>docsAll.flatMap(d=>Array.isArray(d.photos)?d.photos:[]);
+async function docCached(path){try{return !!(await (await caches.open(DOC_CACHE)).match('/papeles-local/'+path))}catch(e){return false}}
+/* Con señal, baja al celular las fotos de TODOS los papeles (todos los vehículos) para verlas luego sin internet */
+let cachingDocs=false;
+async function cacheAllDocs(){if(cachingDocs||!sb||!me||me.offline||!navigator.onLine)return;cachingDocs=true;
+  try{const c=await caches.open(DOC_CACHE);for(const p of allDocPaths()){if(await c.match('/papeles-local/'+p))continue;
+    const {data}=await sb.storage.from('papeles').download(p);if(data)await c.put('/papeles-local/'+p,new Response(data,{headers:{'Content-Type':'image/jpeg'}}))}}catch(e){}
+  cachingDocs=false;paintOffState()}
+async function paintOffState(){const el=$('docsOff');if(!el)return;const L=allDocPaths();if(!L.length){el.textContent='';return}
+  let n=0;for(const p of L)if(await docCached(p))n++;
+  el.innerHTML=n===L.length?'✓ Guardados en este celular: se ven sin internet':'⏳ Guardando en el celular ('+n+'/'+L.length+')… abre la app con señal un momento'}
+/* PDF → imágenes JPEG (una por página) en el celular, con pdf.js; así se ven sin internet en cualquier celular */
+let pdfLibP=null;
+function pdfLib(){if(!pdfLibP)pdfLibP=new Promise((res,rej)=>{if(window.pdfjsLib)return res(window.pdfjsLib);const s=document.createElement('script');s.src='lib/pdfjs/pdf.min.js';
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdfjs/pdf.worker.min.js';res(window.pdfjsLib)};s.onerror=()=>{pdfLibP=null;rej(new Error('pdfjs'))};document.head.appendChild(s)});return pdfLibP}
+async function pdfToJpegs(file,maxPages){const L=await pdfLib();const doc=await L.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+  for(let i=1;i<=Math.min(doc.numPages,maxPages);i++){const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1});const sc=Math.min(2.5,1600/Math.max(v0.width,v0.height));const v=pg.getViewport({scale:sc});
+    const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:v}).promise;out.push(await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('img')),'image/jpeg',.85)))}
+  return {pages:out,total:doc.numPages}}
 async function docPhotoUrl(path){
   try{const c=await caches.open(DOC_CACHE);const hit=await c.match('/papeles-local/'+path);if(hit)return URL.createObjectURL(await hit.blob())}catch(e){}
   if(!navigator.onLine)return null;
   const {data,error}=await sb.storage.from('papeles').download(path);if(error||!data)return null;
   try{const c=await caches.open(DOC_CACHE);await c.put('/papeles-local/'+path,new Response(data,{headers:{'Content-Type':'image/jpeg'}}))}catch(e){}
   return URL.createObjectURL(data)}
-async function viewDocPhoto(path){const u=await docPhotoUrl(path);if(!u){toast('Necesitas señal la primera vez para ver esta foto');return}
-  const k=(path.split('/')[1]||'').split('-')[0];
-  $('shT').textContent=DOC_PH[k]||'Papel';$('shBody').innerHTML='<img src="'+u+'" alt="'+esc(DOC_PH[k]||'Papel')+'" style="width:100%;border-radius:12px">';$('sheet').className='on'}
+async function viewDocPhoto(path){const G=phGroups(allDocPaths()).find(x=>x.g===phGroup(path))||{k:phKind(path),pages:[path]};
+  const us=[];for(const p of G.pages)us.push(await docPhotoUrl(p));if(!us.some(Boolean)){toast('Esta foto aún no está guardada en el celular: ábrela una vez con señal');return}
+  $('shT').textContent=DOC_PH[G.k]||'Papel';$('shBody').innerHTML='<div style="display:grid;gap:10px">'+us.map((u,i)=>u?'<img src="'+u+'" alt="'+esc(DOC_PH[G.k]||'Papel')+' página '+(i+1)+'" style="width:100%;border-radius:12px;background:#fff">':'<div class="empty">Página '+(i+1)+' sin guardar</div>').join('')+'</div>';$('sheet').className='on'}
+/* Visor de todos los papeles (todos los vehículos), funciona sin internet */
+async function viewAllDocs(){const vs=docsAll.filter(d=>Array.isArray(d.photos)&&d.photos.length);if(!vs.length){toast('Todavía no has subido fotos de tus papeles');return}
+  $('shT').textContent='Mis papeles';$('shBody').innerHTML='<div class="empty">Cargando…</div>';$('sheet').className='on';let h='';
+  for(const D of vs){const v=garage.find(x=>x.id===D.vehicle_id);if(vs.length>1||v)h+='<h3 style="margin:12px 0 6px">'+esc(v?vehName(v):'Mi vehículo')+'</h3>';
+    for(const G of phGroups(D.photos)){h+='<div class="small mut" style="margin:8px 0 4px;font-weight:700">'+esc(DOC_PH[G.k]||'Papel')+(G.pages.length>1?' · '+G.pages.length+' páginas':'')+'</div>';
+      for(const p of G.pages){const u=await docPhotoUrl(p);h+=u?'<img src="'+u+'" alt="'+esc(DOC_PH[G.k]||'Papel')+'" style="width:100%;border-radius:12px;background:#fff;margin-bottom:8px">':'<div class="empty">Sin guardar en el celular: ábrela una vez con señal</div>'}}}
+  $('shBody').innerHTML=h}
 function docsForm(){
   const D=docs||{service:'particular',extras:[],photos:[]},moto=!isCarro(D);let ex=(Array.isArray(D.extras)?D.extras:[]).slice(),ph=(Array.isArray(D.photos)?D.photos:[]).slice();
   const inp=(id,lab,v,help)=>'<label>'+lab+'<input type="date" id="'+id+'" value="'+esc(v||'')+'"></label>'+(help?'<p class="small mut" style="margin:-8px 0 0">'+help+'</p>':'');
   $('shT').textContent='Papeles '+(moto?'de tu moto':'de tu carro');
-  $('shBody').innerHTML='<form id="dF" style="display:grid;gap:12px">'+
+  $('shBody').innerHTML='<form id="docF" style="display:grid;gap:12px">'+
     '<div class="seg" id="dSv"><button type="button" data-s="particular">Particular</button><button type="button" data-s="publico">Servicio público</button></div>'+
     '<label>Placa<input id="dPlaca" maxlength="7" autocapitalize="characters" autocomplete="off" value="'+esc(placaGet())+'" placeholder="'+(moto?'Ej. ABC12D':'Ej. ABC123')+'"></label><p class="small mut" style="margin:-8px 0 0">Solo se guarda en este celular. La usamos para copiarla en las consultas oficiales.</p>'+
     (moto?'<label>Cilindraje (cc)<input type="number" id="dCc" inputmode="numeric" min="0" max="10000" value="'+esc(D.cc||'')+'" placeholder="Ej. 450"></label>':'')+
@@ -1441,9 +1483,9 @@ function docsForm(){
     (moto?'<p class="small mut" style="margin:-6px 0 0">Las motos de hasta 125 cc no pagan impuesto vehicular.</p>':'')+
     '<h3 style="margin:6px 0 0">Licencia de conducción</h3>'+inp('dLic','Vigente hasta',D.license_until,'')+
     '<h3 style="margin:6px 0 0">Otros vencimientos</h3><p class="small mut" style="margin:-8px 0 0">Ej. cambio de aceite, kit de arrastre, llantas'+(moto?'':', extintor')+'.</p><div id="dEx" style="display:grid;gap:8px"></div><button type="button" class="ghost" id="dExA">+ Agregar otro</button>'+
-    '<h3 style="margin:6px 0 0">Fotos de los papeles</h3><p class="small mut" style="margin:-8px 0 0">Quedan privadas (solo tú) y guardadas en el celular para verlas sin señal.</p>'+
+    '<h3 style="margin:6px 0 0">Fotos o PDF de los papeles</h3><p class="small mut" style="margin:-8px 0 0">Sube fotos (puedes elegir varias, ej. frente y reverso) o el PDF que te mandaron. Quedan privadas (solo tú) y guardadas en el celular para verlas sin internet.</p>'+
     '<div id="dPh" class="chips"></div><label>Agregar foto de<select id="dPhK">'+Object.entries(DOC_PH).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+
-    '<label class="upl" style="display:block"><span class="sec" style="display:block;text-align:center;background:var(--bg3);border-radius:12px;padding:12px;font-weight:700;color:var(--ink)">📷 Tomar o subir foto</span><input type="file" id="dPhF" accept="image/*" aria-label="Foto del papel"></label>'+
+    '<label class="upl" style="display:block"><span class="sec" style="display:block;text-align:center;background:var(--bg3);border-radius:12px;padding:12px;font-weight:700;color:var(--ink)">📷 Subir fotos o PDF</span><input type="file" id="dPhF" accept="image/*,application/pdf,.pdf" multiple aria-label="Fotos o PDF del papel"></label>'+
     '<button type="submit">Guardar papeles</button>'+(docs?'<button type="button" class="ghost" id="dDel">Borrar mis papeles</button>':'')+'</form>';
   let sv=D.service||'particular';const svU=()=>[...$('dSv').children].forEach(b=>b.classList.toggle('on',b.dataset.s===sv));svU();
   $('dSv').onclick=e=>{const b=e.target.closest('button');if(b){sv=b.dataset.s;svU()}};
@@ -1453,22 +1495,30 @@ function docsForm(){
   $('dEx').oninput=e=>{const t=e.target;if(t.dataset.xn)ex[+t.dataset.xn].n=t.value;if(t.dataset.xd)ex[+t.dataset.xd].d=t.value};
   $('dEx').onclick=e=>{const b=e.target.closest('[data-xr]');if(b){ex.splice(+b.dataset.xr,1);drawEx()}};
   $('dExA').onclick=()=>{if(ex.length>=10){toast('Máximo 10');return}ex.push({n:'',d:''});drawEx()};
-  const drawPh=()=>{$('dPh').innerHTML=ph.map(p=>{const k=(p.split('/')[1]||'').split('-')[0];return '<span class="chip">📄 '+esc(DOC_PH[k]||'Papel')+' <button type="button" class="sec" data-pr="'+esc(p)+'" style="min-height:0;padding:0 8px" aria-label="Quitar foto">✕</button></span>'}).join('')};drawPh();
-  $('dPh').onclick=async e=>{const b=e.target.closest('[data-pr]');if(!b)return;const p=b.dataset.pr;ph=ph.filter(x=>x!==p);drawPh();
-    await sb.storage.from('papeles').remove([p]);try{(await caches.open(DOC_CACHE)).delete('/papeles-local/'+p)}catch(e){}};
-  $('dPhF').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!navigator.onLine){toast('Necesitas señal para subir la foto');return}
-    const k=$('dPhK').value;toast('Subiendo foto…');
-    try{const blob=await shrink(f,1600);const path=me.id+'/'+k+'-'+Date.now()+'.jpg';
-      const {error}=await sb.storage.from('papeles').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
-      try{(await caches.open(DOC_CACHE)).put('/papeles-local/'+path,new Response(blob,{headers:{'Content-Type':'image/jpeg'}}))}catch(e){}
-      const old=k!=='otro'&&ph.find(p=>(p.split('/')[1]||'').startsWith(k+'-'));if(old){ph=ph.filter(x=>x!==old);sb.storage.from('papeles').remove([old])}
-      ph.push(path);ph=ph.slice(-10);drawPh();toast('Foto lista. Toca Guardar papeles.')}catch(err){toast('No se pudo subir la foto')}
-    e.target.value=''};
+  const drawPh=()=>{$('dPh').innerHTML=phGroups(ph).map(G=>'<span class="chip">📄 '+esc(DOC_PH[G.k]||'Papel')+(G.pages.length>1?' ('+G.pages.length+' pág.)':'')+' <button type="button" class="sec" data-pr="'+esc(G.g)+'" style="min-height:0;padding:0 8px" aria-label="Quitar">✕</button></span>').join('')};drawPh();
+  const rmPaths=async L=>{if(!L.length)return;await sb.storage.from('papeles').remove(L);try{const c=await caches.open(DOC_CACHE);for(const p of L)await c.delete('/papeles-local/'+p)}catch(e){}};
+  $('dPh').onclick=async e=>{const b=e.target.closest('[data-pr]');if(!b)return;const L=ph.filter(x=>phGroup(x)===b.dataset.pr);ph=ph.filter(x=>!L.includes(x));drawPh();rmPaths(L)};
+  $('dPhF').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(!navigator.onLine){toast('Necesitas señal para subir');return}
+    const k=$('dPhK').value;const old=k!=='otro'?ph.filter(p=>phKind(p)===k):[];const room=10-(ph.length-old.length);
+    if(room<=0){toast('Máximo 10 páginas por vehículo: quita alguna');return}
+    toast('Preparando…');let blobs=[],cut=false;
+    try{for(const f of fs){if(blobs.length>=room){cut=true;break}
+        if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){const r=await pdfToJpegs(f,room-blobs.length);blobs.push(...r.pages);if(r.total>r.pages.length)cut=true}
+        else blobs.push(await shrink(f,1600))}
+    }catch(err){toast('No se pudo leer el archivo. Prueba con una foto.');return}
+    if(!blobs.length)return;toast('Subiendo '+blobs.length+' página'+(blobs.length>1?'s':'')+'…');
+    const ts=Date.now(),up=[];
+    try{for(let i=0;i<blobs.length;i++){const path=me.id+'/'+k+'-'+ts+(blobs.length>1?'-p'+(i+1):'')+'.jpg';
+        const {error}=await sb.storage.from('papeles').upload(path,blobs[i],{contentType:'image/jpeg'});if(error)throw error;up.push(path);
+        try{(await caches.open(DOC_CACHE)).put('/papeles-local/'+path,new Response(blobs[i],{headers:{'Content-Type':'image/jpeg'}}))}catch(e){}}
+    }catch(err){rmPaths(up);toast('No se pudo subir. Intenta de nuevo.');return}
+    if(old.length){ph=ph.filter(x=>!old.includes(x));rmPaths(old)}
+    ph.push(...up);drawPh();toast((cut?'Solo cabían '+up.length+' páginas. ':'')+'Listo. Toca Guardar papeles.')};
   if($('dDel'))$('dDel').onclick=async()=>{if($('dDel').dataset.c!=='1'){$('dDel').dataset.c='1';$('dDel').textContent='Toca otra vez para borrar todo';return}
-    if(ph.length)await sb.storage.from('papeles').remove(ph);try{await caches.delete(DOC_CACHE)}catch(e){}
+    await rmPaths(ph);
     const {error}=await (D.id?sb.from('vehicle_docs').delete().eq('id',D.id):sb.from('vehicle_docs').delete().eq('user_id',me.id));if(error){toast('No se pudo borrar');return}
     docsAll=docsAll.filter(x=>x!==docs);docs=null;ls.set('tp.docsAll',docsAll);placaSet('');$('sheet').className='';paintDocsBox();paintDocsDot();toast('Papeles borrados')};
-  $('dF').onsubmit=async e=>{e.preventDefault();
+  $('docF').onsubmit=async e=>{e.preventDefault();
     const dep=$('dDept').value,cc=moto?parseInt($('dCc').value,10):null;
     const row={user_id:me.id,service:sv,cc:Number.isFinite(cc)?cc:null,matricula:$('dMat').value||null,soat_until:$('dSoat').value||null,rtm_until:$('dRtm').value||null,
       license_until:$('dLic').value||null,tax_dept:dep||null,tax_due:dep==='otro'?($('dDue').value||null):null,

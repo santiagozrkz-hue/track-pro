@@ -11,6 +11,7 @@ const nm = path.join(__dirname, 'node_modules');
 fs.mkdirSync(path.join(www, 'lib'));
 fs.cpSync(path.join(nm, '@supabase/supabase-js/dist/umd'), path.join(www, 'lib/supabase'), { recursive: true });
 fs.cpSync(path.join(nm, 'leaflet/dist'), path.join(www, 'lib/leaflet'), { recursive: true });
+fs.cpSync(path.join(raiz, 'lib/pdfjs'), path.join(www, 'lib/pdfjs'), { recursive: true }); // PDF → imágenes al subir papeles
 const ix = path.join(www, 'index.html');
 let html = fs.readFileSync(ix, 'utf8');
 const libs = {

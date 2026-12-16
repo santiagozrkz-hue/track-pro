@@ -2352,10 +2352,10 @@ function drawTele(fix){
     /* el ancho del mapa se ajusta a la forma del tramo: más angosto si el tramo es vertical, así sobra espacio para velocidad y tiempo */
     want=innerWidth>innerHeight?Math.round(Math.min(innerWidth*.45,Math.max(innerWidth*.2,(H-top-bot)*((o1-o0)*k*111320)/Math.max(1,(a1-a0)*110540)+pad*2))):0;
   if(want&&Math.abs(want-W)>6){$('tele').style.setProperty('--tmw',want+'px');return}
-  /* Zoom: tramo completo al principio; cerca de la salida, los primeros 900 m; en carrera (pasados 8 s) sigue tu
-     posición mostrando 250 m atrás y 1,8 km de curvas por delante */
-  let V=null;const R=ref&&ref.pts,el=phase==='run'?Date.now()/1000-tStart:0,nearS=phase==='armed'&&apInfo&&apInfo.sg.id===sg.id&&apInfo.dS<1500;
-  if(phase==='run'&&el>8&&fix){if(R&&teleLast&&teleLast.ref===ref.id){const c=R[teleLast.i][3];V=R.filter(p=>p[3]>=c-250&&p[3]<=c+1800).map(p=>[p[0],p[1]])}else V=[]}
+  /* Zoom: antes de arrancar (también en la salida) se ve el tramo completo; al arrancar, apenas se difumina el
+     semáforo, el mapa se acerca y sigue tu posición mostrando 250 m atrás y 1,8 km de curvas por delante */
+  let V=null;const R=ref&&ref.pts,el=phase==='run'?Date.now()/1000-tStart:0,nearS=false;
+  if(phase==='run'&&el>1&&fix){if(R&&teleLast&&teleLast.ref===ref.id){const c=R[teleLast.i][3];V=R.filter(p=>p[3]>=c-250&&p[3]<=c+1800).map(p=>[p[0],p[1]])}else V=[]}
   else if(nearS)V=R?R.filter(p=>p[3]<=900).map(p=>[p[0],p[1]]):[];
   if(V){if(fix)V.push([fix.lat,fix.lon]);if(nearS)V.push([sg.start_lat,sg.start_lon]);
     let b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;for(const p of V){b0=Math.min(b0,p[0]);b1=Math.max(b1,p[0]);c0=Math.min(c0,p[1]);c1=Math.max(c1,p[1])}
@@ -2401,7 +2401,7 @@ let goUntil=0;
 /* Al cruzar la salida: verde 0,6 s, el semáforo se difumina en 0,5 s y aparece el cronómetro */
 function teleGo(){const el=$('tele');goUntil=Date.now()+1100;$('tArr').hidden=true;el.classList.remove('armed','fade','clkin');el.classList.add('go');setTree(7,'');
   setTimeout(()=>el.classList.add('fade'),600);
-  setTimeout(()=>{el.classList.remove('go','fade');el.classList.add('clkin');setTimeout(()=>el.classList.remove('clkin'),600)},1100)}
+  setTimeout(()=>{el.classList.remove('go','fade');el.classList.add('clkin');drawTele(prev);setTimeout(()=>el.classList.remove('clkin'),600)},1100)}
 function teleTree(){const el=$('tele');if(!teleOn)return;
   if(phase==='run'&&Date.now()<goUntil)return;
   el.classList.remove('go','fade');

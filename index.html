@@ -512,7 +512,7 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
     <div class="warn" id="warn"></div>
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
     <button type="button" class="telebtn" id="teleBtn"><span id="teleIc"></span>Vista horizontal · telemetría en vivo</button>
-    <div class="card off" id="offCard"><div class="grow"><b>Sin señal en la montaña</b><div class="small mut" id="offT">El GPS funciona sin internet. Descarga la app y el tramo antes de salir.</div></div><button class="ghost" id="offBtn">Descargar</button></div>
+    <div class="card off" id="offCard"><div class="grow"><b>Sin señal en la montaña</b><div class="small mut" id="offT">El GPS funciona sin internet. Descarga la app y el tramo antes de salir.</div></div><div style="display:grid;gap:6px"><button class="ghost" id="offBtn">Descargar</button><button class="ghost" id="offMap">Rutas</button></div></div>
     <div class="card moto" id="motoCard"></div>
     <div class="chips" id="motoSw" style="margin:0 0 12px;align-items:center"></div>
     <h3 style="margin:22px 0 10px">Mis últimas pasadas</h3>
@@ -1269,6 +1269,7 @@ function renderPerfil(){
    '<h3 style="margin:22px 0 8px">Mis tramos</h3><div id="misTramos"><div class="empty">Cargando…</div></div><button class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear tramo</button>'+
    '<h3 style="margin:22px 0 4px">Mis rodadas</h3><p class="small mut" style="margin:0 0 8px">Sube fotos de cada rodada (hasta 10 por pasada). Se ven en el Feed y en la pasada.</p><div id="misRod"><div class="empty">Cargando…</div></div>'+
    (NATIVE?'':(IS_ANDROID?'<button id="apkB" style="margin-top:20px;width:100%">'+I('down')+' Descargar app Android · graba con pantalla bloqueada</button>':'')+'<button class="ghost" id="tutB" style="margin-top:'+(IS_ANDROID?10:20)+'px;width:100%">Cómo evitar que el celular se bloquee</button>')+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">Ver videos tutoriales</button>'+
+   '<button class="sec" id="mapasB" style="margin-top:10px;width:100%">'+I('down')+' Mapas sin conexión · descarga una ruta</button>'+
    '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>'+
    '<h3 style="margin:26px 0 6px">Privacidad</h3><div class="card"><label>¿Quién ve el recorrido en el mapa de tus pasadas?<select id="pVis" style="margin-top:6px"><option value="all"'+(p.track_visibility!=='friends'?' selected':'')+'>Todos los pilotos con cuenta</option><option value="friends"'+(p.track_visibility==='friends'?' selected':'')+'>Solo mis amigos</option></select></label>'+
    '<p class="small mut" style="margin:8px 0 0">Tu tiempo, moto y foto siguen en el ranking. Puedes cambiarlo en cada pasada.</p>'+
@@ -1315,7 +1316,7 @@ function renderPerfil(){
     else{const row={vehicle_id:null,moto_brand:null,moto_model:null,vehicle_stage:null,vehicle_mods:[],vehicle_mods_note:null,moto_url:null};await sb.from('profiles').update(row).eq('id',me.id);profile={...profile,...row};ls.set('tp.profile',profile);pickDocs();renderPerfil();renderMotoCard()}
     toast('Vehículo quitado del garaje')};
   if(!garageOn||!garage.length)loadGarage().then(()=>{if($('garBox')&&garageOn&&!$('garBox').innerHTML)$('garBox').innerHTML=garageHtml()});
-  if($('tutB'))$('tutB').onclick=showTutorial;if($('apkB'))$('apkB').onclick=()=>{location.href=APK_URL};$('vidB').onclick=()=>playTuts();$('newSeg2').onclick=segForm;
+  if($('tutB'))$('tutB').onclick=showTutorial;if($('apkB'))$('apkB').onclick=()=>{location.href=APK_URL};$('vidB').onclick=()=>playTuts();$('mapasB').onclick=openMapas;$('newSeg2').onclick=segForm;
   tramosDe(me.id).then(x=>{if($('misTramos'))$('misTramos').innerHTML=x});
   $('misTramos').onclick=e=>{const sg=e.target.closest('[data-segd]');if(sg)openSegment(sg.dataset.segd)};
   paintDocsBox();loadDocs().then(paintDocsBox);
@@ -1366,7 +1367,7 @@ async function renderAdmin(again){
   const g={};admRows.forEach(r=>{if(r.lat==null||r.lon==null)return;const k=r.lat+','+r.lon;(g[k]=g[k]||{lat:+r.lat,lon:+r.lon,name:r.city||r.region||'',u:[]}).u.push(r.username||r.email)});
   const pts=Object.values(g);if(!pts.length){el.innerHTML='<div class="empty">Aún sin ubicaciones.</div>';return}
   const map=Lf.map(el,{zoomControl:false,attributionControl:false});
-  Lf.tileLayer(TILE_URL,{maxZoom:14,className:'satl'}).addTo(map);
+  satLayer({maxZoom:14,className:'satl'}).addTo(map);
   pts.forEach(p=>Lf.circleMarker([p.lat,p.lon],{radius:7+Math.min(14,p.u.length*2),color:'#ff6b1a',weight:2,fillColor:'#ff6b1a',fillOpacity:.75}).addTo(map).bindPopup('<b>'+esc(p.name)+'</b> · '+p.u.length+' cuenta'+(p.u.length==1?'':'s')+'<br>'+p.u.map(esc).join(', ')));
   map.fitBounds(Lf.latLngBounds(pts.map(p=>[p.lat,p.lon])).pad(.3),{maxZoom:9});
 }
@@ -1392,7 +1393,7 @@ async function renderAdmSegs(){
   try{await loadLeaflet()}catch(e){$('admSegMap').style.display='none';return}
   const Lf=window.L,el=$('admSegMap');if(!el)return;
   map=Lf.map(el,{zoomControl:false,attributionControl:false});
-  Lf.tileLayer(TILE_URL,{maxZoom:17,className:'satl'}).addTo(map);
+  satLayer({maxZoom:17,className:'satl'}).addTo(map);
   const all=[];
   S.forEach(x=>{const a=[x.start_lat,x.start_lon],b=[x.finish_lat,x.finish_lon];all.push(a,b);
     const tip='<b>'+esc(x.name||x.id)+'</b><br>'+esc(who(x.created_by))+'<br>'+esc(x.start_name||'Salida')+' → '+esc(x.finish_name||'Llegada');
@@ -2006,6 +2007,7 @@ function tilesFor(segs,z0,z1){const out=[];const t=(lat,lon,z)=>{const n=2**z,x=
       for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)out.push('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x)}});
   return [...new Set(out)]}
 function offState(){const d=ls.get('tp.offline2',null);if(d){$('offT').textContent='Listo para usar sin señal · descargado '+ago(d.at)+'. Abre la app antes de perder la señal o desde el ícono en tu pantalla de inicio.';$('offBtn').textContent='Actualizar'}}
+$('offMap').onclick=()=>openMapas();
 $('offBtn').onclick=async()=>{const b=$('offBtn');if(!navigator.onLine){toast('Necesitas señal para descargar');return}
   if(!('caches' in window)){toast('Este navegador no permite guardar la app');return}
   b.disabled=true;b.textContent='Descargando…';
@@ -2019,6 +2021,138 @@ $('offBtn').onclick=async()=>{const b=$('offBtn');if(!navigator.onLine){toast('N
   catch(e){toast('No se pudo descargar todo. Intenta de nuevo con buena señal.');b.textContent='Descargar'}
   b.disabled=false;if(ls.get('tp.offline2',null))b.textContent='Actualizar'};
 
+/* ===== Mapas de rutas sin conexión: escoges origen y destino y se baja solo la franja de la vía ===== */
+/* Capa de mapa que lee primero lo descargado en el teléfono (sirve también en la app Android, donde no hay service worker) */
+function satLayer(o){const Lf=window.L;
+  if(!Lf.TileLayer.TP)Lf.TileLayer.TP=Lf.TileLayer.extend({createTile(c,done){const img=document.createElement('img');img.alt='';img.setAttribute('role','presentation');
+    const u=this.getTileUrl(c);let blob=null;
+    Lf.DomEvent.on(img,'load',()=>{if(blob)URL.revokeObjectURL(blob);this._tileOnLoad(done,img)});
+    Lf.DomEvent.on(img,'error',e=>{if(blob){URL.revokeObjectURL(blob);blob=null;img.src=u;return}this._tileOnError(done,img,e)});
+    (('caches' in window)?caches.open(C_TILES).then(k=>k.match(u)).then(r=>r?r.blob():null).catch(()=>null):Promise.resolve(null))
+      .then(b=>{if(b&&b.size){blob=URL.createObjectURL(b);img.src=blob}else img.src=u});return img}});
+  return new Lf.TileLayer.TP(TILE_URL,o)}
+const TILE_KB=22;              // peso medio de una imagen satelital (para calcular el tamaño)
+const tileXY=(lat,lon,z)=>{const n=2**z,r=lat*Math.PI/180;return [(lon+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+const tileUrl=(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
+/* Imágenes de una franja de "ancho" metros a cada lado de la vía, de zoom z0 a z1 */
+function corridorTiles(pts,z0,z1){const out=new Set();
+  for(let z=z0;z<=z1;z++){const B=z>=17?600:z>=15?1500:3000;
+    const m=40075016*Math.cos(pts[0][0]*Math.PI/180)/2**z,k=Math.max(1,Math.ceil(B/m)),step=m/2;
+    let prev=null;const dense=[];
+    pts.forEach(p=>{if(prev){const d=dist({lat:prev[0],lon:prev[1]},{lat:p[0],lon:p[1]}),n=Math.ceil(d/step);for(let i=1;i<n;i++)dense.push([prev[0]+(p[0]-prev[0])*i/n,prev[1]+(p[1]-prev[1])*i/n])}dense.push(p);prev=p});
+    dense.forEach(p=>{const [fx,fy]=tileXY(p[0],p[1],z),x=Math.floor(fx),y=Math.floor(fy);
+      for(let dx=-k;dx<=k;dx++)for(let dy=-k;dy<=k;dy++)if(dx*dx+dy*dy<=k*k+1)out.add(tileUrl(z,x+dx,y+dy))})}
+  return [...out]}
+/* Ruta guardada en texto corto: "lat,lon;lat,lon" con 5 decimales, un punto cada ~80 m */
+function thin(pts,m){const o=[pts[0]];let a=pts[0];for(const p of pts){if(dist({lat:a[0],lon:a[1]},{lat:p[0],lon:p[1]})>=m){o.push(p);a=p}}const l=pts[pts.length-1];if(o[o.length-1]!==l)o.push(l);return o}
+const packPts=p=>p.map(q=>q[0].toFixed(5)+','+q[1].toFixed(5)).join(';'),unpackPts=s=>s.split(';').map(q=>q.split(',').map(Number));
+const mapasGet=()=>ls.get('tp.mapas',[]),mapasSet=l=>ls.set('tp.mapas',l);
+const mb=n=>n>=1000?nf(n/1000,1)+' GB':Math.max(1,Math.round(n))+' MB';
+async function geoSearch(q){
+  const u='https://photon.komoot.io/api/?lang=es&limit=6&bbox=-79.1,-4.3,-66.8,13.5&lat=4.65&lon=-74.1&q='+encodeURIComponent(q);
+  try{const j=await (await fetch(u)).json();const L=(j.features||[]).map(f=>{const p=f.properties||{},c=f.geometry.coordinates;
+      return {lat:c[1],lon:c[0],name:p.name||p.street||'Lugar',sub:[p.city&&p.city!==p.name?p.city:'',p.county,p.state].filter(Boolean).join(', ')}});if(L.length)return L}catch(e){}
+  const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=co&accept-language=es&q='+encodeURIComponent(q))).json();
+  return j.map(r=>{const n=String(r.display_name||'').split(', ');return {lat:+r.lat,lon:+r.lon,name:n[0],sub:n.slice(1,3).join(', ')}})}
+async function roadRoute(a,b){
+  const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=full&geometries=geojson')).json();
+  const r=j.routes&&j.routes[0];if(!r)throw new Error('sin ruta');return {pts:r.geometry.coordinates.map(c=>[c[1],c[0]]),km:r.distance/1000,min:r.duration/60}}
+let mapDl=null;   // descarga en curso
+async function openMapas(){
+  $('shT').textContent='Mapas sin conexión';$('shBody').onclick=null;$('sheet').className='on';
+  const L=mapasGet();let est=null;
+  if(navigator.storage&&navigator.storage.estimate){try{est=await navigator.storage.estimate()}catch(e){}}
+  $('shBody').innerHTML='<p class="small mut" style="margin:0 0 12px">Baja el mapa satelital de una ruta antes de salir, con señal. En la vía el GPS funciona sin datos y verás tu posición sobre el mapa guardado.</p>'+
+    '<div class="list" id="mpList">'+(L.length?L.map((m,i)=>'<div class="li"><div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+nf(m.km,0)+' km · '+mb(m.tiles*TILE_KB/1024)+' · '+(m.z1>=17?'detalle máximo':'detalle de calle')+' · '+(m.done?'bajado '+ago(m.at):'<b style="color:var(--hot,#ff6b1a)">incompleto</b>')+'</div></div>'+
+      '<button type="button" class="sec" data-mpv="'+i+'" style="min-height:38px;padding:6px 12px">Ver</button>'+(m.done?'':'<button type="button" class="sec" data-mpr="'+i+'" style="min-height:38px;padding:6px 12px">Seguir</button>')+'<button type="button" class="ghost" data-mpd="'+i+'" style="min-height:38px;padding:6px 12px">Borrar</button></div>').join(''):'<div class="empty">Aún no tienes rutas descargadas.</div>')+'</div>'+
+    (est&&est.quota?'<p class="small mut" style="margin:8px 0 0">Espacio de la app: '+mb(est.usage/1048576)+' usados de '+mb(est.quota/1048576)+' disponibles.</p>':'')+
+    '<h3 style="margin:20px 0 8px">Descargar una ruta</h3>'+
+    '<div class="card" style="display:grid;gap:10px">'+
+    '<label>Desde<div class="row" style="gap:8px"><input id="mpA" class="grow" placeholder="Ej. Bogotá, Soacha, peaje Chusacá" autocomplete="off"><button type="button" class="sec" id="mpMe" style="min-height:44px;padding:6px 12px">Mi ubicación</button></div></label><div class="list" id="mpAL"></div>'+
+    '<label>Hasta<input id="mpB" placeholder="Ej. Melgar, Girardot, La Vega" autocomplete="off"></label><div class="list" id="mpBL"></div>'+
+    '<label>Detalle<select id="mpZ"><option value="16">Calle (recomendado)</option><option value="17">Máximo, se ve cada curva (pesa unas 3 veces más)</option></select></label>'+
+    '<button type="button" id="mpGo" disabled>Trazar ruta</button></div><div id="mpOut"></div>';
+  const pick={A:null,B:null};
+  const wire=(k)=>{const inp=$('mp'+k),box=$('mp'+k+'L');let t=0,res=[];
+    inp.oninput=()=>{pick[k]=null;upd();clearTimeout(t);const q=inp.value.trim();if(q.length<3){box.innerHTML='';return}
+      t=setTimeout(async()=>{if(!navigator.onLine){box.innerHTML='<div class="empty">Necesitas señal para buscar lugares.</div>';return}
+        try{res=await geoSearch(q)}catch(e){res=[]}
+        if(inp.value.trim()!==q)return;
+        box.innerHTML=res.length?res.map((r,i)=>'<div class="li tap" data-mpp="'+i+'"><div class="grow"><div class="nm">'+esc(r.name)+'</div><div class="sub">'+esc(r.sub)+'</div></div></div>').join(''):'<div class="empty">No encontré ese lugar.</div>'},450)};
+    box.onclick=e=>{const el=e.target.closest('[data-mpp]');if(!el)return;pick[k]=res[+el.dataset.mpp];inp.value=pick[k].name+(pick[k].sub?', '+pick[k].sub.split(', ')[0]:'');box.innerHTML='';upd()}};
+  const upd=()=>{$('mpGo').disabled=!(pick.A&&pick.B)};
+  wire('A');wire('B');
+  $('mpMe').onclick=()=>{$('mpA').value='Buscando tu ubicación…';navigator.geolocation.getCurrentPosition(p=>{pick.A={lat:p.coords.latitude,lon:p.coords.longitude,name:'Mi ubicación',sub:''};$('mpA').value='Mi ubicación';upd()},
+    ()=>{$('mpA').value='';toast('No se pudo leer tu ubicación')},{enableHighAccuracy:false,timeout:15000,maximumAge:120000})};
+  $('mpList').onclick=e=>{const v=e.target.closest('[data-mpv]'),r=e.target.closest('[data-mpr]'),d=e.target.closest('[data-mpd]');
+    if(v)viewMapa(mapasGet()[+v.dataset.mpv]);
+    if(r)downloadMapa(mapasGet()[+r.dataset.mpr].id);
+    if(d){if(d.dataset.sure){deleteMapa(+d.dataset.mpd)}else{d.dataset.sure=1;d.textContent='¿Seguro?';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Borrar'}},4000)}}};
+  $('mpGo').onclick=async()=>{const b=$('mpGo');if(!navigator.onLine){toast('Necesitas señal para trazar la ruta');return}
+    b.disabled=true;b.textContent='Trazando ruta…';let R;
+    try{R=await roadRoute(pick.A,pick.B)}catch(e){b.disabled=false;b.textContent='Trazar ruta';$('mpOut').innerHTML='<div class="warn" style="display:block;margin-top:12px">No pude trazar la ruta por carretera. Revisa la señal o prueba con otros puntos.</div>';return}
+    b.disabled=false;b.textContent='Trazar ruta';
+    const z1=+$('mpZ').value,pts=thin(R.pts,80),tiles=corridorTiles(pts,10,z1);
+    const name=pick.A.name.split(',')[0]+' – '+pick.B.name.split(',')[0];
+    $('mpOut').innerHTML='<div class="card" style="margin-top:12px"><b>'+esc(name)+'</b><div class="small mut" style="margin:4px 0 10px">'+nf(R.km,0)+' km por carretera · unas '+(R.min<60?Math.round(R.min)+' min':nf(R.min/60,1)+' h')+' · descarga de '+mb(tiles.length*TILE_KB/1024)+' aprox.</div>'+
+      '<div id="mpPrev" style="height:220px;border-radius:12px;overflow:hidden;background:var(--bg3);margin-bottom:10px"></div>'+
+      '<button type="button" id="mpDl" style="width:100%">'+I('down')+' Descargar este mapa</button><p class="small mut" style="margin:8px 0 0">Mejor con wifi. Puedes cerrar esto: si se corta, toca Seguir y retoma donde iba.</p></div>';
+    try{await loadLeaflet();const Lf=window.L,m=Lf.map('mpPrev',{zoomControl:false,attributionControl:false});satLayer({maxZoom:17,className:'satl'}).addTo(m);
+      const ln=Lf.polyline(pts,{color:'#ff6b1a',weight:4}).addTo(m);m.fitBounds(ln.getBounds().pad(.1))}catch(e){$('mpPrev').style.display='none'}
+    $('mpDl').onclick=()=>{if(!('caches' in window)){toast('Este navegador no permite guardar mapas');return}const id='r'+Date.now().toString(36);const L=mapasGet();
+      L.unshift({id,name,km:R.km,z1,pts:packPts(pts),tiles:tiles.length,at:new Date().toISOString(),done:false});mapasSet(L);downloadMapa(id)}};
+}
+async function downloadMapa(id){
+  if(mapDl){toast('Ya hay una descarga en curso');return}
+  if(!navigator.onLine){toast('Necesitas señal para descargar');return}
+  if(!('caches' in window)){toast('Este navegador no permite guardar mapas');return}
+  const m=mapasGet().find(x=>x.id===id);if(!m)return;
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  const list=corridorTiles(unpackPts(m.pts),10,m.z1),cache=await caches.open(C_TILES);
+  mapDl={id,stop:false};let done=0,fail=0;
+  $('shT').textContent='Mapas sin conexión';$('sheet').className='on';
+  $('shBody').innerHTML='<div class="card"><b>'+esc(m.name)+'</b><div class="small mut" style="margin:4px 0 10px" id="mpSt">Preparando…</div><div class="bar"><i id="mpBar" style="width:0%"></i></div>'+
+    '<p class="small mut" style="margin:10px 0 0">Deja la app abierta y la pantalla encendida mientras baja.</p><button type="button" class="ghost" id="mpStop" style="width:100%;margin-top:12px">Pausar</button></div>';
+  $('mpStop').onclick=()=>{mapDl.stop=true;$('mpStop').disabled=true;$('mpStop').textContent='Pausando…'};
+  const one=async u=>{if(await cache.match(u)){done++;return}
+    for(let t=0;t<3;t++){try{const r=await fetch(u,{mode:'cors'});if(r.ok){await cache.put(u,r);done++;return}if(r.status===404){done++;return}}catch(e){}await new Promise(s=>setTimeout(s,800*(t+1)))}
+    fail++;done++};
+  const t0=Date.now();let lastPaint=0;
+  for(let i=0;i<list.length&&!mapDl.stop;i+=6){
+    if(!navigator.onLine){mapDl.stop=true;break}
+    await Promise.all(list.slice(i,i+6).map(one));
+    if(Date.now()-lastPaint>300||done===list.length){lastPaint=Date.now();const p=done/list.length,el=$('mpSt');
+      if(el){const s=(Date.now()-t0)/1000,left=p>.02?s/p*(1-p):0;el.textContent=Math.round(p*100)+'% · '+mb(done*TILE_KB/1024)+' de '+mb(list.length*TILE_KB/1024)+(left>5?' · faltan unos '+(left>90?Math.round(left/60)+' min':Math.round(left)+' s'):'');$('mpBar').style.width=(p*100)+'%'}}}
+  const ok=done>=list.length&&fail<list.length*.02;
+  mapasSet(mapasGet().map(x=>x.id===id?{...x,done:ok,at:new Date().toISOString()}:x));mapDl=null;
+  if(ok)toast('Listo: '+m.name+' quedó guardado en tu celular');
+  else toast(navigator.onLine?'Descarga pausada. Toca Seguir para retomarla.':'Se perdió la señal. Toca Seguir cuando vuelva.');
+  if($('sheet').className==='on'&&$('shT').textContent==='Mapas sin conexión')openMapas()}
+async function deleteMapa(i){const L=mapasGet(),m=L[i];if(!m)return;
+  const keep=new Set();L.forEach((x,j)=>{if(j!==i)corridorTiles(unpackPts(x.pts),10,x.z1).forEach(u=>keep.add(u))});
+  if(ls.get('tp.offline2',null)&&typeof SEGS!=='undefined')tilesFor(SEGS,11,16).forEach(u=>keep.add(u));
+  try{const c=await caches.open(C_TILES);for(const u of corridorTiles(unpackPts(m.pts),10,m.z1))if(!keep.has(u))await c.delete(u)}catch(e){}
+  L.splice(i,1);mapasSet(L);toast('Mapa borrado');openMapas()}
+/* Ver una ruta guardada con tu posición en vivo (funciona sin señal) */
+async function viewMapa(m){if(!m)return;
+  $('shT').textContent=m.name;$('shBody').innerHTML='<div id="mpView" style="height:62vh;border-radius:12px;overflow:hidden;background:var(--bg3)"></div><div class="row" style="margin-top:10px;gap:8px"><button type="button" class="sec grow" id="mpFit">Toda la ruta</button><button type="button" class="sec grow" id="mpLoc">Centrar</button><button type="button" class="ghost" id="mpBack">Volver</button></div><p class="small mut" id="mpGps" style="margin:8px 0 0">Buscando GPS…</p>';
+  try{await loadLeaflet()}catch(e){$('mpView').innerHTML='<div class="empty">No se pudo cargar el mapa. Abre la app una vez con señal.</div>';return}
+  const Lf=window.L,map=Lf.map('mpView',{zoomControl:false,attributionControl:true,minZoom:9,maxZoom:Math.max(17,m.z1+1)});
+  satLayer({maxZoom:Math.max(17,m.z1+1),maxNativeZoom:m.z1,attribution:TILE_ATTR,className:'satl'}).addTo(map);
+  const pts=unpackPts(m.pts),ln=Lf.polyline(pts,{color:'#ff6b1a',weight:4,opacity:.9}).addTo(map);map.fitBounds(ln.getBounds().pad(.05));
+  Lf.circleMarker(pts[0],{radius:7,color:'#fff',weight:2,fillColor:'#3ddc84',fillOpacity:1}).addTo(map);
+  Lf.circleMarker(pts[pts.length-1],{radius:7,color:'#fff',weight:2,fillColor:'#ff3b3b',fillOpacity:1}).addTo(map);
+  let me_=null,first=true,w=null;
+  const stop=()=>{if(w!==null)navigator.geolocation.clearWatch(w);w=null};
+  if('geolocation' in navigator)w=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+      if(!me_)me_=Lf.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#2f80ff',fillOpacity:1}).addTo(map);else me_.setLatLng(ll);
+      if($('mpGps'))$('mpGps').textContent='GPS activo · precisión '+Math.round(p.coords.accuracy)+' m'+(navigator.onLine?'':' · sin señal, usando el mapa guardado');
+      if(first&&ln.getBounds().pad(.2).contains(ll)){first=false;map.setView(ll,Math.min(15,m.z1))}},
+    ()=>{if($('mpGps'))$('mpGps').textContent='No se pudo leer el GPS. Revisa el permiso de ubicación.'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+  $('mpFit').onclick=()=>map.fitBounds(ln.getBounds().pad(.05));
+  $('mpLoc').onclick=()=>{if(me_)map.setView(me_.getLatLng(),Math.min(16,m.z1));else toast('Aún sin señal de GPS')};
+  $('mpBack').onclick=()=>{stop();openMapas()};
+  $('shX').addEventListener('click',stop,{once:true})}
 /* ===== Repetición del recorrido de una pasada ===== */
 async function openReplay(id){
   cancelAnimationFrame(cmpRaf);
@@ -2041,7 +2175,7 @@ async function openReplay(id){
     $('vsMsg').scrollIntoView({behavior:'smooth',block:'center'})};
   try{await loadLeaflet()}catch(e){$('cmpMap').innerHTML='<div class="empty">No se pudo cargar el mapa.</div>';return}
   const map=L.map('cmpMap',{zoomControl:false});
-  L.tileLayer(TILE_URL,{maxZoom:18,attribution:TILE_ATTR,className:'satl'}).addTo(map);
+  satLayer({maxZoom:18,attribution:TILE_ATTR,className:'satl'}).addTo(map);
   const line=L.polyline(g.tr.map(p=>[p[1],p[2]]),{color:'#3ddc84',weight:4,opacity:.9}).addTo(map);
   const mk=L.marker([g.tr[0][1],g.tr[0][2]],{icon:L.divIcon({className:'',html:'<div class="gdot" style="background:#3ddc84"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);
   map.fitBounds(line.getBounds(),{padding:[20,20]});setTimeout(()=>map.invalidateSize(),200);
@@ -2089,7 +2223,7 @@ async function openCompare(idA,idB){
   $('sheet').className='on';
   try{await loadLeaflet()}catch(e){$('cmpMap').innerHTML='<div class="empty">No se pudo cargar el mapa.</div>';return}
   const map=L.map('cmpMap',{zoomControl:false,attributionControl:true});
-  L.tileLayer(TILE_URL,{maxZoom:18,attribution:TILE_ATTR,className:'satl'}).addTo(map);
+  satLayer({maxZoom:18,attribution:TILE_ATTR,className:'satl'}).addTo(map);
   const lineA=L.polyline(ga.tr.map(p=>[p[1],p[2]]),{color:'#3ddc84',weight:4,opacity:.9}).addTo(map);
   L.polyline(gb.tr.map(p=>[p[1],p[2]]),{color:'#ff3b3b',weight:4,opacity:.75,dashArray:'6 6'}).addTo(map);
   const icon=c=>L.divIcon({className:'',html:'<div class="gdot" style="background:'+c+'"></div>',iconSize:[16,16],iconAnchor:[8,8]});

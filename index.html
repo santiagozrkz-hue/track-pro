@@ -2630,14 +2630,14 @@ $('obdBtn').onclick=obdConnect;obdUI();
    y el sesgo del giroscopio. En marcha el ángulo sale de integrar el giro alrededor del eje de la moto (giroscopio),
    corregido despacio hacia atan(v·ω/g) (física de la curva: velocidad × giro), porque en una curva el acelerómetro solo
    "ve" la moto derecha. Detenido se corrige con el acelerómetro. Positivo = derecha. */
-const LEAN={disp:0,on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
+const LEAN={disp:0,rs:0,corr:0,flip:ls.get('tp.leanFlip',1)===-1?-1:1,on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
 const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vnorm=a=>{const n=Math.hypot(a[0],a[1],a[2])||1;return a.map(x=>x/n)},
   vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 let leanListen=false,leanRaf=0,leanTs=0,leanTxtV='',leanTxtM='';
 /* Dibujo fluido: cada cuadro de pantalla (60/s; 30/s en ultra ahorro) la aguja y los grados se acercan suave al valor medido.
    Solo es la animación: la lectura de los sensores sigue igual. */
 function leanLoop(ts){if(!teleOn||LEAN.st!=='ok'){leanRaf=0;return}leanRaf=requestAnimationFrame(leanLoop);
-  const dt=leanTs?Math.min(.1,(ts-leanTs)/1000):0;if(ECO&&dt<.03)return;leanTs=ts;
+  if(!leanTs){leanTs=ts;return}const dt=Math.min(.1,(ts-leanTs)/1000);if(ECO&&dt<.03)return;leanTs=ts;
   LEAN.disp+=(LEAN.ang-LEAN.disp)*(1-Math.exp(-dt/.09));leanDraw()}
 function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
   const now=performance.now(),dt=LEAN.t?Math.min(.1,(now-LEAN.t)/1000):0;LEAN.t=now;
@@ -2647,8 +2647,16 @@ function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)r
   const c=LEAN.cal;if(!c||!dt)return;
   const D=180/Math.PI,v=(LEAN.v||0)/3.6,accL=Math.atan2(-vdot(A,c.r),vdot(A,c.u))*D;
   if(W){const w=W.map((x,i)=>(x-c.b[i])/D),yu=vdot(w,c.u),yr=vdot(w,c.r);
-    LEAN.ang+=vdot(w,c.f)*D*dt;
-    const ref=v>3?Math.atan(-v*Math.sign(yu)*Math.hypot(yu,yr)/9.81)*D:accL;
+    const roll=vdot(w,c.f)*D;LEAN.ang+=roll*dt;
+    /* Algunos celulares (iPhone) entregan la gravedad con el signo contrario. Se detecta solo: al entrar o salir de una
+       curva, el giro del giroscopio y el cambio de la curva (velocidad × giro) deben ir al mismo lado; si van al revés
+       se invierte y se guarda en tp.leanFlip. */
+    let ref=accL;
+    if(v>3){const raw=Math.atan(-v*Math.sign(yu)*Math.hypot(yu,yr)/9.81)*D,prev=LEAN.rs;LEAN.rs+=(raw-LEAN.rs)*Math.min(1,dt/.25);
+      const dr=(LEAN.rs-prev)/dt;
+      if(v>8&&Math.abs(roll)>8&&Math.abs(dr)>8){LEAN.corr=Math.max(-1,Math.min(1,LEAN.corr+Math.sign(roll*LEAN.flip*dr)*dt));
+        if(LEAN.corr<-.4){LEAN.flip=-LEAN.flip;LEAN.corr=0;ls.set('tp.leanFlip',LEAN.flip);LEAN.maxL=LEAN.maxR=0}}
+      ref=LEAN.flip*raw}else LEAN.rs=0;
     LEAN.ang+=(ref-LEAN.ang)*Math.min(1,dt/(v>3?1.2:.5));
   }else LEAN.ang+=(accL-LEAN.ang)*Math.min(1,dt/.3);
   LEAN.ang=Math.max(-70,Math.min(70,LEAN.ang));

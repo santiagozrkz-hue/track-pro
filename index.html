@@ -410,17 +410,6 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tele .tst #tState{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tele .tst .tarr{margin-right:auto}
 #tele .tst button{padding:7px 14px;font-size:12px;letter-spacing:.06em;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
-#tele .tmain{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;min-height:0}
-#tele .tspd{display:flex;align-items:flex-end;gap:12px;line-height:.8}
-#tele .tspd b{font-weight:300;font-size:clamp(80px,46vh,340px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-#tele .tspd{position:relative}#tele .tclk{position:relative}
-#tele .tspd span{position:absolute;left:100%;bottom:0;padding-left:12px;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel);margin-bottom:.9vh}
-#tele .tclk{display:flex;align-items:flex-end;justify-content:center;gap:12px;font-weight:300;font-size:clamp(44px,23vh,170px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:.95;margin-top:1vh}
-#tele .tclk small{position:absolute;left:100%;bottom:1.2vh;padding-left:12px;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--mut);}
-#tele .trow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tele .trow div{background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
-#tele .trow b{display:block;font-weight:300;font-size:clamp(18px,5.5vh,32px);letter-spacing:-.02em;color:var(--ink);text-transform:none;font-variant-numeric:tabular-nums;line-height:1.1}
-#tele .trow b.up{color:#ff5a4f}#tele .trow b.dn{color:#3ddc84}
 #tele .tbar{height:6px;border-radius:9px;background:#1c1c1c;overflow:hidden;position:relative}
 #tele .tbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ff6b1a,var(--yel));border-radius:9px;transition:width .4s}
 #tele .tarr{padding:6px 14px;border-radius:999px;font-family:Michroma,Inter,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:var(--yel);color:#111;box-shadow:0 6px 30px #0009;white-space:nowrap}
@@ -437,15 +426,12 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tele .trot{display:none}
 @media (orientation:portrait){
   #tele{grid-template-columns:1fr;grid-template-rows:minmax(0,36fr) minmax(0,64fr)}
-  #tele .tclk{font-size:clamp(36px,17vw,96px)}
-  #tele .tspd b{font-size:clamp(56px,36vw,200px)}
-  #tele .trow b{font-size:clamp(18px,6vw,30px)}
   #tele .trot{display:block;font-size:12px;color:var(--mut);text-align:center}
 }
 .telebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:-6px 0 18px;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
 /* ===== Ultra ahorro de batería ===== */
 .eco{display:flex;gap:12px;align-items:flex-start;background:var(--carb);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:-6px 0 18px;cursor:pointer}
-.eco input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;padding:0;border:1.5px solid #ffffff60;border-radius:6px;background:transparent;display:grid;place-items:center}
+.eco input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0;border:1.5px solid #ffffff60;border-radius:6px;background:transparent;display:grid;place-items:center}
 .eco input:checked{background:var(--yel);border-color:var(--yel)}
 .eco input:checked::after{content:"";width:6px;height:11px;border:solid #111;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .eco b{display:block;font-weight:600}
@@ -460,12 +446,9 @@ body.ecoOn #tele .teco{display:inline-block}
 body.ecoOn *,body.ecoOn *::before,body.ecoOn *::after{animation:none!important;transition:none!important}
 body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* Semáforo de piques en la vista horizontal: se enciende al acercarte a la salida */
-#tele.armed .tspd b,#tele.go .tspd b{font-size:clamp(60px,30vh,220px)}
-#tele .tspd b{transition:font-size .5s ease}
 #tele .tseg,#tele .tref{z-index:1;background:#0c0c0cd9;padding:3px 6px;margin:-3px -6px;border-radius:8px;width:max-content;max-width:calc(100% - 12px)}
 #tele .ttree{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:1vh}
 #tele.armed .ttree,#tele.go .ttree{display:flex}
-#tele.armed .tclk,#tele.go .tclk{display:none}
 #tele .ttree .lt{display:flex;gap:12px;padding:10px 14px;border-radius:16px;background:repeating-linear-gradient(45deg,#181818 0 3px,#111 3px 6px);border:1px solid #ffffff1c;box-shadow:0 14px 40px #000c}
 #tele .ttree .c{display:flex;flex-direction:column;gap:8px}
 #tele .ttree i{display:block;width:min(34px,8vh);height:min(34px,8vh);border-radius:50%;background:#1b1b1b;box-shadow:inset 0 3px 6px #000,0 0 0 3px #0d0d0d,0 0 0 4px #ffffff10}
@@ -479,10 +462,97 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 #tele.go .ttree b{visibility:hidden}
 #tele .ttree{transition:opacity .5s ease}
 #tele.go.fade .ttree{opacity:0}
-#tele.clkin .tclk{animation:tpClkIn .5s ease both}
+#tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both}
 @keyframes tpClkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 body.ecoOn #tele .ttree{transition:opacity .5s ease!important}
-body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
+body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!important}
+/* ===== OBD2 Bluetooth ===== */
+#obdCard{display:block}
+#obdCard .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#obdCard .row .grow{min-width:220px}#obdBtn{flex:1 0 auto}
+#obdCard.on{border-color:#3ddc84}
+#obdLive{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#obdLive:empty{display:none}
+#obdLive div{background:#0c0c0c;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--mut)}
+#obdLive b{display:block;font-weight:300;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+#tele .tgear,#tele .trpm{display:none}
+#tele.obd .tgear{grid-area:g;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:var(--carb)}
+#tele .tgear b{font-weight:500;font-size:clamp(40px,22vh,150px);line-height:1;color:var(--yel);font-variant-numeric:tabular-nums}
+#tele .tgear span{font-family:Michroma,Inter,sans-serif;font-size:9px;letter-spacing:.22em;color:var(--mut);margin-top:4px}
+#tele.obd .trpm{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin-bottom:1vh}
+#tele .trpm .sg{flex:1;display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+#tele .trpm .sg i{height:clamp(8px,3.2vh,16px);border-radius:3px;background:#1c1c1c}
+#tele .trpm .sg i.g{background:#3ddc84}#tele .trpm .sg i.a{background:#ffb21a}#tele .trpm .sg i.r{background:#ff3b30}
+#tele .trpm.flash .sg i.r,#tele .trpm.flash .sg i.a{animation:tpShift .18s steps(2) infinite}
+@keyframes tpShift{50%{opacity:.25}}
+#tele .trpm b{font-weight:300;font-size:clamp(16px,5vh,28px);font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
+#tele .trpm small{font-family:Michroma,Inter,sans-serif;font-size:9px;letter-spacing:.2em;color:var(--mut)}
+/* ===== Ángulo de inclinación (moto) ===== */
+#leanBox.on{border-color:#3ddc84}
+#tele .tlean.need{border-color:var(--yel)}
+#tele .tlean.cal b{color:#3ddc84}
+#tele .tlean.need{animation:tpls2 1s ease-in-out infinite alternate}
+@keyframes tpls2{to{box-shadow:0 0 0 4px #ffd60a22}}
+
+/* ===== Recuadros: 3 grandes configurables (Stock: velocidad, cronómetro debajo, inclinación a la derecha) y el resto abajo ===== */
+#tele .tmain{flex:1;display:flex;flex-direction:column;min-height:0;gap:6px}
+#tele .tbig{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"g a c" "g b c";gap:8px}
+#tele .tbig.no3{grid-template-columns:auto minmax(0,1fr) 0;column-gap:0}#tele .tbig.no3 #tS3{display:none}
+#tele .tbig.no2 #tS1{grid-row:1/3}#tele .tbig.no2 #tS2{display:none}
+#tele .tbig.no1 #tS2{grid-row:1/3}#tele .tbig.no1 #tS1{display:none}
+#tele #tS1{grid-area:a}#tele #tS2{grid-area:b}#tele #tS3{grid-area:c}
+#tele.obd .tbig{grid-template-columns:auto minmax(0,1.55fr) minmax(0,1fr)}
+#tele .tslot{container-type:size;min-width:0;min-height:0;position:relative}
+#tele #tS3{border-left:1px solid var(--line)}
+#tele .tslot .tw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-transform:uppercase}
+#tele .tw .tl{font-family:Michroma,Inter,sans-serif;font-size:9.5px;letter-spacing:.2em;color:var(--mut);white-space:nowrap;text-transform:uppercase}
+#tele .tslot .tw .tl{font-size:10px;letter-spacing:.24em}
+#tele .tw b{font-weight:300;font-variant-numeric:tabular-nums;color:var(--ink);text-transform:none;white-space:nowrap}
+#tele .tslot .tw b{line-height:.84;letter-spacing:-.045em;font-size:min(calc((100cqh - 34px)*1.18),calc(100cqw / (var(--ch,3) * .6)))}
+#tele .tw[data-m="spd"]{--ch:3}#tele .tw[data-m="clk"]{--ch:6}#tele .tw[data-m="lean"]{--ch:3.3}#tele .tw[data-m="fin"]{--ch:6.3}#tele .tw[data-m="dlt"]{--ch:6.3}#tele .tw[data-m="max"]{--ch:3}
+#tele .tw .tu{font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel)}
+#tele .trow .tw .tu{display:none}
+#tele .tw b.up{color:#ff5a4f}#tele .tw b.dn{color:#3ddc84}
+#tele .trow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#tele .trow:empty{display:none}
+#tele .trow .tw{position:relative;background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;overflow:hidden}
+#tele .trow .tw .tl{display:block}
+#tele .trow .tw b{display:flex;align-items:baseline;gap:4px;font-size:clamp(18px,5.5vh,32px);letter-spacing:-.02em;line-height:1.1}
+#tele .tw b em{font-style:normal;font-size:.42em;color:var(--mut);letter-spacing:.1em;margin-left:.15em}
+#tele .trow .tw b em{font-size:.55em}
+#tele .tw small#tLeanM{display:block;font-size:9px;letter-spacing:.06em;text-transform:none;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#tele .tslot .tw small#tLeanM{font-size:clamp(10px,5cqh,15px);letter-spacing:.04em}
+#tele .tlean{cursor:pointer}
+#tele .lnb{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1px solid var(--line)}
+#tele .lnb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff2a}
+#tele .lnb i{position:absolute;left:50%;bottom:50%;width:3px;height:44%;margin-left:-1.5px;border-radius:2px;background:var(--yel);transform-origin:50% 100%;transition:transform .12s linear}
+#tele .tslot .tlean .lnb{position:relative;right:auto;top:auto;margin:2px 0 4px;order:-1;width:min(30cqh,50cqw);height:min(30cqh,50cqw);border-width:1.5px}
+#tele .tslot .tlean .lnb i{width:max(3px,2.4cqh);margin-left:calc(max(3px,2.4cqh) / -2)}
+#tele .tslot .tlean .tl{order:-2}
+#tele .tslot .tw{border-radius:18px}#tele .tslot .tlean.need{border:1px solid var(--yel)}
+#tele .tslot .tlean b{display:flex;flex-direction:column;align-items:center;font-size:min(calc((100cqh - 70px)*.62),calc(100cqw / (3.1 * .6)))}
+#tele .tslot .tlean b em{font-size:max(10px,.2em);letter-spacing:.32em;margin:.25em 0 0;color:var(--yel)}
+#tele.armed .ttree i,#tele.go .ttree i{width:min(30px,6.6vh);height:min(30px,6.6vh)}#tele.armed .ttree .st i,#tele.go .ttree .st i{width:min(18px,4vh);height:min(18px,4vh)}#tele .ttree{gap:4px}
+#tele .tlean.need b,#tele .tlean.err b{font-size:clamp(13px,3.6vh,20px)!important;letter-spacing:0!important}
+#tele .tlean.need b{color:var(--yel)}#tele .tlean.err b{color:#ff5a4f}
+#tele .tslot .tlean.need b,#tele .tslot .tlean.err b{font-size:clamp(16px,9cqh,30px)!important}
+#tele .ttree{grid-area:b;align-self:center;justify-self:center}
+#tele.armed #tS2,#tele.go #tS2{visibility:hidden}
+#tele.armed .tbig.no2 .ttree,#tele.go .tbig.no2 .ttree{grid-area:b}
+#tStash{display:none}
+#tele .tst .tcfgb{padding:7px 12px}
+#tCfg{position:absolute;inset:0;z-index:5;background:#070707f2;display:flex;align-items:center;justify-content:center;padding:14px}
+#tCfg[hidden]{display:none}
+#tCfg .bx{width:min(760px,100%);max-height:100%;overflow:auto;background:var(--carb);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+#tCfg h3{margin:0 0 2px;font-family:Michroma,Inter,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:400}
+#tCfg p{margin:0 0 10px;font-size:12.5px;color:var(--mut)}
+#tCfg .rw{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+#tCfg .rw>span{font-size:12px;color:var(--mut);line-height:1.25}#tCfg .rw>span b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+#tCfg .ch{display:flex;flex-wrap:wrap;gap:6px}
+#tCfg .ch button{min-height:0;padding:7px 11px;font-size:12.5px;border-radius:999px;background:#141414;color:var(--ink);border:1px solid var(--line)}
+#tCfg .ch button.on{background:var(--yel);border-color:var(--yel);color:#111;font-weight:600}
+#tCfg .ft{display:flex;gap:8px;margin-top:12px}#tCfg .ft button{flex:1;min-height:42px}
+#tCfg .ft .ghost{background:#141414;color:var(--ink);border:1px solid var(--line)}
+@media (orientation:portrait){#tele .tbig{grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr)}#tCfg .rw{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -556,6 +626,8 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
     <button type="button" class="telebtn" id="teleBtn"><span id="teleIc"></span>Vista horizontal · telemetría en vivo</button>
     <label class="eco" id="ecoBox"><input type="checkbox" id="ecoChk"><div><b>Activar ultra ahorro de batería</b><small>Para que el celular no se caliente ni gaste tanta batería en la rodada.</small></div></label>
+    <label class="eco" id="leanBox"><input type="checkbox" id="leanChk"><div><b>Ángulo de inclinación · moto</b><small>Muestra en la vista horizontal cuánto inclinas la moto en cada curva y tu máxima a cada lado, con el acelerómetro y el giroscopio del celular. <b style="display:inline;color:var(--ink)">El celular debe ir fijo en una base en la moto</b>: en la mano, el bolsillo o el tanque suelto dará lecturas erróneas. Antes de arrancar hay que calibrar en ceros con la moto derecha y quieta.</small></div></label>
+    <div class="card" id="obdCard" style="margin:-6px 0 18px"><div class="row"><div class="grow" style="flex:1"><b>Telemetría del vehículo · OBD2 Bluetooth</b><div class="small mut">Conecta un adaptador OBD2 Bluetooth BLE al conector de diagnóstico y verás RPM, marcha y velocidad real en la vista horizontal.</div><div class="small mut" id="obdSt" style="margin-top:6px"></div></div><button type="button" class="ghost" id="obdBtn">Conectar adaptador</button></div><div id="obdLive"></div></div>
     <div class="ecoT" id="ecoTips" hidden>
       <h4>La app ya hizo esto</h4>
       <ul id="ecoAuto"></ul>
@@ -649,18 +721,31 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
 <div id="tele" hidden>
   <div class="tmap"><svg id="tSvg" aria-label="Mapa del tramo"></svg><div class="tseg" id="tSeg"></div><div class="tref" id="tRef"></div></div>
   <div class="tdat">
-    <div class="tst"><span class="dot" id="tDot"></span><div class="tarr" id="tArr" hidden></div><span id="tState">En espera</span><span class="teco">AHORRO</span><button type="button" id="tX">Salir</button></div>
+    <div class="tst"><span class="dot" id="tDot"></span><div class="tarr" id="tArr" hidden></div><span id="tState">En espera</span><span class="teco">AHORRO</span><button type="button" class="tcfgb" id="tCfgB">Pantalla</button><button type="button" id="tX">Salir</button></div>
     <div class="tmain">
-      <div class="tspd"><b id="tV">0</b><span>KM/H</span></div>
-      <div class="tclk"><small>TIEMPO</small><span id="tClk">0:00.0</span></div>
-      <div class="ttree" id="tTree" aria-live="polite"><div class="lt"><div class="c st"><i></i><i></i></div><div class="c st"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c gr"><i></i><i></i></div><div class="c rd"><i></i><i></i></div></div><b id="tTreeT">Salida</b></div>
+      <div class="trpm" id="tRpm"><div class="sg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="tRpmN">–</b><small>RPM</small></div>
+      <div class="tbig" id="tBig">
+        <div class="tgear"><b id="tGearN">N</b><span>MARCHA</span></div>
+        <div class="tslot" id="tS1"></div><div class="tslot" id="tS2"></div><div class="tslot" id="tS3"></div>
+        <div class="ttree" id="tTree" aria-live="polite"><div class="lt"><div class="c st"><i></i><i></i></div><div class="c st"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c gr"><i></i><i></i></div><div class="c rd"><i></i><i></i></div></div><b id="tTreeT">Salida</b></div>
+      </div>
     </div>
-    <div class="trow"><div><span id="tFL">A la meta</span><b id="tF">–</b></div><div><span id="tDL">Vs récord</span><b id="tD">–</b></div><div>Máxima<b id="tMax">–</b></div></div>
+    <div class="trow" id="tRow"></div>
+    <div id="tStash">
+      <div class="tw" data-m="spd"><span class="tl">Velocidad</span><b id="tV">0</b><small class="tu">KM/H</small></div>
+      <div class="tw" data-m="clk"><span class="tl">Tiempo</span><b id="tClk">0:00.0</b></div>
+      <div class="tw tlean" data-m="lean" id="tLean" role="button" aria-label="Inclinación: toca para calibrar"><span class="tl">Inclinación</span><b id="tLeanV">–</b><small id="tLeanM">Toca para calibrar</small><span class="lnb"><i id="tLeanI"></i></span></div>
+      <div class="tw" data-m="fin"><span class="tl" id="tFL">A la meta</span><b id="tF">–</b></div>
+      <div class="tw" data-m="dlt"><span class="tl" id="tDL">Vs récord</span><b id="tD">–</b></div>
+      <div class="tw" data-m="max"><span class="tl">Máxima</span><b id="tMax">–</b><small class="tu">KM/H</small></div>
+    </div>
     <div class="tbar"><i id="tP"></i></div>
     <div class="tfin"><button type="button" id="tRes">Ver resultado</button></div>
     <div class="trot">Gira el teléfono en horizontal para verla más grande</div>
     <div class="tcr">Desarrollada por Santiago Sanabria Idarraga</div>
   </div>
+  <div id="tCfg" hidden><div class="bx"><h3>Recuadros grandes</h3><p>Elige qué ves en grande. Lo que no esté arriba queda en los recuadros pequeños de abajo.</p><div id="tCfgR"></div>
+    <div class="ft"><button type="button" class="ghost" id="tCfgStock">Restaurar Stock</button><button type="button" id="tCfgOk">Listo</button></div></div></div>
 </div>
 <nav class="tabs" id="tabs">
   <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="8" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/></svg>Feed</a>
@@ -2312,7 +2397,7 @@ async function openCompare(idA,idB){
 /* ===== Telemetría en vivo: vista horizontal con mini mapa, velocidad, tiempo y aviso de llegada =====
    Referencia del mapa = recorrido de la mejor pasada con GPS del tramo (guardada en el teléfono para usarla sin señal).
    Si no hay ninguna, se dibuja la línea recta salida-meta. */
-let teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=null;
+let teleView=null,teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=null;
 /* Ultra ahorro de batería: menos refrescos de pantalla y sin animaciones. El GPS y la toma de tiempo no cambian (precisión máxima). */
 let ECO=!!ls.get('tp.eco',0),ecoT=0,ecoHero=0,ecoMap=0;
 function ecoUI(){document.body.classList.toggle('ecoOn',ECO);$('ecoChk').checked=ECO;$('ecoBox').classList.toggle('on',ECO);$('ecoTips').hidden=!ECO;
@@ -2361,8 +2446,12 @@ function drawTele(fix){
     let b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;for(const p of V){b0=Math.min(b0,p[0]);b1=Math.max(b1,p[0]);c0=Math.min(c0,p[1]);c1=Math.max(c1,p[1])}
     const mh=600/110540,mw=600/(111320*k);if(b1-b0<mh){const m=(b0+b1)/2;b0=m-mh/2;b1=m+mh/2}if(c1-c0<mw){const m=(c0+c1)/2;c0=m-mw/2;c1=m+mw/2}
     a0=b0;a1=b1;o0=c0;o1=c1}
-  const sx=(W-pad*2)/Math.max(1e-6,(o1-o0)*k),sy=(H-top-bot)/Math.max(1e-6,a1-a0),sc=Math.min(sx,sy);
-  const cx=(o0+o1)/2,cy=(a0+a1)/2,X=p=>(W/2+(p[1]-cx)*k*sc).toFixed(1),Y=p=>(top+(H-top-bot)/2-(p[0]-cy)*sc).toFixed(1),pl=L=>L.map(p=>X(p)+','+Y(p)).join(' ');
+  const sx=(W-pad*2)/Math.max(1e-6,(o1-o0)*k),sy=(H-top-bot)/Math.max(1e-6,a1-a0);let sc=Math.min(sx,sy);
+  let cx=(o0+o1)/2,cy=(a0+a1)/2;
+  /* Movimiento suave del mapa: centro y zoom se acercan poco a poco al objetivo (sin saltos entre lecturas) */
+  const tv=teleView;if(tv&&tv.seg===sg.id&&tv.W===W&&tv.H===H&&Math.abs(Math.log(sc/tv.sc))<4){const f=ECO?.7:.35;cx=tv.cx+(cx-tv.cx)*f;cy=tv.cy+(cy-tv.cy)*f;sc=Math.exp(Math.log(tv.sc)+(Math.log(sc)-Math.log(tv.sc))*f)}
+  teleView={seg:sg.id,W,H,cx,cy,sc};
+  const X=p=>(W/2+(p[1]-cx)*k*sc).toFixed(1),Y=p=>(top+(H-top-bot)/2-(p[0]-cy)*sc).toFixed(1),pl=L=>L.map(p=>X(p)+','+Y(p)).join(' ');
   let o='<defs><pattern id="tChk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#111"/><rect x="3" y="3" width="3" height="3" fill="#111"/></pattern></defs>';
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'+(ref?'':' stroke-dasharray="6 6"')+'/>';
@@ -2377,8 +2466,7 @@ function drawTele(fix){
 }
 function teleFix(fix,sp){
   if(!teleOn)return;teleTree();const sg=teleSeg();if(!sg)return;
-  if(phase==='run')teleMax=Math.max(teleMax,sp);
-  $('tV').textContent=Math.round(sp);$('tMax').textContent=teleMax?Math.round(teleMax):'–';
+  const spd=obdFresh()&&obd.kmh!=null?obd.kmh:sp;LEAN.v=spd;if(phase==='run'&&spd>teleMax)teleMax=spd;$('tV').textContent=Math.round(spd);$('tMax').textContent=teleMax?Math.round(teleMax):'–';
   const ref=getRef(sg.id),rp=refPos(ref,fix),dF=dist(fix,B(sg));
   let left=dF;if(rp&&phase==='run')left=rp.left;
   if(phase==='run'){
@@ -2399,7 +2487,7 @@ function teleFix(fix,sp){
 /* Semáforo: blancas a 300 y 200 m, ámbar a 200, 60 y 25 m (mismos puntos del aviso de salida), verde al arrancar, rojo si te pasaste */
 let goUntil=0;
 /* Al cruzar la salida: verde 0,6 s, el semáforo se difumina en 0,5 s y aparece el cronómetro */
-function teleGo(){const el=$('tele');goUntil=Date.now()+1100;$('tArr').hidden=true;el.classList.remove('armed','fade','clkin');el.classList.add('go');setTree(7,'');
+function teleGo(){const el=$('tele');LEAN.maxL=LEAN.maxR=0;goUntil=Date.now()+1100;$('tArr').hidden=true;el.classList.remove('armed','fade','clkin');el.classList.add('go');setTree(7,'');
   setTimeout(()=>el.classList.add('fade'),600);
   setTimeout(()=>{el.classList.remove('go','fade');el.classList.add('clkin');drawTele(prev);setTimeout(()=>el.classList.remove('clkin'),600)},1100)}
 function teleTree(){const el=$('tele');if(!teleOn)return;
@@ -2434,14 +2522,158 @@ async function openTele(){
   try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
   loadRef(teleSeg());
+  if(LEAN.on){LEAN.cal=null;LEAN.st='need';LEAN.maxL=LEAN.maxR=0;leanShow()}
 }
-async function closeTele(){teleOn=false;$('tele').hidden=true;$('tele').classList.remove('fin');
+async function closeTele(){teleOn=false;leanSensors(false);$('tele').hidden=true;$('tele').classList.remove('fin');
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
   try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}}
 $('teleBtn').onclick=openTele;
 $('tX').onclick=closeTele;
 $('tRes').onclick=closeTele;
 new ResizeObserver(()=>{if(teleOn)drawTele(prev)}).observe($('tSvg'));
+/* ===== OBD2 por Bluetooth (BLE): RPM, velocidad real y marcha calculada =====
+   Adaptadores tipo ELM327 BLE (Vgate iCar Pro BLE, OBDLink CX, clones FFF0/FFE0). App Android: plugin nativo
+   BluetoothLe; Chrome de Android/PC: Web Bluetooth. iPhone: Safari no permite Bluetooth. */
+const OBD_SVCS=['0000fff0-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000ae30-0000-1000-8000-00805f9b34fb','0000ffb0-0000-1000-8000-00805f9b34fb'];
+const obd={st:'off',rpm:null,kmh:null,t:0,gear:null,max:7000,name:'',msg:''};
+let obdIo=null,obdBuf='',obdWait=null,obdLoop=0,obdGears=[];
+const OBD_OK=NATIVE||!!(navigator.bluetooth&&navigator.bluetooth.requestDevice);
+const hex2s=h=>{let s='';for(let i=0;i+1<h.length;i+=2)s+=String.fromCharCode(parseInt(h.substr(i,2),16));return s};
+const s2hex=s=>[...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+function obdData(txt){obdBuf+=txt;const k=obdBuf.indexOf('>');if(k<0)return;const r=obdBuf.slice(0,k);obdBuf=obdBuf.slice(k+1);if(obdWait){const w=obdWait;obdWait=null;w(r)}}
+function obdCmd(c,ms){return new Promise(res=>{const tm=setTimeout(()=>{if(obdWait===done){obdWait=null;res('')}},ms||1500);const done=r=>{clearTimeout(tm);res(r)};obdWait=done;obdBuf='';obdIo.write(c+'\r').catch(()=>{clearTimeout(tm);obdWait=null;res('')})})}
+/* Conexión: elige el servicio con una característica de notificación y otra de escritura */
+async function obdOpenNative(){const B=Capacitor.registerPlugin('BluetoothLe');await B.initialize({});
+  const saved=ls.get('tp.obdDev',null);let dev=null;
+  if(saved){try{await B.connect({deviceId:saved.id,timeout:8000});dev=saved}catch(e){dev=null}}
+  if(!dev){dev=await B.requestDevice({optionalServices:OBD_SVCS});await B.connect({deviceId:dev.deviceId||dev.id,timeout:10000});dev={id:dev.deviceId||dev.id,name:dev.name||'OBD2'}}
+  const id=dev.id;const {services}=await B.getServices({deviceId:id});const pick=obdPick(services.map(s=>({uuid:s.uuid,ch:s.characteristics.map(c=>({uuid:c.uuid,p:c.properties}))})));
+  if(!pick)throw new Error('Este adaptador no tiene un canal de datos compatible');
+  await B.addListener('disconnected|'+id,()=>obdLost());
+  await B.addListener('notification|'+id+'|'+pick.s+'|'+pick.n,e=>obdData(hex2s(e.value||'')));
+  await B.startNotifications({deviceId:id,service:pick.s,characteristic:pick.n});
+  ls.set('tp.obdDev',dev);obd.name=dev.name||'OBD2';
+  return {write:s=>(pick.wr?B.writeWithoutResponse:B.write).call(B,{deviceId:id,service:pick.s,characteristic:pick.w,value:s2hex(s)}),close:()=>B.disconnect({deviceId:id}).catch(()=>{})}}
+async function obdOpenWeb(){const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS});
+  dev.addEventListener('gattserverdisconnected',()=>obdLost());const g=await dev.gatt.connect();const L=[];
+  for(const s of await g.getPrimaryServices()){let ch=[];try{ch=await s.getCharacteristics()}catch(e){}L.push({uuid:s.uuid,svc:s,ch:ch.map(c=>({uuid:c.uuid,c,p:c.properties}))})}
+  const pick=obdPick(L);if(!pick)throw new Error('Este adaptador no tiene un canal de datos compatible');
+  const sv=L.find(x=>x.uuid===pick.s),nc=sv.ch.find(x=>x.uuid===pick.n).c,wc=sv.ch.find(x=>x.uuid===pick.w).c;
+  nc.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;let t='';for(let i=0;i<v.byteLength;i++)t+=String.fromCharCode(v.getUint8(i));obdData(t)});await nc.startNotifications();
+  obd.name=dev.name||'OBD2';
+  return {write:s=>{const b=new TextEncoder().encode(s);return wc.properties.writeWithoutResponse?wc.writeValueWithoutResponse(b):wc.writeValue(b)},close:()=>{try{dev.gatt.disconnect()}catch(e){}}}}
+function obdPick(L){const known=s=>{const i=OBD_SVCS.indexOf(s.uuid.toLowerCase());return i<0?99:i};
+  for(const s of [...L].sort((a,b)=>known(a)-known(b))){const n=s.ch.find(c=>c.p&&(c.p.notify||c.p.indicate)),w=s.ch.find(c=>c.p&&(c.p.write||c.p.writeWithoutResponse));
+    if(n&&w)return {s:s.uuid,n:n.uuid,w:w.uuid,wr:!!(w.p.writeWithoutResponse&&!w.p.write)}}return null}
+async function obdConnect(){if(!OBD_OK){toast('En iPhone aún no se puede: Safari no permite Bluetooth.');return}
+  if(obd.st==='on'||obd.st==='init'){obdStop();return}
+  obd.st='init';obd.msg='Conectando…';obdUI();
+  try{obdIo=NATIVE?await obdOpenNative():await obdOpenWeb()}catch(e){obd.st='off';obd.msg=/cancel|User/i.test(e.message||'')?'':'No se pudo conectar: '+(e.message||e);obdUI();return}
+  obd.msg='Iniciando el adaptador…';obdUI();
+  await obdCmd('ATZ',3000);for(const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP0'])await obdCmd(c);
+  const r=(await obdCmd('0100',9000)).replace(/\s/g,'');
+  if(!/4100/.test(r)){obd.msg=/UNABLETOCONNECT|NODATA|ERROR/i.test(r)?'El adaptador conectó, pero la ECU no responde en OBD2. Prende el motor y vuelve a intentar.':'El adaptador no respondió como ELM327.';obd.st='err';obdUI();return}
+  obd.st='on';obd.msg='';obdGears=ls.get('tp.obdGears.'+(profile&&profile.vehicle_id||'x'),[]);obdUI();obdPoll();
+}
+async function obdPoll(){const me_=++obdLoop;
+  while(obd.st==='on'&&me_===obdLoop){
+    const a=(await obdCmd('010C',800)).replace(/\s/g,''),m=a.match(/410C([0-9A-F]{4})/i);if(m){obd.rpm=parseInt(m[1],16)/4;obd.t=Date.now();if(obd.rpm>obd.max*.97)obd.max=Math.ceil(obd.rpm/500)*500+500}
+    const b=(await obdCmd('010D',800)).replace(/\s/g,''),n=b.match(/410D([0-9A-F]{2})/i);if(n){obd.kmh=parseInt(n[1],16);obd.t=Date.now()}
+    obdGear();obdShow();if(!m&&!n)await new Promise(r=>setTimeout(r,300))}}
+/* Marcha calculada: cada marcha tiene una relación RPM/velocidad fija. Se aprende sola en los primeros minutos
+   (grupos de relaciones que se repiten); marcha 1 = la relación más alta. */
+function obdGear(){const r=obd.rpm,v=obd.kmh;obd.gear=null;if(!r||!v||v<8||r<900)return;const q=r/v;
+  let g=obdGears.find(x=>Math.abs(x.q-q)/x.q<.06);if(g){g.q+=(q-g.q)*.05;g.n=Math.min(g.n+1,9999)}else if(obdGears.length<8)obdGears.push(g={q,n:1});
+  if(g&&g.n%50===0)ls.set('tp.obdGears.'+(profile&&profile.vehicle_id||'x'),obdGears);
+  const ok=obdGears.filter(x=>x.n>=25).sort((a,b)=>b.q-a.q);const i=g?ok.indexOf(g):-1;obd.gear=i>=0?i+1:null}
+function obdLost(){if(obd.st==='off')return;obd.st='err';obd.msg='Se perdió la conexión con el adaptador.';obdLoop++;obdUI()}
+function obdStop(){obdLoop++;obd.st='off';obd.msg='';obd.rpm=obd.kmh=obd.gear=null;try{obdIo&&obdIo.close()}catch(e){}obdIo=null;obdUI()}
+const obdFresh=()=>obd.st==='on'&&Date.now()-obd.t<2500;
+function obdUI(){const b=$('obdBtn');if(!b)return;b.textContent=obd.st==='on'||obd.st==='init'?'Desconectar':'Conectar adaptador';
+  $('obdSt').textContent=!OBD_OK?'En iPhone aún no: Safari no permite Bluetooth. Funciona en la app Android y en Chrome de Android.':obd.msg||(obd.st==='on'?'Conectado a '+obd.name+'.':'Sin conectar.');
+  $('obdCard').classList.toggle('on',obd.st==='on');$('tele').classList.toggle('obd',obd.st==='on');obdShow()}
+function obdShow(){const f=obdFresh();
+  if($('obdLive'))$('obdLive').innerHTML=obd.st==='on'?'<div><b>'+(f&&obd.rpm!=null?nf(obd.rpm):'–')+'</b>RPM</div><div><b>'+(f&&obd.kmh!=null?obd.kmh:'–')+'</b>km/h real</div><div><b>'+(f&&obd.gear?obd.gear:'–')+'</b>Marcha</div>':'';
+  if(!teleOn)return;$('tele').classList.toggle('obd',obd.st==='on');if(obd.st!=='on')return;
+  $('tGearN').textContent=f&&obd.gear?obd.gear:'N';$('tRpmN').textContent=f&&obd.rpm!=null?nf(obd.rpm):'–';
+  const p=f&&obd.rpm?Math.min(1,obd.rpm/obd.max):0,segs=$('tRpm').querySelectorAll('i'),n=Math.round(p*segs.length);
+  segs.forEach((s,i)=>s.className=i<n?(i>=segs.length-2?'r':i>=segs.length-5?'a':'g'):'');$('tRpm').classList.toggle('flash',p>.93);
+  if(f&&obd.kmh!=null)$('tV').textContent=obd.kmh}
+$('obdBtn').onclick=obdConnect;obdUI();
+/* ===== Ángulo de inclinación (moto) =====
+   Celular fijo en una base. Calibración con la moto derecha y quieta: se toma la dirección "arriba" de la moto (gravedad)
+   y el sesgo del giroscopio. En marcha el ángulo sale de integrar el giro alrededor del eje de la moto (giroscopio),
+   corregido despacio hacia atan(v·ω/g) (física de la curva: velocidad × giro), porque en una curva el acelerómetro solo
+   "ve" la moto derecha. Detenido se corrige con el acelerómetro. Positivo = derecha. */
+const LEAN={on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vnorm=a=>{const n=Math.hypot(a[0],a[1],a[2])||1;return a.map(x=>x/n)},
+  vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+let leanListen=false;
+function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  const now=performance.now(),dt=LEAN.t?Math.min(.1,(now-LEAN.t)/1000):0;LEAN.t=now;
+  const A=[a.x,a.y,a.z],r=e.rotationRate,W=r&&r.alpha!=null&&r.beta!=null?[r.beta,r.gamma,r.alpha]:null;
+  if(W)LEAN.gyro=true;else if(LEAN.gyro==null)LEAN.gyro=false;
+  if(LEAN.smp){LEAN.smp.push([A,W]);return}
+  const c=LEAN.cal;if(!c||!dt)return;
+  const D=180/Math.PI,v=(LEAN.v||0)/3.6,accL=Math.atan2(-vdot(A,c.r),vdot(A,c.u))*D;
+  if(W){const w=W.map((x,i)=>(x-c.b[i])/D),yu=vdot(w,c.u),yr=vdot(w,c.r);
+    LEAN.ang+=vdot(w,c.f)*D*dt;
+    const ref=v>3?Math.atan(-v*Math.sign(yu)*Math.hypot(yu,yr)/9.81)*D:accL;
+    LEAN.ang+=(ref-LEAN.ang)*Math.min(1,dt/(v>3?1.2:.5));
+  }else LEAN.ang+=(accL-LEAN.ang)*Math.min(1,dt/.3);
+  LEAN.ang=Math.max(-70,Math.min(70,LEAN.ang));
+  if(LEAN.v>15){if(LEAN.ang>LEAN.maxR)LEAN.maxR=LEAN.ang;if(-LEAN.ang>LEAN.maxL)LEAN.maxL=-LEAN.ang}
+  if(now-LEAN.ui>(ECO?250:80)){LEAN.ui=now;leanShow()}}
+function leanSensors(on){if(on&&!leanListen){window.addEventListener('devicemotion',leanMotion);leanListen=true}
+  if(!on&&leanListen){window.removeEventListener('devicemotion',leanMotion);leanListen=false}}
+async function leanPerm(){/* iPhone: el permiso de sensores de movimiento solo se puede pedir tocando un botón */
+  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)){LEAN.st='err';LEAN.msg='Permiso de movimiento negado';leanShow();return false}}}catch(e){}
+  if(typeof DeviceMotionEvent==='undefined'){LEAN.st='err';LEAN.msg='Sin sensores de movimiento';leanShow();return false}
+  return true}
+const leanTxt=x=>Math.abs(x)<1.5?'0°':(x>0?'D ':'I ')+Math.round(Math.abs(x))+'°';
+function leanShow(){const el=$('tLean');if(!el||!teleOn)return;
+  el.classList.toggle('need',LEAN.st==='need');el.classList.toggle('cal',LEAN.st==='cal');el.classList.toggle('err',LEAN.st==='err');
+  if(LEAN.st==='need'){$('tLeanV').textContent='Calibrar';$('tLeanM').textContent='Moto derecha y quieta: toca';$('tLeanI').style.transform='';return}
+  if(LEAN.st==='cal'){$('tLeanV').textContent='Quieto · '+LEAN.msg;$('tLeanM').textContent='Calibrando en ceros';return}
+  if(LEAN.st==='err'){$('tLeanV').textContent=LEAN.msg;$('tLeanM').textContent='Toca para calibrar de nuevo';return}
+  $('tLeanV').innerHTML=Math.round(Math.abs(LEAN.ang))+'°<em>'+(Math.abs(LEAN.ang)<1.5?'':LEAN.ang>0?'DER':'IZQ')+'</em>';
+  $('tLeanM').textContent='Máx  I '+Math.round(LEAN.maxL)+'°  ·  D '+Math.round(LEAN.maxR)+'°'+(LEAN.gyro===false?' · sin giroscopio':'');
+  $('tLeanI').style.transform='rotate('+LEAN.ang.toFixed(1)+'deg)'}
+async function leanCalibrate(){if(LEAN.st==='cal')return;if(!(await leanPerm()))return;leanSensors(true);
+  LEAN.st='cal';LEAN.smp=[];for(let k=3;k>0;k--){LEAN.msg=k;leanShow();await new Promise(r=>setTimeout(r,700))}
+  const S=LEAN.smp;LEAN.smp=null;
+  const fail=m=>{LEAN.st='err';LEAN.msg=m;leanShow()};
+  if(S.length<10)return fail('Sin sensores · revisa permisos');
+  const m=[0,0,0],b=[0,0,0];let nb=0;S.forEach(([A,W])=>{for(let i=0;i<3;i++)m[i]+=A[i]/S.length;if(W){nb++;for(let i=0;i<3;i++)b[i]+=W[i]}});
+  if(nb)for(let i=0;i<3;i++)b[i]/=nb;
+  const g=Math.hypot(m[0],m[1],m[2]),dev=Math.max(...S.map(([A])=>Math.hypot(A[0]-m[0],A[1]-m[1],A[2]-m[2])));
+  if(g<7||g>12.5||dev>1.6||(nb&&Math.max(...S.filter(x=>x[1]).map(([,W])=>Math.hypot(W[0]-b[0],W[1]-b[1],W[2]-b[2])))>8))return fail('Se movió · repite');
+  const u=vnorm(m),z=[0,0,1],zz=z.map((x,i)=>x-vdot(z,u)*u[i]);
+  if(Math.hypot(...zz)<.35)return fail('Celular acostado');/* la pantalla debe mirar al piloto, no al cielo */
+  const f=vnorm(zz.map(x=>-x)),r=vcross(f,u);
+  LEAN.cal={u,f,r,b};LEAN.ang=0;LEAN.maxL=LEAN.maxR=0;LEAN.st='ok';LEAN.t=0;leanShow();if(navigator.vibrate)navigator.vibrate(80)}
+function leanUI(){$('leanChk').checked=LEAN.on;$('leanBox').classList.toggle('on',LEAN.on);$('tele').classList.toggle('lean',LEAN.on);teleLayout()}
+$('leanChk').onchange=async()=>{LEAN.on=$('leanChk').checked;ls.set('tp.lean',LEAN.on?1:0);leanUI();if(LEAN.on)await leanPerm();else leanSensors(false)};
+$('tLean').onclick=leanCalibrate;
+/* Recuadros grandes: 3 configurables por el piloto (tp.teleLay). Stock: velocidad, cronómetro debajo, inclinación a la derecha */
+const TW_ALL=['spd','clk','lean','fin','dlt','max'],TW_N={spd:'Velocidad',clk:'Cronómetro',lean:'Inclinación',fin:'A la meta',dlt:'Vs récord',max:'Máxima'},TW_STOCK=['spd','clk','lean'];
+let teleLay=(a=>Array.isArray(a)&&a.length===3?a:TW_STOCK.slice())(ls.get('tp.teleLay',null));
+function teleLayout(){const av=m=>m&&(m!=='lean'||LEAN.on),w=m=>document.querySelector('#tele .tw[data-m="'+m+'"]'),st=$('tStash');
+  TW_ALL.forEach(m=>st.appendChild(w(m)));
+  const big=teleLay.map(m=>av(m)?m:null);
+  ['tS1','tS2','tS3'].forEach((id,i)=>{if(big[i])$(id).appendChild(w(big[i]))});
+  TW_ALL.filter(m=>av(m)&&!big.includes(m)).forEach(m=>$('tRow').appendChild(w(m)));
+  const g=$('tBig');['no1','no2','no3'].forEach((c,i)=>g.classList.toggle(c,!big[i]))}
+function teleCfg(){const R=$('tCfgR'),names=['Grande principal','Grande abajo','Grande a la derecha'],hint=['Arriba a la izquierda','Debajo del principal','Al lado derecho'];
+  R.innerHTML=names.map((n,i)=>'<div class="rw"><span><b>'+n+'</b>'+hint[i]+'</span><div class="ch">'+TW_ALL.concat(i?['']:[]).map(m=>'<button type="button" data-i="'+i+'" data-m="'+m+'" class="'+((teleLay[i]||'')===m?'on':'')+'">'+(m?TW_N[m]:'Vacío')+'</button>').join('')+'</div></div>').join('');
+  R.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i,m=b.dataset.m||null,j=m?teleLay.indexOf(m):-1;
+    if(j>=0&&j!==i)teleLay[j]=teleLay[i];teleLay[i]=m;
+    if(m==='lean'&&!LEAN.on){LEAN.on=true;ls.set('tp.lean',1);leanUI();await leanPerm();LEAN.cal=null;LEAN.st='need'}
+    ls.set('tp.teleLay',teleLay);teleLayout();leanShow();teleCfg()})}
+$('tCfgB').onclick=()=>{teleCfg();$('tCfg').hidden=false};
+$('tCfgOk').onclick=()=>{$('tCfg').hidden=true};
+$('tCfgStock').onclick=()=>{teleLay=TW_STOCK.slice();ls.set('tp.teleLay',teleLay);teleLayout();leanShow();teleCfg()};
+leanUI();
 $('teleIc').outerHTML=I('map');
 function route(){
   const v=(location.hash||'#inicio').slice(1);const ok=['inicio','correr','tramos','ranking','amigos','perfil'].includes(v)?v:'inicio';

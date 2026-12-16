@@ -1,11 +1,10 @@
 {
-  "build": 6,
-  "version": "1.0.6",
+  "build": 7,
+  "version": "1.0.7",
   "fecha": "16 dic 2026",
   "novedades": [
-    "Ruedita de vigencia por cada papel: verde y llena cuando está al día, roja y vacía cuando se vence",
-    "Sube tus papeles en PDF o varias fotos (frente y reverso)",
-    "Ver mis papeles sin internet: quedan guardados en el celular",
-    "Arreglado: el botón Guardar papeles no guardaba"
+    "Selector de moto o carro más limpio, sin emoticones",
+    "Ruedita de vigencia por cada papel",
+    "Papeles en PDF o fotos, visibles sin internet"
   ]
 }

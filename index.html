@@ -531,7 +531,7 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
     <label class="eco" id="ecoBox"><input type="checkbox" id="ecoChk"><div><b>Activar ultra ahorro de batería</b><small>Para que el celular no se caliente ni gaste tanta batería en la rodada.</small></div></label>
     <div class="ecoT" id="ecoTips" hidden>
       <h4>La app ya hizo esto</h4>
-      <ul id="ecoAuto"><li>Pantalla y mapa se actualizan una vez por segundo, sin animaciones.</li></ul>
+      <ul id="ecoAuto"></ul>
       <h4>Haz esto en tu celular</h4>
       <ol>
         <li><b>Brillo al mínimo.</b> Si proyectas en la pantalla de la moto, el celular no necesita verse.</li>
@@ -809,7 +809,7 @@ async function apkPromo(){
 function gpsStart(){
   if(!NATIVE){watch=navigator.geolocation.watchPosition(onFix,e=>warn('No se pudo leer el GPS: '+e.message+'. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:0,timeout:15000});return}
   watch='bg';
-  Capacitor.nativeCallback('BackgroundGeolocation','start',{backgroundTitle:'Track Pro está grabando',backgroundMessage:'GPS activo. Puedes bloquear la pantalla.',requestPermissions:true,stale:false,distanceFilter:0,minIntervalMs:ECO?1000:200},(l,err)=>{
+  Capacitor.nativeCallback('BackgroundGeolocation','start',{backgroundTitle:'Track Pro está grabando',backgroundMessage:'GPS activo. Puedes bloquear la pantalla.',requestPermissions:true,stale:false,distanceFilter:0,minIntervalMs:200},(l,err)=>{
     if(watch===null)return;
     if(err){warn(err.code==='NOT_AUTHORIZED'?'Track Pro no tiene permiso de ubicación. Ve a Ajustes › Aplicaciones › Track Pro › Permisos › Ubicación y elige «Permitir solo con la app en uso» con ubicación precisa.':'No se pudo leer el GPS: '+(err.message||err.code||''));return}
     if(l)onFix({coords:{latitude:l.latitude,longitude:l.longitude,accuracy:l.accuracy,altitude:l.altitude,speed:l.speed},timestamp:l.time||Date.now()})})}
@@ -878,7 +878,7 @@ function onFix(p){
   teleFix(fix,sp);
   prev=fix;
 }
-function tick(){cancelAnimationFrame(raf);clearTimeout(ecoT);const f=()=>{if(phase!=='run')return;const e=Date.now()/1000-tStart;$('clock').textContent=fmt(ECO?Math.floor(e):e);teleClock();if(ECO)ecoT=setTimeout(f,1000-(Date.now()%1000));else raf=requestAnimationFrame(f)};f()}
+function tick(){cancelAnimationFrame(raf);clearTimeout(ecoT);const f=()=>{if(phase!=='run')return;const e=Date.now()/1000-tStart;$('clock').textContent=fmt(e);teleClock();if(ECO)ecoT=setTimeout(f,100);else raf=requestAnimationFrame(f)};f()}
 
 /* Aviso de llegada a la salida: colores de gris a verde; rojo si se pasó */
 let apState='';
@@ -2278,12 +2278,11 @@ async function openCompare(idA,idB){
    Referencia del mapa = recorrido de la mejor pasada con GPS del tramo (guardada en el teléfono para usarla sin señal).
    Si no hay ninguna, se dibuja la línea recta salida-meta. */
 let teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=null;
-/* Ultra ahorro de batería: menos refrescos de pantalla, sin animaciones y, en la app Android, GPS a 1 lectura por segundo */
+/* Ultra ahorro de batería: menos refrescos de pantalla y sin animaciones. El GPS y la toma de tiempo no cambian (precisión máxima). */
 let ECO=!!ls.get('tp.eco',0),ecoT=0,ecoHero=0,ecoMap=0;
 function ecoUI(){document.body.classList.toggle('ecoOn',ECO);$('ecoChk').checked=ECO;$('ecoBox').classList.toggle('on',ECO);$('ecoTips').hidden=!ECO;
-  $('ecoAuto').innerHTML='<li>Pantalla y mapa se actualizan una vez por segundo, sin animaciones.</li>'+(NATIVE?'<li>GPS a una lectura por segundo (en vez de cinco). El cronometraje sigue igual de preciso en la salida y la meta.</li>':'')+'<li>Fondos negros, que gastan menos en pantallas OLED.</li>'}
-$('ecoChk').onchange=()=>{ECO=$('ecoChk').checked;ls.set('tp.eco',ECO?1:0);ecoUI();if(phase==='run')tick();
-  if(NATIVE&&watch!==null)toast('El cambio de GPS aplica la próxima vez que actives el GPS');}
+  $('ecoAuto').innerHTML='<li>El reloj se dibuja 10 veces por segundo (no 60) y el mapa cada 5 segundos, sin animaciones.</li><li>El GPS y la toma de tiempo NO cambian: siguen a máxima precisión.</li>'+'<li>Fondos negros, que gastan menos en pantallas OLED.</li>'}
+$('ecoChk').onchange=()=>{ECO=$('ecoChk').checked;ls.set('tp.eco',ECO?1:0);ecoUI();if(phase==='run')tick();}
 ecoUI();
 const refMem={};function refKey(id){return 'tp.ref.'+id}
 function getRef(id){if(!(id in refMem))refMem[id]=ls.get(refKey(id),null);return refMem[id]}
@@ -2352,7 +2351,7 @@ function teleFix(fix,sp){
 }
 function teleState(){if(!teleOn)return;$('tDot').className=$('dot').className;
   $('tState').textContent=phase==='run'?'Cronometrando':phase==='armed'?(teleShowSec!=null?'Pasada guardada':'GPS listo · esperando la salida'):'GPS apagado'}
-function teleClock(){if(teleOn&&phase==='run'){const e=Date.now()/1000-tStart;$('tClk').textContent=fmt(ECO?Math.floor(e):e)}}
+function teleClock(){if(teleOn&&phase==='run'){const e=Date.now()/1000-tStart;$('tClk').textContent=fmt(e)}}
 function teleFinish(sec,mode){if(!teleOn)return;teleShowSec=sec;$('tClk').textContent=fmt(sec);$('tP').style.width='100%';$('tFL').textContent='A la meta';$('tF').textContent='0 m';
   const sg=active&&getRef(active.id),d=$('tD');if(sg&&sg.sec){const dl=sec-sg.sec;d.textContent=(dl>=0?'+':'−')+nf(Math.abs(dl),1)+' s';d.className=dl>0?'up':'dn'}
   const ar=$('tArr');ar.hidden=false;ar.className='tarr done';ar.textContent=(mode==='aprox'?'Llegada aprox. · ':'Meta · ')+fmt(sec);

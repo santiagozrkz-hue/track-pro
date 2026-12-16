@@ -428,6 +428,7 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tele .tarr:not([hidden])+span{display:none}
 #tele .tarr.near{background:#3ddc84;animation:tpls .8s ease-in-out infinite alternate}
 #tele .tarr.done{background:#fff}
+#tele .tarr.over{background:#ff3b30;color:#fff}
 @keyframes tpls{to{box-shadow:0 0 0 8px #3ddc8433,0 6px 30px #0009}}
 #tele .tfin{display:none;gap:8px}
 #tele.fin .tfin{display:flex}
@@ -2391,14 +2392,14 @@ function teleFix(fix,sp){
   }else if(teleShowSec!=null){/* pasada terminada: se congelan los datos de la llegada */
   }else{
     $('tFL').textContent='A la salida';$('tF').textContent=mOrKm(dist(fix,A(sg)));$('tD').textContent='–';$('tD').className='';$('tP').style.width='0';
-    if(teleShowSec==null)$('tArr').hidden=true;
+    if(teleShowSec==null)startSign();
   }
   if(!ECO||fix.t-ecoMap>=2){ecoMap=fix.t;drawTele(fix)}
 }
 /* Semáforo: blancas a 300 y 200 m, ámbar a 200, 60 y 25 m (mismos puntos del aviso de salida), verde al arrancar, rojo si te pasaste */
 let goUntil=0;
 /* Al cruzar la salida: verde 0,6 s, el semáforo se difumina en 0,5 s y aparece el cronómetro */
-function teleGo(){const el=$('tele');goUntil=Date.now()+1100;el.classList.remove('armed','fade','clkin');el.classList.add('go');setTree(7,'');
+function teleGo(){const el=$('tele');goUntil=Date.now()+1100;$('tArr').hidden=true;el.classList.remove('armed','fade','clkin');el.classList.add('go');setTree(7,'');
   setTimeout(()=>el.classList.add('fade'),600);
   setTimeout(()=>{el.classList.remove('go','fade');el.classList.add('clkin');setTimeout(()=>el.classList.remove('clkin'),600)},1100)}
 function teleTree(){const el=$('tele');if(!teleOn)return;
@@ -2408,8 +2409,15 @@ function teleTree(){const el=$('tele');if(!teleOn)return;
   el.classList.add('armed');
   if(a.st==='over'){setTree(-1,'Te pasaste · devuélvete');return}
   const d=a.dS,n=d<=25?5:d<=60?4:d<=200?3:2;
-  setTree(n,(n===5?'Punto ideal · dale':n>=3?'Prepárate':'Salida')+' · <em>'+Math.round(d)+' m</em>');
+  setTree(n,n===5?'Punto ideal':n>=3?'Prepárate':'Acercándote');
 }
+/* Letrero de aproximación a la salida (hasta 2 km): "Estás a 100 m del punto de partida" */
+function startSign(){const ar=$('tArr'),a=apInfo;
+  if(phase!=='armed'||!a||(a.dS>2000&&a.st!=='over')){ar.hidden=true;return}
+  ar.hidden=false;const d=a.dS,r=d<1000?Math.max(5,Math.round(d/(d>300?50:10))*(d>300?50:10))+' m':nf(d/1000,1)+' km';
+  if(a.st==='over'){ar.className='tarr over';ar.textContent='Te pasaste la salida · devuélvete';return}
+  if(d<=25){ar.className='tarr near';ar.textContent='Estás en el punto de partida · dale';return}
+  ar.className='tarr'+(d<=60?' near':'');ar.textContent='Estás a '+r+' del punto de partida'}
 function setTree(n,txt){const c=$('tTree').querySelectorAll('.c');c.forEach((x,i)=>x.classList.toggle('on',n===-1?i===6:n===7?i===5||i<2:i<n));$('tTreeT').innerHTML=txt}
 function teleState(){if(!teleOn)return;$('tDot').className=$('dot').className;
   $('tState').textContent=phase==='run'?'Cronometrando':phase==='armed'?(teleShowSec!=null?'Pasada guardada':'GPS listo · esperando la salida'):'GPS apagado'}

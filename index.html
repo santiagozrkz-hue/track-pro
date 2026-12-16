@@ -374,9 +374,64 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 .hero .ttl{top:calc(14px + env(safe-area-inset-top))}
 .brand{margin-top:6px}
 .apkc h4{display:block}
+/* ===== Semáforo de arranque (pantalla de carga) ===== */
+#tpGo{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(90% 60% at 50% 40%,#1a1a1a 0,#0a0a0a 70%),#0a0a0a;transition:opacity .45s ease,visibility .45s;animation:tpGoSafe 0s 12s forwards}
+#tpGo.out{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes tpGoSafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+#tpGo .tree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 14px 18px;border-radius:18px;background:linear-gradient(135deg,#ffffff0a,#0000 45%),repeating-linear-gradient(45deg,#181818 0 3px,#111 3px 6px);border:1px solid #ffffff1c;box-shadow:0 20px 60px #000c,inset 0 1px 0 #ffffff12;position:relative}
+#tpGo .tree:before{content:"";position:absolute;left:50%;top:100%;width:10px;height:70px;margin-left:-5px;background:linear-gradient(#1d1d1d,#0a0a0a);border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}
+#tpGo .row{display:flex;gap:18px}
+#tpGo .l{width:38px;height:38px;border-radius:50%;background:#1b1b1b;box-shadow:inset 0 3px 6px #000,0 0 0 3px #0d0d0d,0 0 0 4px #ffffff10;transition:background .12s,box-shadow .12s}
+#tpGo .st .l{width:22px;height:22px}
+#tpGo .st.on .l{background:#eef4ff;box-shadow:0 0 14px #cfe0ff,0 0 0 3px #0d0d0d,0 0 0 4px #ffffff18}
+#tpGo .am.on .l{background:#ffb21a;box-shadow:0 0 22px #ff9d00,0 0 46px #ff8a0066,0 0 0 3px #0d0d0d,0 0 0 4px #ffffff18}
+#tpGo .gr.on .l{background:#3ddc84;box-shadow:0 0 26px #3ddc84,0 0 60px #3ddc8488,0 0 0 3px #0d0d0d,0 0 0 4px #ffffff18}
+#tpGo .rd .l{width:30px;height:30px}
+#tpGo .lab{margin-top:64px;text-align:center;font-family:Michroma,Inter,sans-serif;text-transform:uppercase}
+#tpGo .lab b{display:block;font-weight:400;font-size:17px;letter-spacing:.32em;color:#ecebe8}
+#tpGo .lab b span{color:#ff6b1a}
+#tpGo .lab small{display:block;margin-top:10px;font-size:10px;letter-spacing:.3em;color:#8b8985;transition:color .15s}
+#tpGo.go .lab small{color:#3ddc84}
+@media (prefers-reduced-motion:reduce){#tpGo{transition:none}}
 </style>
 </head>
 <body>
+<div id="tpGo" role="status" aria-live="polite" aria-label="Cargando Track Pro">
+  <div class="tree" aria-hidden="true">
+    <div class="row st"><i class="l"></i><i class="l"></i></div>
+    <div class="row st"><i class="l"></i><i class="l"></i></div>
+    <div class="row am"><i class="l"></i><i class="l"></i></div>
+    <div class="row am"><i class="l"></i><i class="l"></i></div>
+    <div class="row am"><i class="l"></i><i class="l"></i></div>
+    <div class="row gr"><i class="l"></i><i class="l"></i></div>
+    <div class="row rd"><i class="l"></i><i class="l"></i></div>
+  </div>
+  <div class="lab"><b>Track <span>Pro</span></b><small id="tpGoT">Preparando</small></div>
+</div>
+<script>
+/* Semáforo de piques: prelanzamiento, ámbar en cuenta regresiva mientras carga y verde cuando la app está lista. */
+(function(){
+  var el=document.getElementById('tpGo'),R=el.querySelectorAll('.row'),t0=Date.now(),i=0,ready=false,done=false,timer;
+  function on(k){R[k].classList.add('on')}
+  function step(){
+    if(done)return;
+    if(i<2){on(i++);timer=setTimeout(step,260);return}           // pre-stage y stage
+    var a=i-2;                                                     // ámbar 0,1,2
+    for(var k=2;k<5;k++)R[k].classList.toggle('on',k===2+a);
+    if(a===2&&ready){timer=setTimeout(green,300);return}           // terminó la cuenta y ya cargó
+    i=2+((a+1)%3);timer=setTimeout(step,300);
+  }
+  function green(){
+    if(done)return;done=true;clearTimeout(timer);
+    for(var k=2;k<5;k++)R[k].classList.remove('on');on(0);on(1);on(5);
+    el.classList.add('go');document.getElementById('tpGoT').textContent='Listo';
+    setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},500)},650);
+  }
+  window.tpReady=function(){ready=true};
+  setTimeout(function(){ready=true},9000);                          // por si algo se demora: no bloquear la app
+  step();
+})();
+</script>
 
 <div class="netb" id="netb"></div>
 <!-- INICIO -->
@@ -2003,7 +2058,8 @@ function restoreLive(){
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;const go=()=>{if(phase==='run'||phase==='armed'){setTimeout(go,30000);return}location.reload()};go()})}
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   offState();
-})();
+  window.tpReady&&tpReady();
+})().catch(()=>{}).finally(()=>window.tpReady&&tpReady());
 }
 </script>
 </body>

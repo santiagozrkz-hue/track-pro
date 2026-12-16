@@ -1,12 +1,12 @@
 {
-  "build": 15,
-  "version": "1.0.15",
+  "build": 16,
+  "version": "1.0.16",
   "fecha": "16 dic 2026",
   "novedades": [
+    "Notificaciones en Perfil: mira likes, comentarios, solicitudes de amistad y papeles por vencer, y bórralas cuando ya las viste",
     "Arreglo: la inclinación no se movía con el ultra ahorro activado; ajuste automático para iPhone",
     "Inclinación de la moto más fluida en la vista horizontal",
     "Entra o crea tu cuenta con Google",
-    "Video tutorial de iPhone actualizado al nuevo Safari",
-    "Ángulo de inclinación de la moto y recuadros grandes a tu gusto en la vista horizontal"
+    "Video tutorial de iPhone actualizado al nuevo Safari"
   ]
 }

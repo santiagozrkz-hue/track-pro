@@ -397,6 +397,49 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tpGo .lab small{display:block;margin-top:10px;font-size:10px;letter-spacing:.3em;color:#8b8985;transition:color .15s}
 #tpGo.go .lab small{color:#3ddc84}
 @media (prefers-reduced-motion:reduce){#tpGo{transition:none}}
+/* ===== Vista horizontal de telemetría (celular en el soporte) ===== */
+#tele{position:fixed;inset:0;z-index:90;background:radial-gradient(90% 120% at 0 50%,#151515 0,#070707 70%);color:var(--ink);display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:12px;user-select:none;-webkit-user-select:none}
+#tele[hidden]{display:none}
+#tele .tmap{position:relative;border:1px solid var(--line);border-radius:20px;background:#0c0c0c;overflow:hidden;min-height:0}
+#tele .tmap svg{position:absolute;inset:0;width:100%;height:100%}
+#tele .tseg{position:absolute;left:12px;top:10px;right:12px;font-family:Michroma,Inter,sans-serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tele .tref{position:absolute;left:12px;bottom:9px;right:12px;font-size:11px;color:var(--mut)}
+#tele .tdat{display:flex;flex-direction:column;min-height:0;gap:6px}
+#tele .tst{display:flex;align-items:center;gap:8px;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+#tele .tst span:nth-child(2){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tele .tst button{padding:7px 14px;font-size:12px;letter-spacing:.06em;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
+#tele .tmain{flex:1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 18px;min-height:0}
+#tele .tspd{display:flex;flex-direction:column;align-items:flex-start;line-height:.85}
+#tele .tspd b{font-weight:200;font-size:clamp(64px,31vh,230px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#tele .tspd span{font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel);margin-top:6px}
+#tele .tclk{font-weight:300;font-size:clamp(40px,15vh,120px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-align:right;line-height:1}
+#tele .tclk small{display:block;font-family:Michroma,Inter,sans-serif;font-size:9.5px;letter-spacing:.24em;color:var(--mut);margin-bottom:4px}
+#tele .trow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tele .trow div{background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:7px 10px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+#tele .trow b{display:block;font-weight:300;font-size:clamp(20px,6vh,34px);letter-spacing:-.02em;color:var(--ink);text-transform:none;font-variant-numeric:tabular-nums;line-height:1.1}
+#tele .trow b.up{color:#ff5a4f}#tele .trow b.dn{color:#3ddc84}
+#tele .tbar{height:6px;border-radius:9px;background:#1c1c1c;overflow:hidden;position:relative}
+#tele .tbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ff6b1a,var(--yel));border-radius:9px;transition:width .4s}
+#tele .tarr{align-self:flex-start;padding:8px 18px;border-radius:999px;font-family:Michroma,Inter,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:var(--yel);color:#111;box-shadow:0 6px 30px #0009;white-space:nowrap}
+#tele .tarr[hidden]{display:none}
+#tele .tarr.near{background:#3ddc84;animation:tpls .8s ease-in-out infinite alternate}
+#tele .tarr.done{background:#fff}
+@keyframes tpls{to{box-shadow:0 0 0 8px #3ddc8433,0 6px 30px #0009}}
+#tele .tfin{display:none;gap:8px}
+#tele.fin .tfin{display:flex}
+#tele .tfin button{flex:1;padding:10px}
+#tele .tcr{font-size:9px;color:#ffffff55;letter-spacing:.04em;text-align:right;margin-top:-2px}
+#tele .trot{display:none}
+@media (orientation:portrait){
+  #tele{grid-template-columns:1fr;grid-template-rows:minmax(0,42fr) minmax(0,58fr)}
+  #tele .tmain{grid-template-columns:1fr}
+  #tele .tclk{text-align:left;font-size:clamp(36px,15vw,84px)}
+  #tele .tspd b{font-size:clamp(56px,30vw,170px)}
+  #tele .trow b{font-size:clamp(18px,6vw,30px)}
+  #tele .trot{display:block;font-size:12px;color:var(--mut);text-align:center}
+}
+.telebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:-6px 0 18px;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -468,6 +511,7 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
     <div class="awake" id="awake" hidden></div>
     <div class="warn" id="warn"></div>
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
+    <button type="button" class="telebtn" id="teleBtn"><span id="teleIc"></span>Vista horizontal · telemetría en vivo</button>
     <div class="card off" id="offCard"><div class="grow"><b>Sin señal en la montaña</b><div class="small mut" id="offT">El GPS funciona sin internet. Descarga la app y el tramo antes de salir.</div></div><button class="ghost" id="offBtn">Descargar</button></div>
     <div class="card moto" id="motoCard"></div>
     <div class="chips" id="motoSw" style="margin:0 0 12px;align-items:center"></div>
@@ -545,6 +589,23 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
   <div id="onbAuth"></div>
   <footer class="credit" style="margin-top:auto">Desarrollada por <b>Santiago Sanabria Idarraga</b></footer>
 </div></div>
+<!-- TELEMETRÍA EN VIVO (vista horizontal para el soporte del carro o la moto) -->
+<div id="tele" hidden>
+  <div class="tmap"><svg id="tSvg" aria-label="Mapa del tramo"></svg><div class="tseg" id="tSeg"></div><div class="tref" id="tRef"></div></div>
+  <div class="tdat">
+    <div class="tst"><span class="dot" id="tDot"></span><span id="tState">En espera</span><button type="button" id="tX">Salir</button></div>
+    <div class="tarr" id="tArr" hidden></div>
+    <div class="tmain">
+      <div class="tspd"><b id="tV">0</b><span>KM/H</span></div>
+      <div class="tclk"><small>TIEMPO</small><span id="tClk">0:00.0</span></div>
+    </div>
+    <div class="trow"><div><span id="tFL">A la meta</span><b id="tF">–</b></div><div><span id="tDL">Vs récord</span><b id="tD">–</b></div><div>Máxima<b id="tMax">–</b></div></div>
+    <div class="tbar"><i id="tP"></i></div>
+    <div class="tfin"><button type="button" id="tRes">Ver resultado</button></div>
+    <div class="trot">Gira el teléfono en horizontal para verla más grande</div>
+    <div class="tcr">Desarrollada por Santiago Sanabria Idarraga</div>
+  </div>
+</div>
 <nav class="tabs" id="tabs">
   <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="8" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/></svg>Feed</a>
   <a href="#ranking" data-v="ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 20V11h4v9M13 20V5h4v15"/></svg>Ranking</a>
@@ -748,7 +809,7 @@ function finishCheck(fix,acc,sp){
   if(fin.n&&fin.n.d<=300&&d>fin.n.d+150&&progress>.8)return -fin.n.t;  // negativo = llegada aproximada
   return null;
 }
-function setPhase(p,msg){phase=p;setTimeout(recUI,0);$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg}
+function setPhase(p,msg){phase=p;setTimeout(recUI,0);$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg;if(p==='run'&&teleOn){teleShowSec=null;teleMax=0;teleBuzz=0;teleLast=null;$('tele').classList.remove('fin')}teleState()}
 function warn(m){$('warn').style.display=m?'block':'none';$('warn').textContent=m||''}
 /* Puerta por aproximación máxima: dentro del radio busca la lectura más cercana; el cruce es su instante. */
 /* aux: distancia a la meta al entrar a la puerta; sirve para saber el sentido de marcha */
@@ -774,7 +835,7 @@ function onFix(p){
     for(const sg of cands){const dB=dist(fix,B(sg)),g0=gateCheck('S:'+sg.id,fix,dist(fix,A(sg)),sg.gate_radius_m||40,dB);
       /* Solo arranca si cruzó la salida acercándose a la meta (evita confundir subida con bajada) */
       const t0=g0&&dB<g0.e-15&&dB<dist(A(sg),B(sg))+300?g0.t:null;
-      if(t0!==null){active=sg;tStart=t0;track=[];fin=null;lastRun=null;ls.set('tp.live',{seg:sg.id,tStart,track:[],at:Date.now()});gates={};renderSegChips();setPhase('run','Entraste a '+sg.name+'. ¡Cronometrando!');$('appr').hidden=true;apState='';tick();break}}
+      if(t0!==null){active=sg;tStart=t0;track=[];fin=null;lastRun=null;ls.set('tp.live',{seg:sg.id,tStart,track:[],at:Date.now()});gates={};renderSegChips();setPhase('run','Entraste a '+sg.name+'. ¡Cronometrando!');loadRef(sg);$('appr').hidden=true;apState='';tick();break}}
   }
   if(phase==='run'){
     track.push([+(t-tStart).toFixed(2),+fix.lat.toFixed(6),+fix.lon.toFixed(6),c.altitude!=null?+c.altitude.toFixed(1):null,+sp.toFixed(1),Math.round(c.accuracy)]);
@@ -785,9 +846,10 @@ function onFix(p){
     ls.set('tp.live',{seg:active.id,tStart,track,at:Date.now(),fin,lastRun,progress});
     if(ft!==null){finish(Math.abs(ft)-tStart,ft<0?'aprox':'auto');prev=fix;return}
   }
+  teleFix(fix,sp);
   prev=fix;
 }
-function tick(){cancelAnimationFrame(raf);const f=()=>{if(phase!=='run')return;$('clock').textContent=fmt(Date.now()/1000-tStart);raf=requestAnimationFrame(f)};f()}
+function tick(){cancelAnimationFrame(raf);const f=()=>{if(phase!=='run')return;$('clock').textContent=fmt(Date.now()/1000-tStart);teleClock();raf=requestAnimationFrame(f)};f()}
 
 /* Aviso de llegada a la salida: colores de gris a verde; rojo si se pasó */
 let apState='';
@@ -826,7 +888,7 @@ async function finish(sec,mode){dist2fin=fin&&fin.n?fin.n.d:0;
   const run={segment:active.id,sec,moto:motoTxt(profile),created_at:new Date().toISOString(),...m,track,finish_mode:mode||'auto'};fin=null;lastRun=null;
   const pend=ls.get('tp.pending',[]);pend.push(run);ls.set('tp.pending',pend);
   setPhase('armed',(mode==='aprox'?'Llegada aproximada (pasaste a '+Math.round(dist2fin||0)+' m de la meta)':'Llegada a '+active.finish_name)+': '+fmt(sec)+'. Guardado en el teléfono. Listo para otra pasada.');if(navigator.vibrate)navigator.vibrate([200,80,200,80,400]);
-  const done=run;active=null;renderSegChips();
+  teleFinish(sec,mode);const done=run;active=null;renderSegChips();
   await sync();renderMine();showRun(done,profile);
 }
 /* Pantalla siempre encendida: Wake Lock y, si el teléfono no lo permite (iPhone antiguo, app instalada en iOS < 18.4),
@@ -849,6 +911,7 @@ $('on').onclick=()=>{
   if(!NATIVE&&!ls.get('tp.tutDone',0)&&!ls.get('tp.live',null))showTutorial();
   gpsStart();
   keepAwake();prev=null;gates={};fixTimes=[];progress=0;$('prog').style.width='0';$('on').disabled=true;$('off').disabled=false;
+  loadRef(shownSeg());
   setPhase('armed','GPS activo. El reloj arranca solo al cruzar la salida'+(segPick==='auto'?' de cualquier segmento.':'.'));
 };
 $('off').onclick=()=>{
@@ -2048,11 +2111,104 @@ async function openCompare(idA,idB){
 }
 
 /* ===== Navegación ===== */
+/* ===== Telemetría en vivo: vista horizontal con mini mapa, velocidad, tiempo y aviso de llegada =====
+   Referencia del mapa = recorrido de la mejor pasada con GPS del tramo (guardada en el teléfono para usarla sin señal).
+   Si no hay ninguna, se dibuja la línea recta salida-meta. */
+let teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=null;
+const refMem={};function refKey(id){return 'tp.ref.'+id}
+function getRef(id){if(!(id in refMem))refMem[id]=ls.get(refKey(id),null);return refMem[id]}
+function putRef(id,r){refMem[id]=r;ls.set(refKey(id),r)}
+async function loadRef(sg,force){
+  if(!sg||!sb||(me&&me.offline)||!navigator.onLine)return sg?getRef(sg.id):null;
+  const old=getRef(sg.id);if(old&&!force&&Date.now()-(old.at||0)<6*3600e3)return old;
+  try{const {data}=await sb.from('runs').select('id,sec').eq('segment',sg.id).eq('has_track',true).order('sec').limit(1);
+    const r=data&&data[0];if(!r){return old}
+    if(old&&old.id===r.id){old.at=Date.now();putRef(sg.id,old);return old}
+    const run=await getRun(r.id);const tr=run&&run.track;if(!tr||tr.length<5)return old;
+    const step=Math.max(1,Math.ceil(tr.length/700)),pts=[];for(let i=0;i<tr.length;i+=step)pts.push([tr[i][1],tr[i][2],tr[i][0]]);
+    const l=tr[tr.length-1];if(pts[pts.length-1][2]!==l[0])pts.push([l[1],l[2],l[0]]);
+    let acc=0;pts.forEach((p,i)=>{if(i)acc+=dist({lat:pts[i-1][0],lon:pts[i-1][1]},{lat:p[0],lon:p[1]});p[3]=Math.round(acc)});
+    const p=run.profiles||{};const ref={id:r.id,sec:run.sec,who:p.name||p.username||'',pts,at:Date.now()};putRef(sg.id,ref);if(teleOn)drawTele();return ref}
+  catch(e){return old}
+}
+function teleSeg(){return phase==='run'&&active?active:shownSeg()}
+/* Avance sobre la referencia: índice más cercano (buscando solo hacia adelante cerca del último para no saltar a otra curva) */
+function refPos(ref,fix){if(!ref||!ref.pts)return null;const P=ref.pts;let bi=-1,bd=1e12;
+  const from=teleLast&&teleLast.ref===ref.id?Math.max(0,teleLast.i-30):0;
+  for(let i=from;i<P.length;i++){const d=dist(fix,{lat:P[i][0],lon:P[i][1]});if(d<bd){bd=d;bi=i}}
+  if(bd>400&&from>0){for(let i=0;i<from;i++){const d=dist(fix,{lat:P[i][0],lon:P[i][1]});if(d<bd){bd=d;bi=i}}}
+  if(bi<0||bd>400)return null;teleLast={ref:ref.id,i:bi};const tot=P[P.length-1][3]||1;
+  return {i:bi,off:bd,left:Math.max(0,tot-P[bi][3]),frac:P[bi][3]/tot,t:P[bi][2]}}
+function drawTele(fix){
+  const s=$('tSvg'),W=s.clientWidth,H=s.clientHeight,sg=teleSeg();if(!W||!H||!sg)return;
+  const ref=getRef(sg.id),P=ref&&ref.pts?ref.pts.map(p=>[p[0],p[1]]):[[sg.start_lat,sg.start_lon],[sg.finish_lat,sg.finish_lon]];
+  const mine=phase==='run'?track.map(p=>[p[1],p[2]]):[];const all=P.concat([[sg.start_lat,sg.start_lon],[sg.finish_lat,sg.finish_lon]]);
+  if(fix&&dist(fix,A(sg))<5000)all.push([fix.lat,fix.lon]);
+  let a0=1e9,a1=-1e9,o0=1e9,o1=-1e9;for(const p of all){a0=Math.min(a0,p[0]);a1=Math.max(a1,p[0]);o0=Math.min(o0,p[1]);o1=Math.max(o1,p[1])}
+  const k=Math.cos((a0+a1)/2*Math.PI/180),pad=26,top=50,bot=36,sx=(W-pad*2)/Math.max(1e-6,(o1-o0)*k),sy=(H-top-bot)/Math.max(1e-6,a1-a0),sc=Math.min(sx,sy);
+  const cx=(o0+o1)/2,cy=(a0+a1)/2,X=p=>(W/2+(p[1]-cx)*k*sc).toFixed(1),Y=p=>(top+(H-top-bot)/2-(p[0]-cy)*sc).toFixed(1),pl=L=>L.map(p=>X(p)+','+Y(p)).join(' ');
+  let o='<defs><pattern id="tChk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#111"/><rect x="3" y="3" width="3" height="3" fill="#111"/></pattern></defs>';
+  o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
+  o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'+(ref?'':' stroke-dasharray="6 6"')+'/>';
+  if(mine.length>1)o+='<polyline points="'+pl(mine)+'" fill="none" stroke="#ff6b1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+  const S=[sg.start_lat,sg.start_lon],F=[sg.finish_lat,sg.finish_lon];
+  o+='<circle cx="'+X(S)+'" cy="'+Y(S)+'" r="6" fill="#3ddc84" stroke="#0a0a0a" stroke-width="2"/>';
+  o+='<g transform="translate('+X(F)+' '+Y(F)+')"><line x1="0" y1="4" x2="0" y2="-20" stroke="#fff" stroke-width="2"/><rect x="0" y="-20" width="14" height="10" fill="url(#tChk)" stroke="#fff" stroke-width=".8"/><circle r="4" fill="#fff"/></g>';
+  if(fix){const p=[fix.lat,fix.lon];o+='<circle cx="'+X(p)+'" cy="'+Y(p)+'" r="16" fill="#ff6b1a" opacity=".22"><animate attributeName="r" values="10;20;10" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="'+X(p)+'" cy="'+Y(p)+'" r="7" fill="#ff6b1a" stroke="#fff" stroke-width="2.5"/>'}
+  s.innerHTML=o;
+  $('tSeg').textContent=sg.name||'';
+  $('tRef').textContent=ref?'Trazo: mejor pasada'+(ref.who?' de '+ref.who:'')+' · '+fmt(ref.sec):'Sin trazo guardado: línea recta salida-meta';
+}
+function teleFix(fix,sp){
+  if(!teleOn)return;const sg=teleSeg();if(!sg)return;
+  if(phase==='run')teleMax=Math.max(teleMax,sp);
+  $('tV').textContent=Math.round(sp);$('tMax').textContent=teleMax?Math.round(teleMax):'–';
+  const ref=getRef(sg.id),rp=refPos(ref,fix),dF=dist(fix,B(sg));
+  let left=dF;if(rp&&phase==='run')left=rp.left;
+  if(phase==='run'){
+    $('tFL').textContent='A la meta';$('tF').textContent=mOrKm(left);
+    const frac=rp&&phase==='run'?rp.frac:progress;$('tP').style.width=(Math.min(1,Math.max(0,frac))*100).toFixed(1)+'%';
+    const d=$('tD');if(rp&&ref){const dl=(fix.t-tStart)-rp.t;d.textContent=(dl>=0?'+':'−')+nf(Math.abs(dl),1)+' s';d.className=dl>0?'up':'dn'}else{d.textContent='–';d.className=''}
+    const ar=$('tArr');
+    if(left<=1000){ar.hidden=false;ar.className='tarr'+(left<=250?' near':'');ar.textContent=(left<=250?'Meta a la vista · ':'Llegando a la meta · ')+mOrKm(left);
+      const lv=left<=250?2:1;if(teleBuzz<lv){teleBuzz=lv;if(navigator.vibrate)navigator.vibrate(lv===2?[120,60,120,60,120]:[250])}}
+    else ar.hidden=true;
+  }else if(teleShowSec!=null){/* pasada terminada: se congelan los datos de la llegada */
+  }else{
+    $('tFL').textContent='A la salida';$('tF').textContent=mOrKm(dist(fix,A(sg)));$('tD').textContent='–';$('tD').className='';$('tP').style.width='0';
+    if(teleShowSec==null)$('tArr').hidden=true;
+  }
+  drawTele(fix);
+}
+function teleState(){if(!teleOn)return;$('tDot').className=$('dot').className;
+  $('tState').textContent=phase==='run'?'Cronometrando':phase==='armed'?(teleShowSec!=null?'Pasada guardada':'GPS listo · esperando la salida'):'GPS apagado'}
+function teleClock(){if(teleOn&&phase==='run')$('tClk').textContent=fmt(Date.now()/1000-tStart)}
+function teleFinish(sec,mode){if(!teleOn)return;teleShowSec=sec;$('tClk').textContent=fmt(sec);$('tP').style.width='100%';$('tFL').textContent='A la meta';$('tF').textContent='0 m';
+  const sg=active&&getRef(active.id),d=$('tD');if(sg&&sg.sec){const dl=sec-sg.sec;d.textContent=(dl>=0?'+':'−')+nf(Math.abs(dl),1)+' s';d.className=dl>0?'up':'dn'}
+  const ar=$('tArr');ar.hidden=false;ar.className='tarr done';ar.textContent=(mode==='aprox'?'Llegada aprox. · ':'Meta · ')+fmt(sec);
+  $('tele').classList.add('fin');teleState()}
+async function openTele(){
+  const el=$('tele');el.hidden=false;teleOn=true;teleMax=0;teleBuzz=0;teleLast=null;teleShowSec=null;el.classList.remove('fin');$('tArr').hidden=true;
+  $('tClk').textContent=phase==='run'?fmt(Date.now()/1000-tStart):'0:00.0';$('tV').textContent='0';$('tF').textContent='–';$('tD').textContent='–';$('tMax').textContent='–';
+  if(phase==='idle'&&!$('on').disabled)$('on').click();
+  teleState();drawTele(prev);
+  try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
+  loadRef(teleSeg());
+}
+async function closeTele(){teleOn=false;$('tele').hidden=true;$('tele').classList.remove('fin');
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+  try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}}
+$('teleBtn').onclick=openTele;
+$('tX').onclick=closeTele;
+$('tRes').onclick=closeTele;
+new ResizeObserver(()=>{if(teleOn)drawTele(prev)}).observe($('tSvg'));
+$('teleIc').outerHTML=I('map');
 function route(){
   const v=(location.hash||'#inicio').slice(1);const ok=['inicio','correr','tramos','ranking','amigos','perfil'].includes(v)?v:'inicio';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok||(ok==='correr'&&a.dataset.v==='tramos')));recUI();
-  if(ok==='inicio')renderHome();if(ok==='tramos'){if(phase==='run'){location.hash='correr';return}renderFeed()}if(ok==='ranking')renderRanking();if(ok==='amigos')renderFriends();if(ok==='perfil')renderPerfil();if(ok==='correr')drawRoute();
+  if(ok==='inicio')renderHome();if(ok==='tramos'){if(phase==='run'){location.hash='correr';return}renderFeed()}if(ok==='ranking')renderRanking();if(ok==='amigos')renderFriends();if(ok==='perfil')renderPerfil();if(ok==='correr'){drawRoute();loadRef(shownSeg())}
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);

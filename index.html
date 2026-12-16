@@ -368,6 +368,11 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 .ttl small{border-radius:8px;background:#000a;line-height:1.5}
 .brand>a{text-decoration:none}
 #onb .brand{display:block}
+/* que la barra de estado y el notch no tapen el logo ni los títulos */
+.view>.pad{padding-top:calc(max(16px,env(safe-area-inset-top)) + 14px)}
+.hero{height:calc(clamp(240px,42vw,320px) + env(safe-area-inset-top))}
+.hero .ttl{top:calc(14px + env(safe-area-inset-top))}
+.brand{margin-top:6px}
 .apkc h4{display:block}
 </style>
 </head>

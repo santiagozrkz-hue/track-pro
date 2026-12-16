@@ -368,6 +368,11 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 .ttl small{border-radius:8px;background:#000a;line-height:1.5}
 .brand>a{text-decoration:none}
 #onb .brand{display:block}
+/* que la barra de estado y el notch no tapen el logo ni los títulos */
+.view>.pad{padding-top:calc(max(16px,env(safe-area-inset-top)) + 14px)}
+.hero{height:calc(clamp(240px,42vw,320px) + env(safe-area-inset-top))}
+.hero .ttl{top:calc(14px + env(safe-area-inset-top))}
+.brand{margin-top:6px}
 .apkc h4{display:block}
 </style>
 </head>
@@ -1358,14 +1363,14 @@ function openOnb(){$('onbAuth').innerHTML=authHtml();bindAuth();$('onb').classNa
 /* ===== Videos tutoriales (se muestran una vez al crear la cuenta; también desde Perfil) ===== */
 function playTuts(done){
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const L=[[ios?'ios':'android','Instala la app'],['pantalla','Pantalla encendida'],['senal','Modo sin señal'],['crono','Así se cronometra'],['fantasma','Reta al fantasma'],['video','Agrega tu video']];
+  const L=[[ios?'ios':'android','Instala la app'],['pantalla','Pantalla encendida'],['senal','Modo sin señal'],['crono','Así se cronometra'],['fantasma','Reta al fantasma'],['video','Agrega tu video'],['papeles','Tus papeles al día']];
   const v=$('tvV'),box=$('tv');let i=0,raf=0;
   $('tvBars').innerHTML=L.map(()=>'<i><b></b></i>').join('');const bars=[...$('tvBars').children].map(x=>x.firstChild);
   const tick=()=>{if(v.duration)bars[i].style.width=(100*v.currentTime/v.duration)+'%';raf=requestAnimationFrame(tick)};
   const close=()=>{cancelAnimationFrame(raf);v.pause();v.removeAttribute('src');v.load();box.className='';ls.set('tp.vidsDone',1);if(done)done()};
   const go=n=>{if(n<0)n=0;if(n>=L.length){close();return}i=n;bars.forEach((b,k)=>b.style.width=k<i?'100%':'0');
     $('tvN').textContent=(i+1)+' de '+L.length+' · '+L[i][1];$('tvNext').textContent=i===L.length-1?'Empezar a rodar':'Siguiente ›';$('tvPrev').disabled=!i;
-    v.src='tut/'+L[i][0]+'.mp4';v.play().catch(()=>{})};
+    v.src='tut/'+L[i][0]+'.mp4?v=carbono';v.play().catch(()=>{})};
   v.onended=()=>go(i+1);v.onerror=()=>{if(!navigator.onLine){toast('Los videos necesitan señal');close()}};
   v.onclick=e=>{const r=v.getBoundingClientRect();go(e.clientX-r.left<r.width/3?i-1:i+1)};
   $('tvNext').onclick=()=>go(i+1);$('tvPrev').onclick=()=>go(i-1);$('tvSkip').onclick=close;

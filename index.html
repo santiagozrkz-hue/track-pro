@@ -130,6 +130,7 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;color:#e9e9ea}.chk input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--hot)}.chk a,.plink{color:var(--yel)}
 .danger{background:transparent;border:1px solid var(--red);color:var(--red)}
 .dbg{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}.dbg.ok{background:#12351f;color:#6df0a2}.dbg.na{background:var(--bg3);color:var(--mut)}.dbg.warn{background:#3a2f08;color:#ffd84a}.dbg.hot{background:#4a1f0c;color:#ff9a6b}.dbg.bad{background:#4a0f14;color:#ff7b85}
+.cBtn{display:block;text-align:center;background:var(--bg3);border-radius:12px;padding:11px;font-weight:700;color:var(--ink);text-decoration:none}
 .dAlert{display:block;background:linear-gradient(90deg,#4a0f14,#2a1a10);border:1.5px solid #ff3b3b66;border-radius:16px;padding:12px 14px;margin-bottom:14px;color:var(--ink);text-decoration:none}
 .warn{background:#3a2a10;color:#ffd98a;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
 .addv{min-height:32px;padding:4px 12px;font-size:13px;border-radius:999px;white-space:nowrap}
@@ -982,7 +983,7 @@ function renderPerfil(){
   renderRodadas();if(isAdmin())renderAdmin();
   $('avFile').onchange=e=>uploadPhoto(e.target.files[0],'avatar',512);
   $('motoFile').onchange=e=>uploadPhoto(e.target.files[0],'moto',1200);
-  $('logout').onclick=async()=>{await sb.auth.signOut();ls.set('tp.docs',null);docs=null;try{await caches.delete(DOC_CACHE)}catch(e){}paintDocsDot();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
+  $('logout').onclick=async()=>{await sb.auth.signOut();ls.set('tp.docs',null);ls.set('tp.placa',null);docs=null;try{await caches.delete(DOC_CACHE)}catch(e){}paintDocsDot();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
 }
 /* Fotos: se reducen en el teléfono antes de subirlas (máx. ~1200 px, JPEG). Al redibujarlas en un canvas se pierden los metadatos EXIF (ubicación GPS, modelo del celular, fecha): al bucket público solo llegan los píxeles. */
 /* ===== Panel de control (solo el administrador; el servidor también lo verifica) ===== */
@@ -1254,7 +1255,7 @@ async function deleteAccount(){
       /* 2) perfil, pasadas, likes, comentarios, amistades y usuario */
       const {error}=await sb.rpc('delete_my_account');if(error)throw error;
       await sb.auth.signOut().catch(()=>{});
-      ['tp.profile','tp.pending','tp.live','tp.vidsDone','tp.tutDone','tp.docs'].forEach(k=>localStorage.removeItem(k));
+      ['tp.profile','tp.pending','tp.live','tp.vidsDone','tp.tutDone','tp.docs','tp.placa'].forEach(k=>localStorage.removeItem(k));
       me=null;profile=null;$('sheet').className='';renderPerfil();renderMotoCard();renderMine();openOnb();toast('Tu cuenta y tus datos fueron borrados')}
     catch(e){$('delGo').disabled=false;$('delGo').textContent='Borrar mi cuenta para siempre';err('No se pudo borrar la cuenta. Intenta de nuevo.')}};
 }
@@ -1267,10 +1268,18 @@ async function deleteAccount(){
    - Impuesto vehicular: lo cobra el departamento (o Bogotá) cada año; motos de hasta 125 cc no lo pagan (art. 141 Ley 488/1998).
    - Licencia de conducción (Ley 1383/2010): particular 10 años (<60 años), 5 años (60–80), 1 año (>80). */
 const TAX_CAL={ /* fechas oficiales por año; si el año no está, se estima con el último conocido */
-  bogota:{name:'Bogotá',y:{2026:{disc:'2026-05-15',discTxt:'10 % de descuento',due:'2026-07-24'}},src:'Secretaría de Hacienda de Bogotá'},
-  cundinamarca:{name:'Cundinamarca',y:{2026:{disc:'2026-06-19',discTxt:'10 % de descuento (5 % hasta el 31 de julio)',due:'2026-07-31'}},src:'Gobernación de Cundinamarca'}};
+  bogota:{name:'Bogotá',url:'https://www.haciendabogota.gov.co/es/sdh/pagos-bogota',y:{2026:{disc:'2026-05-15',discTxt:'10 % de descuento',due:'2026-07-24'}},src:'Secretaría de Hacienda de Bogotá'},
+  cundinamarca:{name:'Cundinamarca',url:'https://impuvehiculo.cundinamarca.gov.co/sivervcundinamarca/redirect/gov_co/',y:{2026:{disc:'2026-06-19',discTxt:'10 % de descuento (5 % hasta el 31 de julio)',due:'2026-07-31'}},src:'Gobernación de Cundinamarca'}};
 const DOC_PH={soat:'SOAT',rtm:'Técnico-mecánica',licencia:'Licencia de conducción',tarjeta:'Licencia de tránsito (tarjeta de propiedad)',impuesto:'Recibo del impuesto',otro:'Otro papel'};
 let docs=null,docsAt=0,docsErr=false;
+const RUNT_URL='https://www.runt.gov.co/';
+/* La placa solo se guarda en este celular (no va al servidor); se copia al portapapeles para pegarla en la página oficial */
+const placaGet=()=>ls.get('tp.placa','')||'';
+function consultaHtml(){const C=TAX_CAL[docs&&docs.tax_dept],pl=placaGet();
+  return '<div style="display:grid;gap:8px"><b>Consultar en las páginas oficiales</b>'+
+    (C?'<a class="cBtn" data-cons="1" href="'+C.url+'" target="_blank" rel="noopener noreferrer">🔎 Impuesto en '+esc(C.name)+'</a>':'<div class="small mut">'+(docs&&docs.tax_dept==='otro'?'Consulta el impuesto en la página de hacienda de tu departamento.':'Elige dónde está matriculado en Editar papeles para ver el botón del impuesto.')+'</div>')+
+    '<a class="cBtn" data-cons="1" href="'+RUNT_URL+'" target="_blank" rel="noopener noreferrer">🔎 SOAT y técnico-mecánica en el RUNT</a>'+
+    '<div class="small mut">'+(pl?'Al tocar se copia tu placa <b>'+esc(pl)+'</b> para pegarla. Te pedirán también la cédula del propietario.':'Te pedirán la placa y la cédula del propietario. Guarda la placa en Editar papeles y la copiamos por ti.')+'</div></div>'}
 const dISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dParse=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return y?new Date(y,m-1,d):null};
 const dAddY=(s,n)=>{const d=dParse(s);if(!d)return null;d.setFullYear(d.getFullYear()+n);return dISO(d)};
@@ -1326,11 +1335,13 @@ function docsBoxHtml(){
   const L=docItems(docs),ph=Array.isArray(docs.photos)?docs.photos:[];
   return '<div class="card" style="display:grid;gap:10px">'+L.map(it=>'<div><div class="row" style="gap:8px"><b class="grow">'+esc(it.n)+'</b>'+docBadge(it)+'</div>'+(it.tip?'<div class="small mut">'+esc(it.tip)+'</div>':'')+'</div>').join('')+
     (ph.length?'<div class="chips">'+ph.map(p=>{const k=(p.split('/')[1]||'').split('-')[0];return '<button type="button" class="chip" data-dph="'+esc(p)+'">📄 '+esc(DOC_PH[k]||'Papel')+'</button>'}).join('')+'</div>':'')+
+    consultaHtml()+
     '<div class="row" style="gap:8px;flex-wrap:wrap"><button id="docsEdit" class="grow">Editar papeles</button><button class="sec grow" id="docsIcs">📅 Recordatorios al calendario</button></div>'+
     '<p class="small mut" style="margin:0">Solo tú ves tus papeles. Fechas según la norma vigente; confirma en el RUNT (runt.gov.co) y en la secretaría de hacienda de tu departamento.</p></div>'}
 function paintDocsBox(){const b=$('docsBox');if(!b)return;b.innerHTML=docsBoxHtml();
   if($('docsEdit'))$('docsEdit').onclick=docsForm;if($('docsIcs'))$('docsIcs').onclick=docsIcs;
-  b.onclick=e=>{const c=e.target.closest('[data-dph]');if(c)viewDocPhoto(c.dataset.dph)}}
+  b.onclick=e=>{const c=e.target.closest('[data-dph]');if(c)viewDocPhoto(c.dataset.dph);
+    if(e.target.closest('[data-cons]')){const pl=placaGet();if(pl&&navigator.clipboard)navigator.clipboard.writeText(pl).then(()=>toast('Placa '+pl+' copiada: pégala en la página')).catch(()=>{})}}}
 /* Fotos de papeles: se guardan también en el celular (Cache API) para mostrarlas sin señal en un retén */
 const DOC_CACHE='tp-papeles';
 async function docPhotoUrl(path){
@@ -1348,6 +1359,7 @@ function docsForm(){
   $('shT').textContent='Papeles '+(moto?'de tu moto':'de tu carro');
   $('shBody').innerHTML='<form id="dF" style="display:grid;gap:12px">'+
     '<div class="seg" id="dSv"><button type="button" data-s="particular">Particular</button><button type="button" data-s="publico">Servicio público</button></div>'+
+    '<label>Placa<input id="dPlaca" maxlength="7" autocapitalize="characters" autocomplete="off" value="'+esc(placaGet())+'" placeholder="'+(moto?'Ej. ABC12D':'Ej. ABC123')+'"></label><p class="small mut" style="margin:-8px 0 0">Solo se guarda en este celular. La usamos para copiarla en las consultas oficiales.</p>'+
     (moto?'<label>Cilindraje (cc)<input type="number" id="dCc" inputmode="numeric" min="0" max="10000" value="'+esc(D.cc||'')+'" placeholder="Ej. 450"></label>':'')+
     inp('dMat','Fecha de matrícula',D.matricula,'Con esta fecha calculamos tu primera técnico-mecánica: '+(moto?'las motos nuevas la hacen a los 2 años.':'los carros particulares nuevos la hacen a los 5 años (servicio público a los 2).'))+
     inp('dSoat','SOAT vigente hasta',D.soat_until,'<button type="button" class="ghost" id="dSoatB" style="min-height:34px;padding:2px 10px;font-size:14px">Lo compré hoy</button> o mira la fecha en tu póliza.')+
@@ -1385,13 +1397,14 @@ function docsForm(){
   if($('dDel'))$('dDel').onclick=async()=>{if($('dDel').dataset.c!=='1'){$('dDel').dataset.c='1';$('dDel').textContent='Toca otra vez para borrar todo';return}
     if(ph.length)await sb.storage.from('papeles').remove(ph);try{await caches.delete(DOC_CACHE)}catch(e){}
     const {error}=await sb.from('vehicle_docs').delete().eq('user_id',me.id);if(error){toast('No se pudo borrar');return}
-    docs=null;ls.set('tp.docs',null);$('sheet').className='';paintDocsBox();paintDocsDot();toast('Papeles borrados')};
+    docs=null;ls.set('tp.docs',null);ls.set('tp.placa',null);$('sheet').className='';paintDocsBox();paintDocsDot();toast('Papeles borrados')};
   $('dF').onsubmit=async e=>{e.preventDefault();
     const dep=$('dDept').value,cc=moto?parseInt($('dCc').value,10):null;
     const row={user_id:me.id,service:sv,cc:Number.isFinite(cc)?cc:null,matricula:$('dMat').value||null,soat_until:$('dSoat').value||null,rtm_until:$('dRtm').value||null,
       license_until:$('dLic').value||null,tax_dept:dep||null,tax_due:dep==='otro'?($('dDue').value||null):null,
       tax_paid_year:$('dPaid').checked?new Date().getFullYear():(D.tax_paid_year&&D.tax_paid_year<new Date().getFullYear()?D.tax_paid_year:null),
       extras:ex.filter(x=>x.n&&x.n.trim()).map(x=>({n:x.n.trim().slice(0,40),d:x.d||null})).slice(0,10),photos:ph,updated_at:new Date().toISOString()};
+    ls.set('tp.placa',$('dPlaca').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7));
     if(!navigator.onLine){toast('Necesitas señal para guardar');return}
     const {error}=await sb.from('vehicle_docs').upsert(row);if(error){toast('No se pudo guardar');return}
     docs=row;docsAt=Date.now();ls.set('tp.docs',docs);$('sheet').className='';paintDocsBox();paintDocsDot();

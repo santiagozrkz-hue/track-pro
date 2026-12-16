@@ -1,12 +1,11 @@
 {
-  "build": 3,
-  "version": "1.0.3",
+  "build": 4,
+  "version": "1.0.4",
   "fecha": "15 dic 2026",
   "novedades": [
-    "Papeles de tu moto o carro: SOAT, técnico-mecánica, impuesto y licencia",
-    "Te avisa en el Feed antes de que se te venza algo",
-    "Calcula sola la primera técnico-mecánica (motos nuevas: a los 2 años)",
-    "Guarda fotos de tus papeles para verlas sin señal",
-    "Recordatorios al calendario del celular"
+    "Botón para consultar el impuesto en la página oficial de Bogotá o Cundinamarca",
+    "Botón para consultar SOAT y técnico-mecánica en el RUNT",
+    "Guarda tu placa en el celular y la copia para pegarla en la consulta",
+    "Papeles de tu moto o carro con avisos antes de que se venzan"
   ]
 }

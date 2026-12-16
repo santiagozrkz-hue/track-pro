@@ -440,6 +440,22 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
   #tele .trot{display:block;font-size:12px;color:var(--mut);text-align:center}
 }
 .telebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:-6px 0 18px;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
+/* ===== Ultra ahorro de batería ===== */
+.eco{display:flex;gap:12px;align-items:flex-start;background:var(--carb);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:-6px 0 18px;cursor:pointer}
+.eco input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;padding:0;border:1.5px solid #ffffff60;border-radius:6px;background:transparent;display:grid;place-items:center}
+.eco input:checked{background:var(--yel);border-color:var(--yel)}
+.eco input:checked::after{content:"";width:6px;height:11px;border:solid #111;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.eco b{display:block;font-weight:600}
+.eco small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.ecoT{margin:-10px 0 18px;padding:12px 14px 4px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;font-size:13px;color:var(--mut)}
+.ecoT[hidden]{display:none}
+.ecoT h4{margin:0 0 6px;font-family:Michroma,Inter,sans-serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:400}
+.ecoT ol,.ecoT ul{margin:0 0 10px;padding-left:18px}.ecoT li{margin:3px 0}.ecoT li b{color:var(--ink);font-weight:600}
+.eco.on{border-color:var(--yel);border-radius:16px 16px 0 0}
+#tele .teco{display:none;padding:3px 8px;border:1px solid var(--yel);border-radius:999px;color:var(--yel);font-size:8.5px;letter-spacing:.18em}
+body.ecoOn #tele .teco{display:inline-block}
+body.ecoOn *,body.ecoOn *::before,body.ecoOn *::after{animation:none!important;transition:none!important}
+body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
 </head>
 <body>
@@ -512,6 +528,19 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
     <div class="warn" id="warn"></div>
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
     <button type="button" class="telebtn" id="teleBtn"><span id="teleIc"></span>Vista horizontal · telemetría en vivo</button>
+    <label class="eco" id="ecoBox"><input type="checkbox" id="ecoChk"><div><b>Activar ultra ahorro de batería</b><small>Para que el celular no se caliente ni gaste tanta batería en la rodada.</small></div></label>
+    <div class="ecoT" id="ecoTips" hidden>
+      <h4>La app ya hizo esto</h4>
+      <ul id="ecoAuto"><li>Pantalla y mapa se actualizan una vez por segundo, sin animaciones.</li></ul>
+      <h4>Haz esto en tu celular</h4>
+      <ol>
+        <li><b>Brillo al mínimo.</b> Si proyectas en la pantalla de la moto, el celular no necesita verse.</li>
+        <li><b>Bloqueo automático en «Nunca»</b> mientras ruedas (en la app Android no hace falta: graba con la pantalla bloqueada).</li>
+        <li><b>Acceso guiado</b> en iPhone (Ajustes › Accesibilidad, tres clics al botón lateral) para que los toques en el bolsillo no cambien nada.</li>
+        <li><b>Conecta el cargador</b> a la toma USB de la moto. Proyectar y usar el GPS gasta mucho.</li>
+        <li><b>Cierra las apps que no uses</b> y, si no proyectas, deja solo Track Pro abierta.</li>
+      </ol>
+    </div>
     <div class="card off" id="offCard"><div class="grow"><b>Sin señal en la montaña</b><div class="small mut" id="offT">El GPS funciona sin internet. Descarga la app y el tramo antes de salir.</div></div><div style="display:grid;gap:6px"><button class="ghost" id="offBtn">Descargar</button><button class="ghost" id="offMap">Rutas</button></div></div>
     <div class="card moto" id="motoCard"></div>
     <div class="chips" id="motoSw" style="margin:0 0 12px;align-items:center"></div>
@@ -593,7 +622,7 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 <div id="tele" hidden>
   <div class="tmap"><svg id="tSvg" aria-label="Mapa del tramo"></svg><div class="tseg" id="tSeg"></div><div class="tref" id="tRef"></div></div>
   <div class="tdat">
-    <div class="tst"><span class="dot" id="tDot"></span><span id="tState">En espera</span><button type="button" id="tX">Salir</button></div>
+    <div class="tst"><span class="dot" id="tDot"></span><span id="tState">En espera</span><span class="teco">AHORRO</span><button type="button" id="tX">Salir</button></div>
     <div class="tarr" id="tArr" hidden></div>
     <div class="tmain">
       <div class="tspd"><b id="tV">0</b><span>KM/H</span></div>
@@ -780,7 +809,7 @@ async function apkPromo(){
 function gpsStart(){
   if(!NATIVE){watch=navigator.geolocation.watchPosition(onFix,e=>warn('No se pudo leer el GPS: '+e.message+'. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:0,timeout:15000});return}
   watch='bg';
-  Capacitor.nativeCallback('BackgroundGeolocation','start',{backgroundTitle:'Track Pro está grabando',backgroundMessage:'GPS activo. Puedes bloquear la pantalla.',requestPermissions:true,stale:false,distanceFilter:0,minIntervalMs:200},(l,err)=>{
+  Capacitor.nativeCallback('BackgroundGeolocation','start',{backgroundTitle:'Track Pro está grabando',backgroundMessage:'GPS activo. Puedes bloquear la pantalla.',requestPermissions:true,stale:false,distanceFilter:0,minIntervalMs:ECO?1000:200},(l,err)=>{
     if(watch===null)return;
     if(err){warn(err.code==='NOT_AUTHORIZED'?'Track Pro no tiene permiso de ubicación. Ve a Ajustes › Aplicaciones › Track Pro › Permisos › Ubicación y elige «Permitir solo con la app en uso» con ubicación precisa.':'No se pudo leer el GPS: '+(err.message||err.code||''));return}
     if(l)onFix({coords:{latitude:l.latitude,longitude:l.longitude,accuracy:l.accuracy,altitude:l.altitude,speed:l.speed},timestamp:l.time||Date.now()})})}
@@ -841,7 +870,7 @@ function onFix(p){
     track.push([+(t-tStart).toFixed(2),+fix.lat.toFixed(6),+fix.lon.toFixed(6),c.altitude!=null?+c.altitude.toFixed(1):null,+sp.toFixed(1),Math.round(c.accuracy)]);
     if(lastRun&&t-lastRun.t>20)warn('El GPS estuvo pausado '+Math.round(t-lastRun.t)+' s (pantalla apagada o app en segundo plano). El tiempo sigue bien, pero deja la pantalla encendida.');
     const D=dist(A(active),B(active)),dFa=dist(fix,B(active));
-    progress=Math.max(progress,1-dFa/D);$('prog').style.width=(progress*100).toFixed(1)+'%';drawRoute();
+    progress=Math.max(progress,1-dFa/D);$('prog').style.width=(progress*100).toFixed(1)+'%';if(!ECO||t-ecoHero>=15){ecoHero=t;drawRoute()}
     const ft=finishCheck(fix,c.accuracy,sp);lastRun=fix;
     ls.set('tp.live',{seg:active.id,tStart,track,at:Date.now(),fin,lastRun,progress});
     if(ft!==null){finish(Math.abs(ft)-tStart,ft<0?'aprox':'auto');prev=fix;return}
@@ -849,7 +878,7 @@ function onFix(p){
   teleFix(fix,sp);
   prev=fix;
 }
-function tick(){cancelAnimationFrame(raf);const f=()=>{if(phase!=='run')return;$('clock').textContent=fmt(Date.now()/1000-tStart);teleClock();raf=requestAnimationFrame(f)};f()}
+function tick(){cancelAnimationFrame(raf);clearTimeout(ecoT);const f=()=>{if(phase!=='run')return;const e=Date.now()/1000-tStart;$('clock').textContent=fmt(ECO?Math.floor(e):e);teleClock();if(ECO)ecoT=setTimeout(f,1000-(Date.now()%1000));else raf=requestAnimationFrame(f)};f()}
 
 /* Aviso de llegada a la salida: colores de gris a verde; rojo si se pasó */
 let apState='';
@@ -2249,6 +2278,13 @@ async function openCompare(idA,idB){
    Referencia del mapa = recorrido de la mejor pasada con GPS del tramo (guardada en el teléfono para usarla sin señal).
    Si no hay ninguna, se dibuja la línea recta salida-meta. */
 let teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=null;
+/* Ultra ahorro de batería: menos refrescos de pantalla, sin animaciones y, en la app Android, GPS a 1 lectura por segundo */
+let ECO=!!ls.get('tp.eco',0),ecoT=0,ecoHero=0,ecoMap=0;
+function ecoUI(){document.body.classList.toggle('ecoOn',ECO);$('ecoChk').checked=ECO;$('ecoBox').classList.toggle('on',ECO);$('ecoTips').hidden=!ECO;
+  $('ecoAuto').innerHTML='<li>Pantalla y mapa se actualizan una vez por segundo, sin animaciones.</li>'+(NATIVE?'<li>GPS a una lectura por segundo (en vez de cinco). El cronometraje sigue igual de preciso en la salida y la meta.</li>':'')+'<li>Fondos negros, que gastan menos en pantallas OLED.</li>'}
+$('ecoChk').onchange=()=>{ECO=$('ecoChk').checked;ls.set('tp.eco',ECO?1:0);ecoUI();if(phase==='run')tick();
+  if(NATIVE&&watch!==null)toast('El cambio de GPS aplica la próxima vez que actives el GPS');}
+ecoUI();
 const refMem={};function refKey(id){return 'tp.ref.'+id}
 function getRef(id){if(!(id in refMem))refMem[id]=ls.get(refKey(id),null);return refMem[id]}
 function putRef(id,r){refMem[id]=r;ls.set(refKey(id),r)}
@@ -2288,7 +2324,7 @@ function drawTele(fix){
   const S=[sg.start_lat,sg.start_lon],F=[sg.finish_lat,sg.finish_lon];
   o+='<circle cx="'+X(S)+'" cy="'+Y(S)+'" r="6" fill="#3ddc84" stroke="#0a0a0a" stroke-width="2"/>';
   o+='<g transform="translate('+X(F)+' '+Y(F)+')"><line x1="0" y1="4" x2="0" y2="-20" stroke="#fff" stroke-width="2"/><rect x="0" y="-20" width="14" height="10" fill="url(#tChk)" stroke="#fff" stroke-width=".8"/><circle r="4" fill="#fff"/></g>';
-  if(fix){const p=[fix.lat,fix.lon];o+='<circle cx="'+X(p)+'" cy="'+Y(p)+'" r="16" fill="#ff6b1a" opacity=".22"><animate attributeName="r" values="10;20;10" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="'+X(p)+'" cy="'+Y(p)+'" r="7" fill="#ff6b1a" stroke="#fff" stroke-width="2.5"/>'}
+  if(fix){const p=[fix.lat,fix.lon];o+='<circle cx="'+X(p)+'" cy="'+Y(p)+'" r="16" fill="#ff6b1a" opacity=".22">'+(ECO?'':'<animate attributeName="r" values="10;20;10" dur="1.6s" repeatCount="indefinite"/>')+'</circle><circle cx="'+X(p)+'" cy="'+Y(p)+'" r="7" fill="#ff6b1a" stroke="#fff" stroke-width="2.5"/>'}
   s.innerHTML=o;
   $('tSeg').textContent=sg.name||'';
   $('tRef').textContent=ref?'Trazo: mejor pasada'+(ref.who?' de '+ref.who:'')+' · '+fmt(ref.sec):'Sin trazo guardado: línea recta salida-meta';
@@ -2312,11 +2348,11 @@ function teleFix(fix,sp){
     $('tFL').textContent='A la salida';$('tF').textContent=mOrKm(dist(fix,A(sg)));$('tD').textContent='–';$('tD').className='';$('tP').style.width='0';
     if(teleShowSec==null)$('tArr').hidden=true;
   }
-  drawTele(fix);
+  if(!ECO||fix.t-ecoMap>=5){ecoMap=fix.t;drawTele(fix)}
 }
 function teleState(){if(!teleOn)return;$('tDot').className=$('dot').className;
   $('tState').textContent=phase==='run'?'Cronometrando':phase==='armed'?(teleShowSec!=null?'Pasada guardada':'GPS listo · esperando la salida'):'GPS apagado'}
-function teleClock(){if(teleOn&&phase==='run')$('tClk').textContent=fmt(Date.now()/1000-tStart)}
+function teleClock(){if(teleOn&&phase==='run'){const e=Date.now()/1000-tStart;$('tClk').textContent=fmt(ECO?Math.floor(e):e)}}
 function teleFinish(sec,mode){if(!teleOn)return;teleShowSec=sec;$('tClk').textContent=fmt(sec);$('tP').style.width='100%';$('tFL').textContent='A la meta';$('tF').textContent='0 m';
   const sg=active&&getRef(active.id),d=$('tD');if(sg&&sg.sec){const dl=sec-sg.sec;d.textContent=(dl>=0?'+':'−')+nf(Math.abs(dl),1)+' s';d.className=dl>0?'up':'dn'}
   const ar=$('tArr');ar.hidden=false;ar.className='tarr done';ar.textContent=(mode==='aprox'?'Llegada aprox. · ':'Meta · ')+fmt(sec);

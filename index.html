@@ -410,12 +410,13 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tele .tst #tState{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tele .tst .tarr{margin-right:auto}
 #tele .tst button{padding:7px 14px;font-size:12px;letter-spacing:.06em;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
-#tele .tmain{flex:1;display:flex;flex-direction:column;justify-content:center;gap:0;min-height:0}
+#tele .tmain{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;min-height:0}
 #tele .tspd{display:flex;align-items:flex-end;gap:12px;line-height:.8}
 #tele .tspd b{font-weight:300;font-size:clamp(80px,46vh,340px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-#tele .tspd span{font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel);margin-bottom:.9vh}
-#tele .tclk{display:flex;align-items:flex-end;gap:12px;font-weight:300;font-size:clamp(44px,23vh,170px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:.95;margin-top:1vh}
-#tele .tclk small{order:2;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--mut);margin-bottom:.9vh}
+#tele .tspd{position:relative}#tele .tclk{position:relative}
+#tele .tspd span{position:absolute;left:100%;bottom:0;padding-left:12px;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel);margin-bottom:.9vh}
+#tele .tclk{display:flex;align-items:flex-end;justify-content:center;gap:12px;font-weight:300;font-size:clamp(44px,23vh,170px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:.95;margin-top:1vh}
+#tele .tclk small{position:absolute;left:100%;bottom:1.2vh;padding-left:12px;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--mut);}
 #tele .trow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #tele .trow div{background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
 #tele .trow b{display:block;font-weight:300;font-size:clamp(18px,5.5vh,32px);letter-spacing:-.02em;color:var(--ink);text-transform:none;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -457,6 +458,23 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 body.ecoOn #tele .teco{display:inline-block}
 body.ecoOn *,body.ecoOn *::before,body.ecoOn *::after{animation:none!important;transition:none!important}
 body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Semáforo de piques en la vista horizontal: se enciende al acercarte a la salida */
+#tele.armed .tspd b,#tele.go .tspd b{font-size:clamp(60px,30vh,220px)}
+#tele .tseg,#tele .tref{z-index:1;background:#0c0c0cd9;padding:3px 6px;margin:-3px -6px;border-radius:8px;width:max-content;max-width:calc(100% - 12px)}
+#tele .ttree{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:1vh}
+#tele.armed .ttree,#tele.go .ttree{display:flex}
+#tele.armed .tclk,#tele.go .tclk{display:none}
+#tele .ttree .lt{display:flex;gap:12px;padding:10px 14px;border-radius:16px;background:repeating-linear-gradient(45deg,#181818 0 3px,#111 3px 6px);border:1px solid #ffffff1c;box-shadow:0 14px 40px #000c}
+#tele .ttree .c{display:flex;flex-direction:column;gap:8px}
+#tele .ttree i{display:block;width:min(34px,8vh);height:min(34px,8vh);border-radius:50%;background:#1b1b1b;box-shadow:inset 0 3px 6px #000,0 0 0 3px #0d0d0d,0 0 0 4px #ffffff10}
+#tele .ttree .st i{width:min(20px,5vh);height:min(20px,5vh);margin:auto}
+#tele .ttree .st.on i{background:#eef4ff;box-shadow:0 0 12px #cfe0ff,0 0 0 3px #0d0d0d}
+#tele .ttree .am.on i{background:#ffb21a;box-shadow:0 0 20px #ff9d00,0 0 0 3px #0d0d0d}
+#tele .ttree .gr.on i{background:#3ddc84;box-shadow:0 0 24px #3ddc84,0 0 50px #3ddc8488,0 0 0 3px #0d0d0d}
+#tele .ttree .rd.on i{background:#ff3b30;box-shadow:0 0 22px #ff3b30,0 0 0 3px #0d0d0d}
+#tele .ttree b{font-family:Michroma,Inter,sans-serif;font-weight:400;font-size:clamp(11px,3.4vh,16px);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+#tele .ttree b em{font-style:normal;color:var(--yel)}
+#tele.go .ttree b{color:#3ddc84}
 </style>
 </head>
 <body>
@@ -627,6 +645,7 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
     <div class="tmain">
       <div class="tspd"><b id="tV">0</b><span>KM/H</span></div>
       <div class="tclk"><small>TIEMPO</small><span id="tClk">0:00.0</span></div>
+      <div class="ttree" id="tTree" aria-live="polite"><div class="lt"><div class="c st"><i></i><i></i></div><div class="c st"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c gr"><i></i><i></i></div><div class="c rd"><i></i><i></i></div></div><b id="tTreeT">Salida</b></div>
     </div>
     <div class="trow"><div><span id="tFL">A la meta</span><b id="tF">–</b></div><div><span id="tDL">Vs récord</span><b id="tD">–</b></div><div>Máxima<b id="tMax">–</b></div></div>
     <div class="tbar"><i id="tP"></i></div>
@@ -838,7 +857,7 @@ function finishCheck(fix,acc,sp){
   if(fin.n&&fin.n.d<=300&&d>fin.n.d+150&&progress>.8)return -fin.n.t;  // negativo = llegada aproximada
   return null;
 }
-function setPhase(p,msg){phase=p;setTimeout(recUI,0);$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg;if(p==='run'&&teleOn){teleShowSec=null;teleMax=0;teleBuzz=0;teleLast=null;$('tele').classList.remove('fin')}teleState()}
+function setPhase(p,msg){phase=p;setTimeout(recUI,0);$('dot').className='dot '+({armed:'arm',run:'run'}[p]||'');$('chipT').textContent={armed:'GPS listo',run:'Cronometrando'}[p]||'En espera';$('state').textContent=msg;if(p==='run'&&teleOn){teleShowSec=null;teleMax=0;teleBuzz=0;teleLast=null;$('tele').classList.remove('fin');goUntil=Date.now()+3000;setTimeout(teleTree,3100)}teleState();teleTree()}
 function warn(m){$('warn').style.display=m?'block':'none';$('warn').textContent=m||''}
 /* Puerta por aproximación máxima: dentro del radio busca la lectura más cercana; el cruce es su instante. */
 /* aux: distancia a la meta al entrar a la puerta; sirve para saber el sentido de marcha */
@@ -888,7 +907,7 @@ function tick(){cancelAnimationFrame(raf);clearTimeout(ecoT);const f=()=>{if(pha
   if(!ten)ecoT=setTimeout(f,1000-((e*1000)%1000)+5);else if(ECO)ecoT=setTimeout(f,100);else raf=requestAnimationFrame(f)};f()}
 
 /* Aviso de llegada a la salida: colores de gris a verde; rojo si se pasó */
-let apState='';
+let apState='',apInfo=null;
 function approach(fix,acc){
   let sg=segPick==='auto'?null:segById(segPick);
   if(!sg){let best=1e12;for(const s of SEGS){const d=dist(fix,A(s));if(d<best){best=d;sg=s}}}
@@ -901,6 +920,7 @@ function approach(fix,acc){
   else if(dS>60){st='near';title='Prepárate';big=Math.round(dS)+' m';help='Reduce y ponte en posición. Lo ideal es arrancar a ritmo desde 10 a 20 m antes.'}
   else if(dS>25){st='close';title='Casi en el punto ideal';big=Math.round(dS)+' m';help='Sigue derecho: el tiempo arranca solo al cruzar la línea de salida.'}
   else{st='ideal';title='¡Punto ideal! Dale';big=Math.round(dS)+' m';help='Cruza la salida y el reloj arranca solo.'}
+  apInfo={sg,dS,st};
   if(acc>15)help+=' Señal GPS ±'+Math.round(acc)+' m: la distancia puede variar.';
   const pos=st==='over'?Math.min(100,80+dS/500*20):Math.max(0,80-Math.min(dS,200)/200*80);
   const el=$('appr');el.hidden=false;el.className='appr '+st;$('apT').textContent=title;$('apD').textContent=big;$('apH').textContent=help;$('apK').style.left=pos+'%';
@@ -2319,12 +2339,20 @@ function drawTele(fix){
   const s=$('tSvg'),W=s.clientWidth,H=s.clientHeight,sg=teleSeg();if(!W||!H||!sg)return;
   const ref=getRef(sg.id),P=ref&&ref.pts?ref.pts.map(p=>[p[0],p[1]]):[[sg.start_lat,sg.start_lon],[sg.finish_lat,sg.finish_lon]];
   const mine=phase==='run'?track.map(p=>[p[1],p[2]]):[];const all=P.concat([[sg.start_lat,sg.start_lon],[sg.finish_lat,sg.finish_lon]]);
-  if(fix&&dist(fix,A(sg))<5000)all.push([fix.lat,fix.lon]);
   let a0=1e9,a1=-1e9,o0=1e9,o1=-1e9;for(const p of all){a0=Math.min(a0,p[0]);a1=Math.max(a1,p[0]);o0=Math.min(o0,p[1]);o1=Math.max(o1,p[1])}
   const k=Math.cos((a0+a1)/2*Math.PI/180),pad=26,top=50,bot=36,
     /* el ancho del mapa se ajusta a la forma del tramo: más angosto si el tramo es vertical, así sobra espacio para velocidad y tiempo */
     want=innerWidth>innerHeight?Math.round(Math.min(innerWidth*.45,Math.max(innerWidth*.2,(H-top-bot)*((o1-o0)*k*111320)/Math.max(1,(a1-a0)*110540)+pad*2))):0;
   if(want&&Math.abs(want-W)>6){$('tele').style.setProperty('--tmw',want+'px');return}
+  /* Zoom: tramo completo al principio; cerca de la salida, los primeros 900 m; en carrera (pasados 8 s) sigue tu
+     posición mostrando 250 m atrás y 1,8 km de curvas por delante */
+  let V=null;const R=ref&&ref.pts,el=phase==='run'?Date.now()/1000-tStart:0,nearS=phase==='armed'&&apInfo&&apInfo.sg.id===sg.id&&apInfo.dS<1500;
+  if(phase==='run'&&el>8&&fix){if(R&&teleLast&&teleLast.ref===ref.id){const c=R[teleLast.i][3];V=R.filter(p=>p[3]>=c-250&&p[3]<=c+1800).map(p=>[p[0],p[1]])}else V=[]}
+  else if(nearS)V=R?R.filter(p=>p[3]<=900).map(p=>[p[0],p[1]]):[];
+  if(V){if(fix)V.push([fix.lat,fix.lon]);if(nearS)V.push([sg.start_lat,sg.start_lon]);
+    let b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;for(const p of V){b0=Math.min(b0,p[0]);b1=Math.max(b1,p[0]);c0=Math.min(c0,p[1]);c1=Math.max(c1,p[1])}
+    const mh=600/110540,mw=600/(111320*k);if(b1-b0<mh){const m=(b0+b1)/2;b0=m-mh/2;b1=m+mh/2}if(c1-c0<mw){const m=(c0+c1)/2;c0=m-mw/2;c1=m+mw/2}
+    a0=b0;a1=b1;o0=c0;o1=c1}
   const sx=(W-pad*2)/Math.max(1e-6,(o1-o0)*k),sy=(H-top-bot)/Math.max(1e-6,a1-a0),sc=Math.min(sx,sy);
   const cx=(o0+o1)/2,cy=(a0+a1)/2,X=p=>(W/2+(p[1]-cx)*k*sc).toFixed(1),Y=p=>(top+(H-top-bot)/2-(p[0]-cy)*sc).toFixed(1),pl=L=>L.map(p=>X(p)+','+Y(p)).join(' ');
   let o='<defs><pattern id="tChk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#111"/><rect x="3" y="3" width="3" height="3" fill="#111"/></pattern></defs>';
@@ -2340,7 +2368,7 @@ function drawTele(fix){
   $('tRef').textContent=ref?'Récord'+(ref.who?' · '+ref.who:'')+' · '+fmt(ref.sec):'Sin trazo: línea recta';
 }
 function teleFix(fix,sp){
-  if(!teleOn)return;const sg=teleSeg();if(!sg)return;
+  if(!teleOn)return;teleTree();const sg=teleSeg();if(!sg)return;
   if(phase==='run')teleMax=Math.max(teleMax,sp);
   $('tV').textContent=Math.round(sp);$('tMax').textContent=teleMax?Math.round(teleMax):'–';
   const ref=getRef(sg.id),rp=refPos(ref,fix),dF=dist(fix,B(sg));
@@ -2358,8 +2386,20 @@ function teleFix(fix,sp){
     $('tFL').textContent='A la salida';$('tF').textContent=mOrKm(dist(fix,A(sg)));$('tD').textContent='–';$('tD').className='';$('tP').style.width='0';
     if(teleShowSec==null)$('tArr').hidden=true;
   }
-  if(!ECO||fix.t-ecoMap>=5){ecoMap=fix.t;drawTele(fix)}
+  if(!ECO||fix.t-ecoMap>=2){ecoMap=fix.t;drawTele(fix)}
 }
+/* Semáforo: blancas a 300 y 200 m, ámbar a 200, 60 y 25 m (mismos puntos del aviso de salida), verde al arrancar, rojo si te pasaste */
+let goUntil=0;
+function teleTree(){const el=$('tele');if(!teleOn)return;
+  if(phase==='run'&&Date.now()<goUntil){el.classList.add('go');el.classList.remove('armed');setTree(7,'¡Ya! <em>Cronometrando</em>');return}
+  el.classList.remove('go');
+  const a=apInfo;if(phase!=='armed'||!a||a.dS>300&&a.st!=='over'){el.classList.remove('armed');return}
+  el.classList.add('armed');
+  if(a.st==='over'){setTree(-1,'Te pasaste · devuélvete');return}
+  const d=a.dS,n=d<=25?5:d<=60?4:d<=200?3:2;
+  setTree(n,(n===5?'Punto ideal · dale':n>=3?'Prepárate':'Salida')+' · <em>'+Math.round(d)+' m</em>');
+}
+function setTree(n,txt){const c=$('tTree').querySelectorAll('.c');c.forEach((x,i)=>x.classList.toggle('on',n===-1?i===6:n===7?i===5||i<2:i<n));$('tTreeT').innerHTML=txt}
 function teleState(){if(!teleOn)return;$('tDot').className=$('dot').className;
   $('tState').textContent=phase==='run'?'Cronometrando':phase==='armed'?(teleShowSec!=null?'Pasada guardada':'GPS listo · esperando la salida'):'GPS apagado'}
 function teleClock(){if(teleOn&&phase==='run')$('tClk').textContent=clockTxt(Date.now()/1000-tStart)}

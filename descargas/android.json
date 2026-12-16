@@ -1,12 +1,12 @@
 {
-  "build": 8,
-  "version": "1.0.8",
+  "build": 10,
+  "version": "1.0.10",
   "fecha": "16 dic 2026",
   "novedades": [
-    "Nuevo diseño Carbono, más limpio y sin emojis",
-    "Semáforo de piques al abrir la app",
-    "Foto para tus grupos al crearlos o después",
-    "Descripción del grupo, editable por quien lo creó",
-    "Videos tutoriales con el nuevo diseño"
+    "Vista horizontal con telemetría en vivo: mapa, velocidad, tiempo, récord y aviso de llegada",
+    "Ultra ahorro de batería para que el celular no se caliente",
+    "Mapas sin conexión: escoge una ruta (ej. Bogotá – Melgar) y baja solo esa vía",
+    "Ve tu posición sobre el mapa guardado aunque no haya señal",
+    "Los mapas de las pasadas usan lo que ya descargaste"
   ]
 }

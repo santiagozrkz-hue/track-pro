@@ -462,6 +462,7 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 /* Semáforo de piques en la vista horizontal: se enciende al acercarte a la salida */
 #tele.armed .tspd b,#tele.go .tspd b{font-size:clamp(60px,30vh,220px)}
 #tele .tspd b{transition:font-size .5s ease}
+#tele.fin .tspd b{font-size:clamp(50px,26vh,200px)}#tele.fin .tclk{font-size:clamp(40px,18vh,140px)}
 #tele .tseg,#tele .tref{z-index:1;background:#0c0c0cd9;padding:3px 6px;margin:-3px -6px;border-radius:8px;width:max-content;max-width:calc(100% - 12px)}
 #tele .ttree{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:1vh}
 #tele.armed .ttree,#tele.go .ttree{display:flex}
@@ -483,6 +484,28 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 @keyframes tpClkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 body.ecoOn #tele .ttree{transition:opacity .5s ease!important}
 body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
+/* ===== OBD2 Bluetooth ===== */
+#obdCard{display:block}
+#obdCard .row{display:flex;gap:12px;align-items:center}
+#obdCard.on{border-color:#3ddc84}
+#obdLive{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#obdLive:empty{display:none}
+#obdLive div{background:#0c0c0c;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--mut)}
+#obdLive b{display:block;font-weight:300;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+#tele .tgear,#tele .trpm{display:none}
+#tele.obd .tgear{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-right:18px;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:var(--carb);align-self:stretch}
+#tele .tgear b{font-weight:500;font-size:clamp(40px,22vh,150px);line-height:1;color:var(--yel);font-variant-numeric:tabular-nums}
+#tele .tgear span{font-family:Michroma,Inter,sans-serif;font-size:9px;letter-spacing:.22em;color:var(--mut);margin-top:4px}
+#tele.obd .trpm{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin-bottom:1vh}
+#tele .trpm .sg{flex:1;display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+#tele .trpm .sg i{height:clamp(8px,3.2vh,16px);border-radius:3px;background:#1c1c1c}
+#tele .trpm .sg i.g{background:#3ddc84}#tele .trpm .sg i.a{background:#ffb21a}#tele .trpm .sg i.r{background:#ff3b30}
+#tele .trpm.flash .sg i.r,#tele .trpm.flash .sg i.a{animation:tpShift .18s steps(2) infinite}
+@keyframes tpShift{50%{opacity:.25}}
+#tele .trpm b{font-weight:300;font-size:clamp(16px,5vh,28px);font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
+#tele .trpm small{font-family:Michroma,Inter,sans-serif;font-size:9px;letter-spacing:.2em;color:var(--mut)}
+#tele.obd .tspd b{font-size:clamp(70px,38vh,280px)}
+#tele.obd .tspdw{display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -556,6 +579,7 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
     <button type="button" class="telebtn" id="teleBtn"><span id="teleIc"></span>Vista horizontal · telemetría en vivo</button>
     <label class="eco" id="ecoBox"><input type="checkbox" id="ecoChk"><div><b>Activar ultra ahorro de batería</b><small>Para que el celular no se caliente ni gaste tanta batería en la rodada.</small></div></label>
+    <div class="card" id="obdCard" style="margin:-6px 0 18px"><div class="row"><div class="grow" style="flex:1"><b>Telemetría del vehículo · OBD2 Bluetooth</b><div class="small mut">Conecta un adaptador OBD2 Bluetooth BLE al conector de diagnóstico y verás RPM, marcha y velocidad real en la vista horizontal.</div><div class="small mut" id="obdSt" style="margin-top:6px"></div></div><button type="button" class="ghost" id="obdBtn">Conectar adaptador</button></div><div id="obdLive"></div></div>
     <div class="ecoT" id="ecoTips" hidden>
       <h4>La app ya hizo esto</h4>
       <ul id="ecoAuto"></ul>
@@ -651,7 +675,8 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
   <div class="tdat">
     <div class="tst"><span class="dot" id="tDot"></span><div class="tarr" id="tArr" hidden></div><span id="tState">En espera</span><span class="teco">AHORRO</span><button type="button" id="tX">Salir</button></div>
     <div class="tmain">
-      <div class="tspd"><b id="tV">0</b><span>KM/H</span></div>
+      <div class="trpm" id="tRpm"><div class="sg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="tRpmN">–</b><small>RPM</small></div>
+      <div class="tspdw"><div class="tgear"><b id="tGearN">N</b><span>MARCHA</span></div><div class="tspd"><b id="tV">0</b><span>KM/H</span></div></div>
       <div class="tclk"><small>TIEMPO</small><span id="tClk">0:00.0</span></div>
       <div class="ttree" id="tTree" aria-live="polite"><div class="lt"><div class="c st"><i></i><i></i></div><div class="c st"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c gr"><i></i><i></i></div><div class="c rd"><i></i><i></i></div></div><b id="tTreeT">Salida</b></div>
     </div>
@@ -2377,8 +2402,7 @@ function drawTele(fix){
 }
 function teleFix(fix,sp){
   if(!teleOn)return;teleTree();const sg=teleSeg();if(!sg)return;
-  if(phase==='run')teleMax=Math.max(teleMax,sp);
-  $('tV').textContent=Math.round(sp);$('tMax').textContent=teleMax?Math.round(teleMax):'–';
+  const spd=obdFresh()&&obd.kmh!=null?obd.kmh:sp;if(phase==='run'&&spd>teleMax)teleMax=spd;$('tV').textContent=Math.round(spd);$('tMax').textContent=teleMax?Math.round(teleMax):'–';
   const ref=getRef(sg.id),rp=refPos(ref,fix),dF=dist(fix,B(sg));
   let left=dF;if(rp&&phase==='run')left=rp.left;
   if(phase==='run'){
@@ -2442,6 +2466,75 @@ $('teleBtn').onclick=openTele;
 $('tX').onclick=closeTele;
 $('tRes').onclick=closeTele;
 new ResizeObserver(()=>{if(teleOn)drawTele(prev)}).observe($('tSvg'));
+/* ===== OBD2 por Bluetooth (BLE): RPM, velocidad real y marcha calculada =====
+   Adaptadores tipo ELM327 BLE (Vgate iCar Pro BLE, OBDLink CX, clones FFF0/FFE0). App Android: plugin nativo
+   BluetoothLe; Chrome de Android/PC: Web Bluetooth. iPhone: Safari no permite Bluetooth. */
+const OBD_SVCS=['0000fff0-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000ae30-0000-1000-8000-00805f9b34fb','0000ffb0-0000-1000-8000-00805f9b34fb'];
+const obd={st:'off',rpm:null,kmh:null,t:0,gear:null,max:7000,name:'',msg:''};
+let obdIo=null,obdBuf='',obdWait=null,obdLoop=0,obdGears=[];
+const OBD_OK=NATIVE||!!(navigator.bluetooth&&navigator.bluetooth.requestDevice);
+const hex2s=h=>{let s='';for(let i=0;i+1<h.length;i+=2)s+=String.fromCharCode(parseInt(h.substr(i,2),16));return s};
+const s2hex=s=>[...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+function obdData(txt){obdBuf+=txt;const k=obdBuf.indexOf('>');if(k<0)return;const r=obdBuf.slice(0,k);obdBuf=obdBuf.slice(k+1);if(obdWait){const w=obdWait;obdWait=null;w(r)}}
+function obdCmd(c,ms){return new Promise(res=>{const tm=setTimeout(()=>{if(obdWait===done){obdWait=null;res('')}},ms||1500);const done=r=>{clearTimeout(tm);res(r)};obdWait=done;obdBuf='';obdIo.write(c+'\r').catch(()=>{clearTimeout(tm);obdWait=null;res('')})})}
+/* Conexión: elige el servicio con una característica de notificación y otra de escritura */
+async function obdOpenNative(){const B=Capacitor.registerPlugin('BluetoothLe');await B.initialize({});
+  const saved=ls.get('tp.obdDev',null);let dev=null;
+  if(saved){try{await B.connect({deviceId:saved.id,timeout:8000});dev=saved}catch(e){dev=null}}
+  if(!dev){dev=await B.requestDevice({optionalServices:OBD_SVCS});await B.connect({deviceId:dev.deviceId||dev.id,timeout:10000});dev={id:dev.deviceId||dev.id,name:dev.name||'OBD2'}}
+  const id=dev.id;const {services}=await B.getServices({deviceId:id});const pick=obdPick(services.map(s=>({uuid:s.uuid,ch:s.characteristics.map(c=>({uuid:c.uuid,p:c.properties}))})));
+  if(!pick)throw new Error('Este adaptador no tiene un canal de datos compatible');
+  await B.addListener('disconnected|'+id,()=>obdLost());
+  await B.addListener('notification|'+id+'|'+pick.s+'|'+pick.n,e=>obdData(hex2s(e.value||'')));
+  await B.startNotifications({deviceId:id,service:pick.s,characteristic:pick.n});
+  ls.set('tp.obdDev',dev);obd.name=dev.name||'OBD2';
+  return {write:s=>(pick.wr?B.writeWithoutResponse:B.write).call(B,{deviceId:id,service:pick.s,characteristic:pick.w,value:s2hex(s)}),close:()=>B.disconnect({deviceId:id}).catch(()=>{})}}
+async function obdOpenWeb(){const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OBD_SVCS});
+  dev.addEventListener('gattserverdisconnected',()=>obdLost());const g=await dev.gatt.connect();const L=[];
+  for(const s of await g.getPrimaryServices()){let ch=[];try{ch=await s.getCharacteristics()}catch(e){}L.push({uuid:s.uuid,svc:s,ch:ch.map(c=>({uuid:c.uuid,c,p:c.properties}))})}
+  const pick=obdPick(L);if(!pick)throw new Error('Este adaptador no tiene un canal de datos compatible');
+  const sv=L.find(x=>x.uuid===pick.s),nc=sv.ch.find(x=>x.uuid===pick.n).c,wc=sv.ch.find(x=>x.uuid===pick.w).c;
+  nc.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;let t='';for(let i=0;i<v.byteLength;i++)t+=String.fromCharCode(v.getUint8(i));obdData(t)});await nc.startNotifications();
+  obd.name=dev.name||'OBD2';
+  return {write:s=>{const b=new TextEncoder().encode(s);return wc.properties.writeWithoutResponse?wc.writeValueWithoutResponse(b):wc.writeValue(b)},close:()=>{try{dev.gatt.disconnect()}catch(e){}}}}
+function obdPick(L){const known=s=>{const i=OBD_SVCS.indexOf(s.uuid.toLowerCase());return i<0?99:i};
+  for(const s of [...L].sort((a,b)=>known(a)-known(b))){const n=s.ch.find(c=>c.p&&(c.p.notify||c.p.indicate)),w=s.ch.find(c=>c.p&&(c.p.write||c.p.writeWithoutResponse));
+    if(n&&w)return {s:s.uuid,n:n.uuid,w:w.uuid,wr:!!(w.p.writeWithoutResponse&&!w.p.write)}}return null}
+async function obdConnect(){if(!OBD_OK){toast('En iPhone aún no se puede: Safari no permite Bluetooth.');return}
+  if(obd.st==='on'||obd.st==='init'){obdStop();return}
+  obd.st='init';obd.msg='Conectando…';obdUI();
+  try{obdIo=NATIVE?await obdOpenNative():await obdOpenWeb()}catch(e){obd.st='off';obd.msg=/cancel|User/i.test(e.message||'')?'':'No se pudo conectar: '+(e.message||e);obdUI();return}
+  obd.msg='Iniciando el adaptador…';obdUI();
+  await obdCmd('ATZ',3000);for(const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP0'])await obdCmd(c);
+  const r=(await obdCmd('0100',9000)).replace(/\s/g,'');
+  if(!/4100/.test(r)){obd.msg=/UNABLETOCONNECT|NODATA|ERROR/i.test(r)?'El adaptador conectó, pero la ECU no responde en OBD2. Prende el motor y vuelve a intentar.':'El adaptador no respondió como ELM327.';obd.st='err';obdUI();return}
+  obd.st='on';obd.msg='';obdGears=ls.get('tp.obdGears.'+(profile&&profile.vehicle_id||'x'),[]);obdUI();obdPoll();
+}
+async function obdPoll(){const me_=++obdLoop;
+  while(obd.st==='on'&&me_===obdLoop){
+    const a=(await obdCmd('010C',800)).replace(/\s/g,''),m=a.match(/410C([0-9A-F]{4})/i);if(m){obd.rpm=parseInt(m[1],16)/4;obd.t=Date.now();if(obd.rpm>obd.max*.97)obd.max=Math.ceil(obd.rpm/500)*500+500}
+    const b=(await obdCmd('010D',800)).replace(/\s/g,''),n=b.match(/410D([0-9A-F]{2})/i);if(n){obd.kmh=parseInt(n[1],16);obd.t=Date.now()}
+    obdGear();obdShow();if(!m&&!n)await new Promise(r=>setTimeout(r,300))}}
+/* Marcha calculada: cada marcha tiene una relación RPM/velocidad fija. Se aprende sola en los primeros minutos
+   (grupos de relaciones que se repiten); marcha 1 = la relación más alta. */
+function obdGear(){const r=obd.rpm,v=obd.kmh;obd.gear=null;if(!r||!v||v<8||r<900)return;const q=r/v;
+  let g=obdGears.find(x=>Math.abs(x.q-q)/x.q<.06);if(g){g.q+=(q-g.q)*.05;g.n=Math.min(g.n+1,9999)}else if(obdGears.length<8)obdGears.push(g={q,n:1});
+  if(g&&g.n%50===0)ls.set('tp.obdGears.'+(profile&&profile.vehicle_id||'x'),obdGears);
+  const ok=obdGears.filter(x=>x.n>=25).sort((a,b)=>b.q-a.q);const i=g?ok.indexOf(g):-1;obd.gear=i>=0?i+1:null}
+function obdLost(){if(obd.st==='off')return;obd.st='err';obd.msg='Se perdió la conexión con el adaptador.';obdLoop++;obdUI()}
+function obdStop(){obdLoop++;obd.st='off';obd.msg='';obd.rpm=obd.kmh=obd.gear=null;try{obdIo&&obdIo.close()}catch(e){}obdIo=null;obdUI()}
+const obdFresh=()=>obd.st==='on'&&Date.now()-obd.t<2500;
+function obdUI(){const b=$('obdBtn');if(!b)return;b.textContent=obd.st==='on'||obd.st==='init'?'Desconectar':'Conectar adaptador';
+  $('obdSt').textContent=!OBD_OK?'En iPhone aún no: Safari no permite Bluetooth. Funciona en la app Android y en Chrome de Android.':obd.msg||(obd.st==='on'?'Conectado a '+obd.name+'.':'Sin conectar.');
+  $('obdCard').classList.toggle('on',obd.st==='on');$('tele').classList.toggle('obd',obd.st==='on');obdShow()}
+function obdShow(){const f=obdFresh();
+  if($('obdLive'))$('obdLive').innerHTML=obd.st==='on'?'<div><b>'+(f&&obd.rpm!=null?nf(obd.rpm):'–')+'</b>RPM</div><div><b>'+(f&&obd.kmh!=null?obd.kmh:'–')+'</b>km/h real</div><div><b>'+(f&&obd.gear?obd.gear:'–')+'</b>Marcha</div>':'';
+  if(!teleOn)return;$('tele').classList.toggle('obd',obd.st==='on');if(obd.st!=='on')return;
+  $('tGearN').textContent=f&&obd.gear?obd.gear:'N';$('tRpmN').textContent=f&&obd.rpm!=null?nf(obd.rpm):'–';
+  const p=f&&obd.rpm?Math.min(1,obd.rpm/obd.max):0,segs=$('tRpm').querySelectorAll('i'),n=Math.round(p*segs.length);
+  segs.forEach((s,i)=>s.className=i<n?(i>=segs.length-2?'r':i>=segs.length-5?'a':'g'):'');$('tRpm').classList.toggle('flash',p>.93);
+  if(f&&obd.kmh!=null)$('tV').textContent=obd.kmh}
+$('obdBtn').onclick=obdConnect;obdUI();
 $('teleIc').outerHTML=I('map');
 function route(){
   const v=(location.hash||'#inicio').slice(1);const ok=['inicio','correr','tramos','ranking','amigos','perfil'].includes(v)?v:'inicio';

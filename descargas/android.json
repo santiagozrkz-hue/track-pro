@@ -1,12 +1,12 @@
 {
-  "build": 10,
-  "version": "1.0.10",
+  "build": 11,
+  "version": "1.0.11",
   "fecha": "16 dic 2026",
   "novedades": [
-    "Vista horizontal con telemetría en vivo: mapa, velocidad, tiempo, récord y aviso de llegada",
-    "Ultra ahorro de batería para que el celular no se caliente",
-    "Mapas sin conexión: escoge una ruta (ej. Bogotá – Melgar) y baja solo esa vía",
-    "Ve tu posición sobre el mapa guardado aunque no haya señal",
-    "Los mapas de las pasadas usan lo que ya descargaste"
+    "Conecta un adaptador OBD2 Bluetooth: RPM, marcha y velocidad real en la vista horizontal",
+    "Luces de cambio en la vista horizontal",
+    "Vista horizontal con telemetría en vivo, semáforo en la salida y zoom en las curvas",
+    "Ultra ahorro de batería",
+    "Mapas sin conexión por ruta"
   ]
 }

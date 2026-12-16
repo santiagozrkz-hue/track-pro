@@ -1,12 +1,12 @@
 {
-  "build": 14,
-  "version": "1.0.14",
+  "build": 15,
+  "version": "1.0.15",
   "fecha": "16 dic 2026",
   "novedades": [
+    "Arreglo: la inclinación no se movía con el ultra ahorro activado; ajuste automático para iPhone",
     "Inclinación de la moto más fluida en la vista horizontal",
     "Entra o crea tu cuenta con Google",
     "Video tutorial de iPhone actualizado al nuevo Safari",
-    "Ángulo de inclinación de la moto y recuadros grandes a tu gusto en la vista horizontal",
-    "Conecta un adaptador OBD2 Bluetooth: RPM, marcha, velocidad real y luces de cambio"
+    "Ángulo de inclinación de la moto y recuadros grandes a tu gusto en la vista horizontal"
   ]
 }

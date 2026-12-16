@@ -125,6 +125,8 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 16px;border-radius:12px;display:none;z-index:100;font-weight:600;max-width:90vw}
 #toast.on{display:block}
 .auth{max-width:420px;margin:0 auto;display:grid;gap:12px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:0;font-weight:700;min-height:48px;border-radius:12px;font-size:16px}.gbtn svg{width:20px;height:20px;flex:none}.gbtn:disabled{opacity:.6}
+.orl{display:flex;align-items:center;gap:10px;color:var(--mut,#9a9aa0);font-size:13px;text-transform:uppercase;letter-spacing:.08em}.orl:before,.orl:after{content:"";flex:1;height:1px;background:var(--line,#333)}
 .linkb{background:none;border:0;color:var(--yel);text-decoration:underline;min-height:36px;padding:4px 0;justify-self:start;font-size:15px}
 .warn.okm{background:#123222;color:#9ff0c0}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;color:#e9e9ea}.chk input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--hot)}.chk a,.plink{color:var(--yel)}
@@ -524,7 +526,7 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 #tele .tlean{cursor:pointer}
 #tele .lnb{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1px solid var(--line)}
 #tele .lnb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff2a}
-#tele .lnb i{position:absolute;left:50%;bottom:50%;width:3px;height:44%;margin-left:-1.5px;border-radius:2px;background:var(--yel);transform-origin:50% 100%;transition:transform .12s linear}
+#tele .lnb i{position:absolute;left:50%;bottom:50%;width:3px;height:44%;margin-left:-1.5px;border-radius:2px;background:var(--yel);transform-origin:50% 100%;will-change:transform}
 #tele .tslot .tlean .lnb{position:relative;right:auto;top:auto;margin:2px 0 4px;order:-1;width:min(30cqh,50cqw);height:min(30cqh,50cqw);border-width:1.5px}
 #tele .tslot .tlean .lnb i{width:max(3px,2.4cqh);margin-left:calc(max(3px,2.4cqh) / -2)}
 #tele .tslot .tlean .tl{order:-2}
@@ -817,6 +819,7 @@ const nf=(v,d=0)=>v==null||isNaN(v)?'–':(+v).toFixed(d).replace('.',',');
 
 /* ===== Supabase ===== */
 const RECOVERY=/type=recovery/.test(location.hash);
+const OAUTH_ERR=(/error_description=([^&]*)/.exec(location.hash+'&'+location.search)||[])[1]?decodeURIComponent((/error_description=([^&]*)/.exec(location.hash+'&'+location.search))[1].replace(/\+/g,' ')):'';
 const sb=window.supabase?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
 let me=null, profile=ls.get('tp.profile',null);
 
@@ -1607,7 +1610,7 @@ async function renderRodadas(){const box=$('misRod');if(!box||!me)return;
   box.onclick=e=>{if(e.target.closest('label'))return;const el=e.target.closest('[data-rod]');if(el){const r=rodCache[+el.dataset.rod];getRun(r.id).then(d=>{if(d)showRun(d,d.profiles,'fotos')})}};
   box.onchange=e=>{const i=e.target.dataset.rodf;if(i==null)return;addRunPhotos(rodCache[+i].id,e.target.files,renderRodadas)}}
 function authHtml(){return '<div class="auth"><h2>Únete a Track Pro</h2><p class="mut" style="margin:0">Crea tu cuenta para agregar amigos y comparar tiempos.</p>'+
-  '<div class="seg" id="aSeg"><button type="button" data-m="up" class="on">Crear cuenta</button><button type="button" data-m="in">Ya tengo cuenta</button></div>'+
+  '<div id="gBox" style="display:'+(ls.get('tp.gOn',0)?'grid':'none')+';gap:12px"><button type="button" class="gbtn" id="aGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-8 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button><div class="orl"><span>o con tu correo</span></div></div><div class="seg" id="aSeg"><button type="button" data-m="up" class="on">Crear cuenta</button><button type="button" data-m="in">Ya tengo cuenta</button></div>'+
   '<form id="af" style="display:grid;gap:12px"><label id="lUser">Usuario<input id="aUser" maxlength="20" placeholder="ej. santi_kove" autocapitalize="none"></label>'+
   '<label>Correo<input id="aMail" type="email" required autocomplete="email"></label>'+
   '<label>Contraseña<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>'+
@@ -1615,6 +1618,8 @@ function authHtml(){return '<div class="auth"><h2>Únete a Track Pro</h2><p clas
   '<button type="submit" id="aBtn">Crear cuenta</button><button type="button" class="linkb" id="aForgot" style="display:none">Olvidé mi contraseña</button><p class="small mut" id="aAdm" style="margin:0">Al crear tu cuenta, el administrador de Track Pro queda como tu amigo y se guarda la ciudad aproximada y el tipo de celular desde donde te registras, para la seguridad de la comunidad.</p></form><div class="warn" id="aErr"></div></div>'}
 function bindAuth(){
   let mode='up';
+  $('aGoogle').onclick=()=>googleLogin(m=>{const b=$('aErr');if(!b)return;b.classList.remove('okm');b.style.display='block';b.textContent=m});
+  googleCheck();
   $('aSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('aSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('lUser').style.display=$('lPriv').style.display=$('aAdm').style.display=mode==='up'?'':'none';$('aBtn').textContent=mode==='up'?'Crear cuenta':'Entrar';$('aForgot').style.display=mode==='in'?'':'none'};
   $('aForgot').onclick=async()=>{const box=$('aErr');const say=(m,ok)=>{box.style.display='block';box.textContent=m;box.classList.toggle('okm',!!ok)};
     const email=$('aMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(email)){say('Escribe arriba el correo de tu cuenta y vuelve a tocar «Olvidé mi contraseña».');$('aMail').focus();return}
@@ -1639,6 +1644,25 @@ function bindAuth(){
     if(needPriv()){openConsent(afterAuth);return}
     afterAuth()};
 }
+/* ===== Continuar con Google (Supabase OAuth). El botón aparece solo cuando Google está activado en Supabase. ===== */
+const OAUTH_CB='sbs.preflight350.trackpro://login';   /* deep link de la app Android (intent-filter en AndroidManifest) */
+async function googleCheck(){if(!navigator.onLine)return;try{const r=await fetch(SUPA_URL+'/auth/v1/settings',{headers:{apikey:SUPA_KEY}});const j=await r.json();const on=!!j?.external?.google;ls.set('tp.gOn',on?1:0);const b=$('gBox');if(b)b.style.display=on?'grid':'none'}catch(e){}}
+async function googleLogin(err){if(!navigator.onLine){err('Necesitas señal para entrar con Google.');return}
+  $('aGoogle').disabled=true;ls.set('tp.oauth',Date.now());
+  const {data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:NATIVE?OAUTH_CB:location.origin+location.pathname,skipBrowserRedirect:NATIVE,queryParams:{prompt:'select_account'}}});
+  if(error){$('aGoogle').disabled=false;err('No se pudo abrir Google. Intenta de nuevo.');return}
+  if(NATIVE){try{await Capacitor.nativePromise('Browser','open',{url:data.url,toolbarColor:'#0b0b0b'})}catch(e){location.href=data.url}setTimeout(()=>{const b=$('aGoogle');if(b)b.disabled=false},4000)}}
+async function oauthDone(session){ls.set('tp.oauth',0);if(!session)return;await onSession(session);
+  if(needPriv()){openConsent(afterAuth);return}afterAuth()}
+function oauthFail(desc){ls.set('tp.oauth',0);openOnb();const b=$('aErr');if(b){b.style.display='block';b.textContent=/cancel|denied/i.test(desc||'')?'Cancelaste el ingreso con Google.':'No se pudo entrar con Google. Intenta de nuevo o usa tu correo.'}}
+if(NATIVE){const AppP=Capacitor.registerPlugin('App');let lastU='';
+  const onUrl=async u=>{if(!u||!u.startsWith(OAUTH_CB)||u===lastU)return;lastU=u;Capacitor.nativePromise('Browser','close',{}).catch(()=>{});
+    const q=new URLSearchParams(u.split('#')[1]||u.split('?')[1]||'');
+    if(q.get('error')||!q.get('access_token')){oauthFail(q.get('error_description')||q.get('error'));return}
+    const {data,error}=await sb.auth.setSession({access_token:q.get('access_token'),refresh_token:q.get('refresh_token')});
+    if(error){oauthFail(error.message);return}await oauthDone(data.session)};
+  AppP.addListener('appUrlOpen',e=>onUrl(e&&e.url));
+  window.tpLaunchUrl=()=>AppP.getLaunchUrl().then(r=>r&&onUrl(r.url)).catch(()=>{})}
 function openNewPass(){
   $('onbAuth').innerHTML='<div class="auth"><h2>Nueva contraseña</h2><p class="mut" style="margin:0">Escribe la contraseña nueva para tu cuenta.</p>'+
     '<form id="npf" style="display:grid;gap:12px"><label>Contraseña nueva<input id="np1" type="password" required minlength="6" autocomplete="new-password"></label>'+
@@ -1662,7 +1686,7 @@ function playTuts(done){
   const close=()=>{cancelAnimationFrame(raf);v.pause();v.removeAttribute('src');v.load();box.className='';ls.set('tp.vidsDone',1);if(done)done()};
   const go=n=>{if(n<0)n=0;if(n>=L.length){close();return}i=n;bars.forEach((b,k)=>b.style.width=k<i?'100%':'0');
     $('tvN').textContent=(i+1)+' de '+L.length+' · '+L[i][1];$('tvNext').textContent=i===L.length-1?'Empezar a rodar':'Siguiente ›';$('tvPrev').disabled=!i;
-    v.src='tut/'+L[i][0]+'.mp4?v=carbono';v.play().catch(()=>{})};
+    v.src='tut/'+L[i][0]+'.mp4?v=safari26';v.play().catch(()=>{})};
   v.onended=()=>go(i+1);v.onerror=()=>{if(!navigator.onLine){toast('Los videos necesitan señal');close()}};
   v.onclick=e=>{const r=v.getBoundingClientRect();go(e.clientX-r.left<r.width/3?i-1:i+1)};
   $('tvNext').onclick=()=>go(i+1);$('tvPrev').onclick=()=>go(i-1);$('tvSkip').onclick=close;
@@ -1698,7 +1722,8 @@ async function onSession(session,username){
   let {data,error:pe}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
   const cached=ls.get('tp.profile',null);
   if(pe&&cached&&cached.id===me.id){profile=cached;renderMotoCard();renderMine();netUI();return ok}   // sin señal: usa el perfil guardado
-  if(!data){let u=username||me.user_metadata?.username||('piloto'+me.id.slice(0,5));let row={id:me.id,username:u,name:u};
+  if(!data){const md=me.user_metadata||{},em=(me.email||'').split('@')[0].toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,20);
+    let u=username||md.username||(em.length>=3?em:('piloto'+me.id.slice(0,5)));let row={id:me.id,username:u,name:(md.full_name||md.name||u).slice(0,40)};
     let {error}=await sb.from('profiles').insert(row);
     if(error&&error.code==='23505'){ok=false;u=(u.slice(0,14)+'_'+me.id.slice(0,4));row={id:me.id,username:u,name:u};await sb.from('profiles').insert(row)}
     data=row}
@@ -2605,10 +2630,15 @@ $('obdBtn').onclick=obdConnect;obdUI();
    y el sesgo del giroscopio. En marcha el ángulo sale de integrar el giro alrededor del eje de la moto (giroscopio),
    corregido despacio hacia atan(v·ω/g) (física de la curva: velocidad × giro), porque en una curva el acelerómetro solo
    "ve" la moto derecha. Detenido se corrige con el acelerómetro. Positivo = derecha. */
-const LEAN={on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
+const LEAN={disp:0,on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
 const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vnorm=a=>{const n=Math.hypot(a[0],a[1],a[2])||1;return a.map(x=>x/n)},
   vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-let leanListen=false;
+let leanListen=false,leanRaf=0,leanTs=0,leanTxtV='',leanTxtM='';
+/* Dibujo fluido: cada cuadro de pantalla (60/s; 30/s en ultra ahorro) la aguja y los grados se acercan suave al valor medido.
+   Solo es la animación: la lectura de los sensores sigue igual. */
+function leanLoop(ts){if(!teleOn||LEAN.st!=='ok'){leanRaf=0;return}leanRaf=requestAnimationFrame(leanLoop);
+  const dt=leanTs?Math.min(.1,(ts-leanTs)/1000):0;if(ECO&&dt<.03)return;leanTs=ts;
+  LEAN.disp+=(LEAN.ang-LEAN.disp)*(1-Math.exp(-dt/.09));leanDraw()}
 function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
   const now=performance.now(),dt=LEAN.t?Math.min(.1,(now-LEAN.t)/1000):0;LEAN.t=now;
   const A=[a.x,a.y,a.z],r=e.rotationRate,W=r&&r.alpha!=null&&r.beta!=null?[r.beta,r.gamma,r.alpha]:null;
@@ -2623,7 +2653,7 @@ function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)r
   }else LEAN.ang+=(accL-LEAN.ang)*Math.min(1,dt/.3);
   LEAN.ang=Math.max(-70,Math.min(70,LEAN.ang));
   if(LEAN.v>15){if(LEAN.ang>LEAN.maxR)LEAN.maxR=LEAN.ang;if(-LEAN.ang>LEAN.maxL)LEAN.maxL=-LEAN.ang}
-  if(now-LEAN.ui>(ECO?250:80)){LEAN.ui=now;leanShow()}}
+  if(!leanRaf&&teleOn&&LEAN.st==='ok')leanRaf=requestAnimationFrame(leanLoop)}
 function leanSensors(on){if(on&&!leanListen){window.addEventListener('devicemotion',leanMotion);leanListen=true}
   if(!on&&leanListen){window.removeEventListener('devicemotion',leanMotion);leanListen=false}}
 async function leanPerm(){/* iPhone: el permiso de sensores de movimiento solo se puede pedir tocando un botón */
@@ -2636,9 +2666,11 @@ function leanShow(){const el=$('tLean');if(!el||!teleOn)return;
   if(LEAN.st==='need'){$('tLeanV').textContent='Calibrar';$('tLeanM').textContent='Moto derecha y quieta: toca';$('tLeanI').style.transform='';return}
   if(LEAN.st==='cal'){$('tLeanV').textContent='Quieto · '+LEAN.msg;$('tLeanM').textContent='Calibrando en ceros';return}
   if(LEAN.st==='err'){$('tLeanV').textContent=LEAN.msg;$('tLeanM').textContent='Toca para calibrar de nuevo';return}
-  $('tLeanV').innerHTML=Math.round(Math.abs(LEAN.ang))+'°<em>'+(Math.abs(LEAN.ang)<1.5?'':LEAN.ang>0?'DER':'IZQ')+'</em>';
-  $('tLeanM').textContent='Máx  I '+Math.round(LEAN.maxL)+'°  ·  D '+Math.round(LEAN.maxR)+'°'+(LEAN.gyro===false?' · sin giroscopio':'');
-  $('tLeanI').style.transform='rotate('+LEAN.ang.toFixed(1)+'deg)'}
+  leanTxtV=leanTxtM='';leanDraw()}
+function leanDraw(){const a=LEAN.disp,v=Math.round(Math.abs(a))+'°<em>'+(Math.abs(a)<1.5?'':a>0?'DER':'IZQ')+'</em>',
+  m='Máx  I '+Math.round(LEAN.maxL)+'°  ·  D '+Math.round(LEAN.maxR)+'°'+(LEAN.gyro===false?' · sin giroscopio':'');
+  if(v!==leanTxtV){leanTxtV=v;$('tLeanV').innerHTML=v}if(m!==leanTxtM){leanTxtM=m;$('tLeanM').textContent=m}
+  $('tLeanI').style.transform='rotate('+a.toFixed(2)+'deg)'}
 async function leanCalibrate(){if(LEAN.st==='cal')return;if(!(await leanPerm()))return;leanSensors(true);
   LEAN.st='cal';LEAN.smp=[];for(let k=3;k>0;k--){LEAN.msg=k;leanShow();await new Promise(r=>setTimeout(r,700))}
   const S=LEAN.smp;LEAN.smp=null;
@@ -2651,7 +2683,7 @@ async function leanCalibrate(){if(LEAN.st==='cal')return;if(!(await leanPerm()))
   const u=vnorm(m),z=[0,0,1],zz=z.map((x,i)=>x-vdot(z,u)*u[i]);
   if(Math.hypot(...zz)<.35)return fail('Celular acostado');/* la pantalla debe mirar al piloto, no al cielo */
   const f=vnorm(zz.map(x=>-x)),r=vcross(f,u);
-  LEAN.cal={u,f,r,b};LEAN.ang=0;LEAN.maxL=LEAN.maxR=0;LEAN.st='ok';LEAN.t=0;leanShow();if(navigator.vibrate)navigator.vibrate(80)}
+  LEAN.cal={u,f,r,b};LEAN.ang=LEAN.disp=0;LEAN.maxL=LEAN.maxR=0;LEAN.st='ok';LEAN.t=0;leanShow();if(navigator.vibrate)navigator.vibrate(80)}
 function leanUI(){$('leanChk').checked=LEAN.on;$('leanBox').classList.toggle('on',LEAN.on);$('tele').classList.toggle('lean',LEAN.on);teleLayout()}
 $('leanChk').onchange=async()=>{LEAN.on=$('leanChk').checked;ls.set('tp.lean',LEAN.on?1:0);leanUI();if(LEAN.on)await leanPerm();else leanSensors(false)};
 $('tLean').onclick=leanCalibrate;
@@ -2695,14 +2727,18 @@ function restoreLive(){
   netUI();
   if(sb){loadSegs().catch(()=>{});let data={},err=null;try{({data,error:err}=await sb.auth.getSession())}catch(e){err=e}
     const cached=ls.get('tp.profile',null);
+    const ohash=/access_token=|error_description=/.test(location.hash),oerr=OAUTH_ERR;
+    if(ohash&&!RECOVERY)history.replaceState(null,'',location.pathname+location.search+'#inicio');
     if(data?.session&&RECOVERY){openNewPass()}
+    else if(data?.session&&Date.now()-ls.get('tp.oauth',0)<9e5){await oauthDone(data.session)}
     else if(data?.session){await onSession(data.session);route()}
+    else if(oerr&&navigator.onLine){oauthFail(oerr)}
     else if(cached?.id&&(err||!navigator.onLine)){me={id:cached.id,offline:true};profile=cached;renderMotoCard();netUI()}   // sin señal: no pedir login
     else openOnb()}
   else if(ls.get('tp.profile',null)){profile=ls.get('tp.profile',null);renderMotoCard()}
   /* App Android: invita a descargar el APK y anuncia cada versión nueva con sus novedades.
      descargas/android.json = {build, version, fecha, novedades:[...]} — subir build en cada cambio. */
-  apkPromo();
+  apkPromo();window.tpLaunchUrl&&tpLaunchUrl();
   if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
     /* versión nueva instalada: recarga sola (nunca en medio de una pasada) */

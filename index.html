@@ -445,7 +445,7 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 .telebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:-6px 0 18px;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
 /* ===== Ultra ahorro de batería ===== */
 .eco{display:flex;gap:12px;align-items:flex-start;background:var(--carb);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:-6px 0 18px;cursor:pointer}
-.eco input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;padding:0;border:1.5px solid #ffffff60;border-radius:6px;background:transparent;display:grid;place-items:center}
+.eco input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0;border:1.5px solid #ffffff60;border-radius:6px;background:transparent;display:grid;place-items:center}
 .eco input:checked{background:var(--yel);border-color:var(--yel)}
 .eco input:checked::after{content:"";width:6px;height:11px;border:solid #111;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .eco b{display:block;font-weight:600}
@@ -486,7 +486,7 @@ body.ecoOn #tele .ttree{transition:opacity .5s ease!important}
 body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
 /* ===== OBD2 Bluetooth ===== */
 #obdCard{display:block}
-#obdCard .row{display:flex;gap:12px;align-items:center}
+#obdCard .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#obdCard .row .grow{min-width:220px}#obdBtn{flex:1 0 auto}
 #obdCard.on{border-color:#3ddc84}
 #obdLive{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 #obdLive:empty{display:none}
@@ -506,6 +506,23 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
 #tele .trpm small{font-family:Michroma,Inter,sans-serif;font-size:9px;letter-spacing:.2em;color:var(--mut)}
 #tele.obd .tspd b{font-size:clamp(70px,38vh,280px)}
 #tele.obd .tspdw{display:flex;align-items:center}
+/* ===== Ángulo de inclinación (moto) ===== */
+#leanBox.on{border-color:#3ddc84}
+#tele .tlean{display:none!important}
+#tele.lean .trow{grid-template-columns:repeat(4,minmax(0,1fr))}
+#tele.lean .tlean{display:block!important;position:relative;cursor:pointer;overflow:hidden}
+#tele .tlean b{display:flex!important;align-items:baseline;gap:4px}
+#tele .tlean b em{font-style:normal;font-size:.55em;color:var(--mut);letter-spacing:.08em}
+#tele .tlean small{display:block;font-size:9px;letter-spacing:.06em;text-transform:none;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tele .tlean .lnb{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1px solid var(--line)}
+#tele .tlean .lnb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff2a}
+#tele .tlean .lnb i{position:absolute;left:50%;bottom:50%;width:3px;height:12px;margin-left:-1.5px;border-radius:2px;background:var(--yel);transform-origin:50% 100%;transition:transform .12s linear}
+#tele .tlean.need{border-color:var(--yel)}
+#tele .tlean.need b{color:var(--yel);font-size:clamp(13px,3.6vh,20px)}
+#tele .tlean.cal b{color:#3ddc84}
+#tele .tlean.err b{color:#ff5a4f;font-size:clamp(12px,3.2vh,18px)}
+#tele .tlean.need{animation:tpls2 1s ease-in-out infinite alternate}
+@keyframes tpls2{to{box-shadow:0 0 0 4px #ffd60a22}}
 </style>
 </head>
 <body>
@@ -579,6 +596,7 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
     <button type="button" class="telebtn" id="teleBtn"><span id="teleIc"></span>Vista horizontal · telemetría en vivo</button>
     <label class="eco" id="ecoBox"><input type="checkbox" id="ecoChk"><div><b>Activar ultra ahorro de batería</b><small>Para que el celular no se caliente ni gaste tanta batería en la rodada.</small></div></label>
+    <label class="eco" id="leanBox"><input type="checkbox" id="leanChk"><div><b>Ángulo de inclinación · moto</b><small>Muestra en la vista horizontal cuánto inclinas la moto en cada curva y tu máxima a cada lado, con el acelerómetro y el giroscopio del celular. <b style="display:inline;color:var(--ink)">El celular debe ir fijo en una base en la moto</b>: en la mano, el bolsillo o el tanque suelto dará lecturas erróneas. Antes de arrancar hay que calibrar en ceros con la moto derecha y quieta.</small></div></label>
     <div class="card" id="obdCard" style="margin:-6px 0 18px"><div class="row"><div class="grow" style="flex:1"><b>Telemetría del vehículo · OBD2 Bluetooth</b><div class="small mut">Conecta un adaptador OBD2 Bluetooth BLE al conector de diagnóstico y verás RPM, marcha y velocidad real en la vista horizontal.</div><div class="small mut" id="obdSt" style="margin-top:6px"></div></div><button type="button" class="ghost" id="obdBtn">Conectar adaptador</button></div><div id="obdLive"></div></div>
     <div class="ecoT" id="ecoTips" hidden>
       <h4>La app ya hizo esto</h4>
@@ -680,7 +698,7 @@ body.ecoOn #tele.clkin .tclk{animation:tpClkIn .5s ease both!important}
       <div class="tclk"><small>TIEMPO</small><span id="tClk">0:00.0</span></div>
       <div class="ttree" id="tTree" aria-live="polite"><div class="lt"><div class="c st"><i></i><i></i></div><div class="c st"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c am"><i></i><i></i></div><div class="c gr"><i></i><i></i></div><div class="c rd"><i></i><i></i></div></div><b id="tTreeT">Salida</b></div>
     </div>
-    <div class="trow"><div><span id="tFL">A la meta</span><b id="tF">–</b></div><div><span id="tDL">Vs récord</span><b id="tD">–</b></div><div>Máxima<b id="tMax">–</b></div></div>
+    <div class="trow"><div><span id="tFL">A la meta</span><b id="tF">–</b></div><div><span id="tDL">Vs récord</span><b id="tD">–</b></div><div>Máxima<b id="tMax">–</b></div><div class="tlean" id="tLean" role="button" aria-label="Inclinación: toca para calibrar"><span>Inclinación</span><b id="tLeanV">–</b><small id="tLeanM">Toca para calibrar</small><span class="lnb"><i id="tLeanI"></i></span></div></div>
     <div class="tbar"><i id="tP"></i></div>
     <div class="tfin"><button type="button" id="tRes">Ver resultado</button></div>
     <div class="trot">Gira el teléfono en horizontal para verla más grande</div>
@@ -2406,7 +2424,7 @@ function drawTele(fix){
 }
 function teleFix(fix,sp){
   if(!teleOn)return;teleTree();const sg=teleSeg();if(!sg)return;
-  const spd=obdFresh()&&obd.kmh!=null?obd.kmh:sp;if(phase==='run'&&spd>teleMax)teleMax=spd;$('tV').textContent=Math.round(spd);$('tMax').textContent=teleMax?Math.round(teleMax):'–';
+  const spd=obdFresh()&&obd.kmh!=null?obd.kmh:sp;LEAN.v=spd;if(phase==='run'&&spd>teleMax)teleMax=spd;$('tV').textContent=Math.round(spd);$('tMax').textContent=teleMax?Math.round(teleMax):'–';
   const ref=getRef(sg.id),rp=refPos(ref,fix),dF=dist(fix,B(sg));
   let left=dF;if(rp&&phase==='run')left=rp.left;
   if(phase==='run'){
@@ -2427,7 +2445,7 @@ function teleFix(fix,sp){
 /* Semáforo: blancas a 300 y 200 m, ámbar a 200, 60 y 25 m (mismos puntos del aviso de salida), verde al arrancar, rojo si te pasaste */
 let goUntil=0;
 /* Al cruzar la salida: verde 0,6 s, el semáforo se difumina en 0,5 s y aparece el cronómetro */
-function teleGo(){const el=$('tele');goUntil=Date.now()+1100;$('tArr').hidden=true;el.classList.remove('armed','fade','clkin');el.classList.add('go');setTree(7,'');
+function teleGo(){const el=$('tele');LEAN.maxL=LEAN.maxR=0;goUntil=Date.now()+1100;$('tArr').hidden=true;el.classList.remove('armed','fade','clkin');el.classList.add('go');setTree(7,'');
   setTimeout(()=>el.classList.add('fade'),600);
   setTimeout(()=>{el.classList.remove('go','fade');el.classList.add('clkin');drawTele(prev);setTimeout(()=>el.classList.remove('clkin'),600)},1100)}
 function teleTree(){const el=$('tele');if(!teleOn)return;
@@ -2462,8 +2480,9 @@ async function openTele(){
   try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
   loadRef(teleSeg());
+  if(LEAN.on){LEAN.cal=null;LEAN.st='need';LEAN.maxL=LEAN.maxR=0;leanShow()}
 }
-async function closeTele(){teleOn=false;$('tele').hidden=true;$('tele').classList.remove('fin');
+async function closeTele(){teleOn=false;leanSensors(false);$('tele').hidden=true;$('tele').classList.remove('fin');
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
   try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}}
 $('teleBtn').onclick=openTele;
@@ -2539,6 +2558,61 @@ function obdShow(){const f=obdFresh();
   segs.forEach((s,i)=>s.className=i<n?(i>=segs.length-2?'r':i>=segs.length-5?'a':'g'):'');$('tRpm').classList.toggle('flash',p>.93);
   if(f&&obd.kmh!=null)$('tV').textContent=obd.kmh}
 $('obdBtn').onclick=obdConnect;obdUI();
+/* ===== Ángulo de inclinación (moto) =====
+   Celular fijo en una base. Calibración con la moto derecha y quieta: se toma la dirección "arriba" de la moto (gravedad)
+   y el sesgo del giroscopio. En marcha el ángulo sale de integrar el giro alrededor del eje de la moto (giroscopio),
+   corregido despacio hacia atan(v·ω/g) (física de la curva: velocidad × giro), porque en una curva el acelerómetro solo
+   "ve" la moto derecha. Detenido se corrige con el acelerómetro. Positivo = derecha. */
+const LEAN={on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vnorm=a=>{const n=Math.hypot(a[0],a[1],a[2])||1;return a.map(x=>x/n)},
+  vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+let leanListen=false;
+function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  const now=performance.now(),dt=LEAN.t?Math.min(.1,(now-LEAN.t)/1000):0;LEAN.t=now;
+  const A=[a.x,a.y,a.z],r=e.rotationRate,W=r&&r.alpha!=null&&r.beta!=null?[r.beta,r.gamma,r.alpha]:null;
+  if(W)LEAN.gyro=true;else if(LEAN.gyro==null)LEAN.gyro=false;
+  if(LEAN.smp){LEAN.smp.push([A,W]);return}
+  const c=LEAN.cal;if(!c||!dt)return;
+  const D=180/Math.PI,v=(LEAN.v||0)/3.6,accL=Math.atan2(-vdot(A,c.r),vdot(A,c.u))*D;
+  if(W){const w=W.map((x,i)=>(x-c.b[i])/D),yu=vdot(w,c.u),yr=vdot(w,c.r);
+    LEAN.ang+=vdot(w,c.f)*D*dt;
+    const ref=v>3?Math.atan(-v*Math.sign(yu)*Math.hypot(yu,yr)/9.81)*D:accL;
+    LEAN.ang+=(ref-LEAN.ang)*Math.min(1,dt/(v>3?1.2:.5));
+  }else LEAN.ang+=(accL-LEAN.ang)*Math.min(1,dt/.3);
+  LEAN.ang=Math.max(-70,Math.min(70,LEAN.ang));
+  if(LEAN.v>15){if(LEAN.ang>LEAN.maxR)LEAN.maxR=LEAN.ang;if(-LEAN.ang>LEAN.maxL)LEAN.maxL=-LEAN.ang}
+  if(now-LEAN.ui>(ECO?250:80)){LEAN.ui=now;leanShow()}}
+function leanSensors(on){if(on&&!leanListen){window.addEventListener('devicemotion',leanMotion);leanListen=true}
+  if(!on&&leanListen){window.removeEventListener('devicemotion',leanMotion);leanListen=false}}
+async function leanPerm(){/* iPhone: el permiso de sensores de movimiento solo se puede pedir tocando un botón */
+  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)){LEAN.st='err';LEAN.msg='Permiso de movimiento negado';leanShow();return false}}}catch(e){}
+  if(typeof DeviceMotionEvent==='undefined'){LEAN.st='err';LEAN.msg='Sin sensores de movimiento';leanShow();return false}
+  return true}
+const leanTxt=x=>Math.abs(x)<1.5?'0°':(x>0?'D ':'I ')+Math.round(Math.abs(x))+'°';
+function leanShow(){const el=$('tLean');if(!el||!teleOn)return;
+  el.classList.toggle('need',LEAN.st==='need');el.classList.toggle('cal',LEAN.st==='cal');el.classList.toggle('err',LEAN.st==='err');
+  if(LEAN.st==='need'){$('tLeanV').textContent='Calibrar';$('tLeanM').textContent='Moto derecha y quieta: toca';$('tLeanI').style.transform='';return}
+  if(LEAN.st==='cal'){$('tLeanV').textContent='Quieto · '+LEAN.msg;$('tLeanM').textContent='Calibrando en ceros';return}
+  if(LEAN.st==='err'){$('tLeanV').textContent=LEAN.msg;$('tLeanM').textContent='Toca para calibrar de nuevo';return}
+  $('tLeanV').innerHTML=Math.round(Math.abs(LEAN.ang))+'°<em>'+(Math.abs(LEAN.ang)<1.5?'':LEAN.ang>0?'DER':'IZQ')+'</em>';
+  $('tLeanM').textContent='Máx  I '+Math.round(LEAN.maxL)+'°  ·  D '+Math.round(LEAN.maxR)+'°'+(LEAN.gyro===false?' · sin giroscopio':'');
+  $('tLeanI').style.transform='rotate('+LEAN.ang.toFixed(1)+'deg)'}
+async function leanCalibrate(){if(LEAN.st==='cal')return;if(!(await leanPerm()))return;leanSensors(true);
+  LEAN.st='cal';LEAN.smp=[];for(let k=3;k>0;k--){LEAN.msg=k;leanShow();await new Promise(r=>setTimeout(r,700))}
+  const S=LEAN.smp;LEAN.smp=null;
+  const fail=m=>{LEAN.st='err';LEAN.msg=m;leanShow()};
+  if(S.length<10)return fail('Sin sensores · revisa permisos');
+  const m=[0,0,0],b=[0,0,0];let nb=0;S.forEach(([A,W])=>{for(let i=0;i<3;i++)m[i]+=A[i]/S.length;if(W){nb++;for(let i=0;i<3;i++)b[i]+=W[i]}});
+  if(nb)for(let i=0;i<3;i++)b[i]/=nb;
+  const g=Math.hypot(m[0],m[1],m[2]),dev=Math.max(...S.map(([A])=>Math.hypot(A[0]-m[0],A[1]-m[1],A[2]-m[2])));
+  if(g<7||g>12.5||dev>1.6||(nb&&Math.max(...S.filter(x=>x[1]).map(([,W])=>Math.hypot(W[0]-b[0],W[1]-b[1],W[2]-b[2])))>8))return fail('Se movió · repite');
+  const u=vnorm(m),z=[0,0,1],zz=z.map((x,i)=>x-vdot(z,u)*u[i]);
+  if(Math.hypot(...zz)<.35)return fail('Celular acostado');/* la pantalla debe mirar al piloto, no al cielo */
+  const f=vnorm(zz.map(x=>-x)),r=vcross(f,u);
+  LEAN.cal={u,f,r,b};LEAN.ang=0;LEAN.maxL=LEAN.maxR=0;LEAN.st='ok';LEAN.t=0;leanShow();if(navigator.vibrate)navigator.vibrate(80)}
+function leanUI(){$('leanChk').checked=LEAN.on;$('leanBox').classList.toggle('on',LEAN.on);$('tele').classList.toggle('lean',LEAN.on)}
+$('leanChk').onchange=async()=>{LEAN.on=$('leanChk').checked;ls.set('tp.lean',LEAN.on?1:0);leanUI();if(LEAN.on)await leanPerm();else leanSensors(false)};
+$('tLean').onclick=leanCalibrate;leanUI();
 $('teleIc').outerHTML=I('map');
 function route(){
   const v=(location.hash||'#inicio').slice(1);const ok=['inicio','correr','tramos','ranking','amigos','perfil'].includes(v)?v:'inicio';

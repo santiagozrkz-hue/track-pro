@@ -462,7 +462,7 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 /* Semáforo de piques en la vista horizontal: se enciende al acercarte a la salida */
 #tele.armed .tspd b,#tele.go .tspd b{font-size:clamp(60px,30vh,220px)}
 #tele .tspd b{transition:font-size .5s ease}
-#tele.fin .tspd b{font-size:clamp(50px,26vh,200px)}#tele.fin .tclk{font-size:clamp(40px,18vh,140px)}
+#tele.fin .tspd b{font-size:clamp(50px,26vh,200px)}#tele.fin .trpm{display:none!important}#tele.fin .tgear b{font-size:clamp(30px,15vh,110px)}#tele.fin .tclk{font-size:clamp(40px,18vh,140px)}
 #tele .tseg,#tele .tref{z-index:1;background:#0c0c0cd9;padding:3px 6px;margin:-3px -6px;border-radius:8px;width:max-content;max-width:calc(100% - 12px)}
 #tele .ttree{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:1vh}
 #tele.armed .ttree,#tele.go .ttree{display:flex}
@@ -2337,7 +2337,7 @@ async function openCompare(idA,idB){
 /* ===== Telemetría en vivo: vista horizontal con mini mapa, velocidad, tiempo y aviso de llegada =====
    Referencia del mapa = recorrido de la mejor pasada con GPS del tramo (guardada en el teléfono para usarla sin señal).
    Si no hay ninguna, se dibuja la línea recta salida-meta. */
-let teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=null;
+let teleView=null,teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=null;
 /* Ultra ahorro de batería: menos refrescos de pantalla y sin animaciones. El GPS y la toma de tiempo no cambian (precisión máxima). */
 let ECO=!!ls.get('tp.eco',0),ecoT=0,ecoHero=0,ecoMap=0;
 function ecoUI(){document.body.classList.toggle('ecoOn',ECO);$('ecoChk').checked=ECO;$('ecoBox').classList.toggle('on',ECO);$('ecoTips').hidden=!ECO;
@@ -2386,8 +2386,12 @@ function drawTele(fix){
     let b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;for(const p of V){b0=Math.min(b0,p[0]);b1=Math.max(b1,p[0]);c0=Math.min(c0,p[1]);c1=Math.max(c1,p[1])}
     const mh=600/110540,mw=600/(111320*k);if(b1-b0<mh){const m=(b0+b1)/2;b0=m-mh/2;b1=m+mh/2}if(c1-c0<mw){const m=(c0+c1)/2;c0=m-mw/2;c1=m+mw/2}
     a0=b0;a1=b1;o0=c0;o1=c1}
-  const sx=(W-pad*2)/Math.max(1e-6,(o1-o0)*k),sy=(H-top-bot)/Math.max(1e-6,a1-a0),sc=Math.min(sx,sy);
-  const cx=(o0+o1)/2,cy=(a0+a1)/2,X=p=>(W/2+(p[1]-cx)*k*sc).toFixed(1),Y=p=>(top+(H-top-bot)/2-(p[0]-cy)*sc).toFixed(1),pl=L=>L.map(p=>X(p)+','+Y(p)).join(' ');
+  const sx=(W-pad*2)/Math.max(1e-6,(o1-o0)*k),sy=(H-top-bot)/Math.max(1e-6,a1-a0);let sc=Math.min(sx,sy);
+  let cx=(o0+o1)/2,cy=(a0+a1)/2;
+  /* Movimiento suave del mapa: centro y zoom se acercan poco a poco al objetivo (sin saltos entre lecturas) */
+  const tv=teleView;if(tv&&tv.seg===sg.id&&tv.W===W&&tv.H===H&&Math.abs(Math.log(sc/tv.sc))<4){const f=ECO?.7:.35;cx=tv.cx+(cx-tv.cx)*f;cy=tv.cy+(cy-tv.cy)*f;sc=Math.exp(Math.log(tv.sc)+(Math.log(sc)-Math.log(tv.sc))*f)}
+  teleView={seg:sg.id,W,H,cx,cy,sc};
+  const X=p=>(W/2+(p[1]-cx)*k*sc).toFixed(1),Y=p=>(top+(H-top-bot)/2-(p[0]-cy)*sc).toFixed(1),pl=L=>L.map(p=>X(p)+','+Y(p)).join(' ');
   let o='<defs><pattern id="tChk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#111"/><rect x="3" y="3" width="3" height="3" fill="#111"/></pattern></defs>';
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'+(ref?'':' stroke-dasharray="6 6"')+'/>';

@@ -526,7 +526,7 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 #tele .tlean{cursor:pointer}
 #tele .lnb{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1px solid var(--line)}
 #tele .lnb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffffff2a}
-#tele .lnb i{position:absolute;left:50%;bottom:50%;width:3px;height:44%;margin-left:-1.5px;border-radius:2px;background:var(--yel);transform-origin:50% 100%;transition:transform .12s linear}
+#tele .lnb i{position:absolute;left:50%;bottom:50%;width:3px;height:44%;margin-left:-1.5px;border-radius:2px;background:var(--yel);transform-origin:50% 100%;will-change:transform}
 #tele .tslot .tlean .lnb{position:relative;right:auto;top:auto;margin:2px 0 4px;order:-1;width:min(30cqh,50cqw);height:min(30cqh,50cqw);border-width:1.5px}
 #tele .tslot .tlean .lnb i{width:max(3px,2.4cqh);margin-left:calc(max(3px,2.4cqh) / -2)}
 #tele .tslot .tlean .tl{order:-2}
@@ -2630,10 +2630,15 @@ $('obdBtn').onclick=obdConnect;obdUI();
    y el sesgo del giroscopio. En marcha el ángulo sale de integrar el giro alrededor del eje de la moto (giroscopio),
    corregido despacio hacia atan(v·ω/g) (física de la curva: velocidad × giro), porque en una curva el acelerómetro solo
    "ve" la moto derecha. Detenido se corrige con el acelerómetro. Positivo = derecha. */
-const LEAN={on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
+const LEAN={disp:0,on:!!ls.get('tp.lean',0),cal:null,ang:0,maxL:0,maxR:0,t:0,smp:null,gyro:null,v:0,ui:0,st:'need',msg:''};
 const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vnorm=a=>{const n=Math.hypot(a[0],a[1],a[2])||1;return a.map(x=>x/n)},
   vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-let leanListen=false;
+let leanListen=false,leanRaf=0,leanTs=0,leanTxtV='',leanTxtM='';
+/* Dibujo fluido: cada cuadro de pantalla (60/s; 30/s en ultra ahorro) la aguja y los grados se acercan suave al valor medido.
+   Solo es la animación: la lectura de los sensores sigue igual. */
+function leanLoop(ts){if(!teleOn||LEAN.st!=='ok'){leanRaf=0;return}leanRaf=requestAnimationFrame(leanLoop);
+  const dt=leanTs?Math.min(.1,(ts-leanTs)/1000):0;if(ECO&&dt<.03)return;leanTs=ts;
+  LEAN.disp+=(LEAN.ang-LEAN.disp)*(1-Math.exp(-dt/.09));leanDraw()}
 function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
   const now=performance.now(),dt=LEAN.t?Math.min(.1,(now-LEAN.t)/1000):0;LEAN.t=now;
   const A=[a.x,a.y,a.z],r=e.rotationRate,W=r&&r.alpha!=null&&r.beta!=null?[r.beta,r.gamma,r.alpha]:null;
@@ -2648,7 +2653,7 @@ function leanMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)r
   }else LEAN.ang+=(accL-LEAN.ang)*Math.min(1,dt/.3);
   LEAN.ang=Math.max(-70,Math.min(70,LEAN.ang));
   if(LEAN.v>15){if(LEAN.ang>LEAN.maxR)LEAN.maxR=LEAN.ang;if(-LEAN.ang>LEAN.maxL)LEAN.maxL=-LEAN.ang}
-  if(now-LEAN.ui>(ECO?250:80)){LEAN.ui=now;leanShow()}}
+  if(!leanRaf&&teleOn&&LEAN.st==='ok')leanRaf=requestAnimationFrame(leanLoop)}
 function leanSensors(on){if(on&&!leanListen){window.addEventListener('devicemotion',leanMotion);leanListen=true}
   if(!on&&leanListen){window.removeEventListener('devicemotion',leanMotion);leanListen=false}}
 async function leanPerm(){/* iPhone: el permiso de sensores de movimiento solo se puede pedir tocando un botón */
@@ -2661,9 +2666,11 @@ function leanShow(){const el=$('tLean');if(!el||!teleOn)return;
   if(LEAN.st==='need'){$('tLeanV').textContent='Calibrar';$('tLeanM').textContent='Moto derecha y quieta: toca';$('tLeanI').style.transform='';return}
   if(LEAN.st==='cal'){$('tLeanV').textContent='Quieto · '+LEAN.msg;$('tLeanM').textContent='Calibrando en ceros';return}
   if(LEAN.st==='err'){$('tLeanV').textContent=LEAN.msg;$('tLeanM').textContent='Toca para calibrar de nuevo';return}
-  $('tLeanV').innerHTML=Math.round(Math.abs(LEAN.ang))+'°<em>'+(Math.abs(LEAN.ang)<1.5?'':LEAN.ang>0?'DER':'IZQ')+'</em>';
-  $('tLeanM').textContent='Máx  I '+Math.round(LEAN.maxL)+'°  ·  D '+Math.round(LEAN.maxR)+'°'+(LEAN.gyro===false?' · sin giroscopio':'');
-  $('tLeanI').style.transform='rotate('+LEAN.ang.toFixed(1)+'deg)'}
+  leanTxtV=leanTxtM='';leanDraw()}
+function leanDraw(){const a=LEAN.disp,v=Math.round(Math.abs(a))+'°<em>'+(Math.abs(a)<1.5?'':a>0?'DER':'IZQ')+'</em>',
+  m='Máx  I '+Math.round(LEAN.maxL)+'°  ·  D '+Math.round(LEAN.maxR)+'°'+(LEAN.gyro===false?' · sin giroscopio':'');
+  if(v!==leanTxtV){leanTxtV=v;$('tLeanV').innerHTML=v}if(m!==leanTxtM){leanTxtM=m;$('tLeanM').textContent=m}
+  $('tLeanI').style.transform='rotate('+a.toFixed(2)+'deg)'}
 async function leanCalibrate(){if(LEAN.st==='cal')return;if(!(await leanPerm()))return;leanSensors(true);
   LEAN.st='cal';LEAN.smp=[];for(let k=3;k>0;k--){LEAN.msg=k;leanShow();await new Promise(r=>setTimeout(r,700))}
   const S=LEAN.smp;LEAN.smp=null;
@@ -2676,7 +2683,7 @@ async function leanCalibrate(){if(LEAN.st==='cal')return;if(!(await leanPerm()))
   const u=vnorm(m),z=[0,0,1],zz=z.map((x,i)=>x-vdot(z,u)*u[i]);
   if(Math.hypot(...zz)<.35)return fail('Celular acostado');/* la pantalla debe mirar al piloto, no al cielo */
   const f=vnorm(zz.map(x=>-x)),r=vcross(f,u);
-  LEAN.cal={u,f,r,b};LEAN.ang=0;LEAN.maxL=LEAN.maxR=0;LEAN.st='ok';LEAN.t=0;leanShow();if(navigator.vibrate)navigator.vibrate(80)}
+  LEAN.cal={u,f,r,b};LEAN.ang=LEAN.disp=0;LEAN.maxL=LEAN.maxR=0;LEAN.st='ok';LEAN.t=0;leanShow();if(navigator.vibrate)navigator.vibrate(80)}
 function leanUI(){$('leanChk').checked=LEAN.on;$('leanBox').classList.toggle('on',LEAN.on);$('tele').classList.toggle('lean',LEAN.on);teleLayout()}
 $('leanChk').onchange=async()=>{LEAN.on=$('leanChk').checked;ls.set('tp.lean',LEAN.on?1:0);leanUI();if(LEAN.on)await leanPerm();else leanSensors(false)};
 $('tLean').onclick=leanCalibrate;

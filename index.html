@@ -177,6 +177,8 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .sug button{width:100%;min-height:38px;margin-top:4px;border-radius:10px}
 .sug .x{position:absolute;top:4px;right:4px;width:30px;min-height:30px;height:30px;padding:0;margin:0;background:none;color:var(--mut);font-size:16px}
 .gav{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-family:Inter;font-size:22px;font-weight:800;color:#111}
+img.gav{object-fit:cover;background:var(--bg3)}
+.gpick{display:flex;align-items:center;gap:12px}.gpick .gav{width:64px;height:64px;font-size:28px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:34px;padding:4px 12px;border-radius:99px;background:var(--bg3);color:var(--ink);font-size:13px;font-weight:600;border:1.5px solid transparent}
 .chip.on{background:var(--yel);color:#111}
@@ -1057,23 +1059,34 @@ $('gFind').onsubmit=e=>{e.preventDefault();if(!needAuth('groups'))return;renderG
 $('groups').onclick=e=>{const el=e.target.closest('[data-grp]');if(el)openGroup(grpCache[+el.dataset.grp])};
 $('gNew').onclick=()=>{if(!needAuth('groups'))return;
   $('shT').textContent='Crear grupo';
-  $('shBody').innerHTML='<form id="gForm" style="display:grid;gap:12px"><label>Nombre del grupo<input id="gName" maxlength="40" required placeholder="Ej. Kove Colombia, Moteros de Chía"></label>'+
+  $('shBody').innerHTML='<form id="gForm" style="display:grid;gap:12px"><label class="upl gpick" style="display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left"><span id="gPicPrev"><span class="gav" style="background:var(--bg3);color:var(--ink)">'+I('cam','width:26px;height:26px')+'</span></span><span><b style="display:block">Foto del grupo</b><span class="small mut">Opcional. Toca para elegir una imagen.</span></span><input type="file" id="gPic" accept="image/*" aria-label="Foto del grupo"></label>'+
+    '<label>Nombre del grupo<input id="gName" maxlength="40" required placeholder="Ej. Kove Colombia, Moteros de Chía"></label>'+
     '<label>Descripción (opcional)<input id="gDesc" maxlength="200" placeholder="De qué se trata, ciudad, tipo de rodadas"></label>'+
     '<label>¿Quién puede verlo?<select id="gPriv"><option value="0">Público</option><option value="1">Privado</option></select></label>'+
     '<p class="small mut" style="margin:-4px 0 0">Público: cualquier piloto lo encuentra, entra y ve los miembros. Privado: solo lo ven sus miembros y tú agregas a las personas.</p>'+
     '<button type="submit">Crear y entrar</button></form>';
   $('shBody').onclick=null;$('sheet').className='on';$('gName').focus();
+  $('gPic').onchange=ev=>{const f=ev.target.files[0];$('gPicPrev').innerHTML=f?'<img class="gav" src="'+URL.createObjectURL(f)+'" alt="">':'<span class="gav" style="background:var(--bg3);color:var(--ink)">'+I('cam','width:26px;height:26px')+'</span>'};
   $('gForm').onsubmit=async ev=>{ev.preventDefault();const name=$('gName').value.trim().replace(/\s+/g,' '),description=$('gDesc').value.trim()||null;
     if(name.length<3){toast('El nombre necesita al menos 3 letras');return}
     const is_private=$('gPriv').value==='1';const {data,error}=await sb.from('groups').insert({name,description,created_by:me.id,is_private}).select('id').single();
     if(error){toast(error.code==='23505'?'Ya existe un grupo con ese nombre: búscalo y únete':'No se pudo crear el grupo');return}
-    toast('¡Grupo creado!');await renderGroups();const g=grpCache.find(x=>x.id===data.id);if(g)openGroup(g,true);else $('sheet').className=''}};
+    const pic=$('gPic').files[0];if(pic){ev.submitter&&(ev.submitter.disabled=true);await setGroupPhoto({id:data.id,photo_url:null},pic)}else toast('¡Grupo creado!');
+    await renderGroups();const g=grpCache.find(x=>x.id===data.id);if(g)openGroup(g,true);else $('sheet').className=''}};
+async function setGroupPhoto(g,file){if(!file||!me)return false;toast('Subiendo foto del grupo…');
+  try{const blob=await shrink(file,800);const path=me.id+'/grupo-'+g.id+'-'+Date.now()+'.jpg';
+    const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;
+    const url=sb.storage.from('fotos').getPublicUrl(path).data.publicUrl,old=g.photo_url;
+    const {error:e2}=await sb.from('groups').update({photo_url:url}).eq('id',g.id);if(e2){sb.storage.from('fotos').remove([path]);throw e2}
+    if(okUrl(old)){const op=old.split('/object/public/fotos/')[1];if(op&&op.startsWith(me.id+'/'))sb.storage.from('fotos').remove([decodeURIComponent(op)])}
+    g.photo_url=url;toast('Foto del grupo actualizada');return true}
+  catch(err){toast('No se pudo subir la foto. Prueba con otra imagen.');return false}}
 async function openGroup(g,addOpen){if(!g)return;
   const {data,error}=await sb.rpc('group_people',{gid:g.id});if(error){toast('No se pudo abrir el grupo');return}
   const P=data||[],isMem=P.some(p=>p.rel==='yo'),mine=g.created_by===me.id||isAdmin(),todo=P.filter(p=>p.rel==='nada');
   const btn=p=>(mine&&p.rel!=='yo'?'<button type="button" class="sec" data-gkick="'+esc(p.id)+'" aria-label="Sacar del grupo" style="min-width:40px;padding:0 10px">✕</button>':'')+(p.rel==='yo'?'<span class="small mut">Tú</span>':p.rel==='amigo'?'<span class="small mut">Amigo ✓</span>':p.rel==='enviada'?'<span class="small mut">Enviada</span>':p.rel==='recibida'?'<button type="button" data-gacc="'+esc(p.id)+'">Aceptar</button>':'<button type="button" data-gadd="'+esc(p.id)+'">Agregar</button>');
   $('shT').textContent=g.name;
-  $('shBody').innerHTML='<div class="row" style="margin:6px 0 12px;align-items:center">'+gav(g,64)+'<div class="grow"><div class="nm" style="font-size:20px">'+esc(g.name)+'</div><div class="mut">'+(g.is_private?'Privado · ':'Público · ')+P.length+' miembro'+(P.length===1?'':'s')+'</div></div></div>'+
+  $('shBody').innerHTML='<div class="row" style="margin:6px 0 12px;align-items:center">'+(mine?'<label class="upl" title="Cambiar foto del grupo">'+gav(g,64)+'<span class="cam">+</span><input type="file" id="gPicE" accept="image/*" aria-label="Cambiar foto del grupo"></label>':gav(g,64))+'<div class="grow"><div class="nm" style="font-size:20px">'+esc(g.name)+'</div><div class="mut">'+(g.is_private?'Privado · ':'Público · ')+P.length+' miembro'+(P.length===1?'':'s')+'</div></div></div>'+
     (g.description?'<p style="margin:0 0 12px">'+esc(g.description)+'</p>':'')+
     '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px">'+(isMem?'<button type="button" class="ghost" data-gleave="1">Salir del grupo</button>':(!g.is_private||mine?'<button type="button" data-gjoin="1" style="flex:1">Unirme al grupo</button>':''))+
       (mine?'<button type="button" data-gopen="1" style="flex:1">+ Agregar personas</button>':'')+
@@ -1091,7 +1104,8 @@ async function openGroup(g,addOpen){if(!g)return;
     else{const {data}=await sb.from('friendships').select('requester,addressee,req:profiles!friendships_requester_fkey(id,username,name,moto_brand,moto_model,avatar_url,vehicle_stage),add:profiles!friendships_addressee_fkey(id,username,name,moto_brand,moto_model,avatar_url,vehicle_stage)').eq('status','accepted');
       L=(data||[]).map(f=>f.requester===me.id?f.add:f.req).filter(Boolean).sort((a,b)=>inG.has(a.id)-inG.has(b.id))}
     $('gpL').innerHTML=L.length?L.map(candRow).join(''):'<div class="empty">'+(q?'No encontré a nadie con ese usuario.':'Aún no tienes amigos para agregar. Búscalos por usuario.')+'</div>'};
-  if(mine){if(addOpen)loadCands();$('gpF').onsubmit=ev=>{ev.preventDefault();loadCands($('gpQ').value.trim().replace(/^@/,''))};
+  if(mine){if(addOpen)loadCands();
+    $('gPicE').onchange=async ev=>{const f=ev.target.files[0];if(f&&await setGroupPhoto(g,f)){await renderGroups();openGroup(grpCache.find(x=>x.id===g.id)||g)}};$('gpF').onsubmit=ev=>{ev.preventDefault();loadCands($('gpQ').value.trim().replace(/^@/,''))};
     $('gPrivE').onchange=async ev=>{const v=ev.target.value==='1';const {error}=await sb.from('groups').update({is_private:v}).eq('id',g.id);
       if(error){toast('No se pudo cambiar');return}g.is_private=v;toast(v?'Ahora el grupo es privado':'Ahora el grupo es público');renderGroups()}}
   const sendReq=async id=>{const {error}=await sb.from('friendships').insert({requester:me.id,addressee:id});return !error||error.code==='23505'};

@@ -398,7 +398,7 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tpGo.go .lab small{color:#3ddc84}
 @media (prefers-reduced-motion:reduce){#tpGo{transition:none}}
 /* ===== Vista horizontal de telemetría (celular en el soporte) ===== */
-#tele{position:fixed;inset:0;z-index:90;background:radial-gradient(90% 120% at 0 50%,#151515 0,#070707 70%);color:var(--ink);display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);
+#tele{position:fixed;inset:0;z-index:90;background:radial-gradient(90% 120% at 0 50%,#151515 0,#070707 70%);color:var(--ink);display:grid;grid-template-columns:var(--tmw,30%) minmax(0,1fr);
   padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:12px;user-select:none;-webkit-user-select:none}
 #tele[hidden]{display:none}
 #tele .tmap{position:relative;border:1px solid var(--line);border-radius:20px;background:#0c0c0c;overflow:hidden;min-height:0}
@@ -407,22 +407,24 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tele .tref{position:absolute;left:12px;bottom:9px;right:12px;font-size:11px;color:var(--mut)}
 #tele .tdat{display:flex;flex-direction:column;min-height:0;gap:6px}
 #tele .tst{display:flex;align-items:center;gap:8px;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
-#tele .tst span:nth-child(2){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tele .tst #tState{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tele .tst .tarr{margin-right:auto}
 #tele .tst button{padding:7px 14px;font-size:12px;letter-spacing:.06em;background:#1c1c1c;color:var(--ink);border:1px solid var(--line)}
-#tele .tmain{flex:1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 18px;min-height:0}
-#tele .tspd{display:flex;flex-direction:column;align-items:flex-start;line-height:.85}
-#tele .tspd b{font-weight:200;font-size:clamp(64px,31vh,230px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-#tele .tspd span{font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel);margin-top:6px}
-#tele .tclk{font-weight:300;font-size:clamp(40px,15vh,120px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-align:right;line-height:1}
-#tele .tclk small{display:block;font-family:Michroma,Inter,sans-serif;font-size:9.5px;letter-spacing:.24em;color:var(--mut);margin-bottom:4px}
+#tele .tmain{flex:1;display:flex;flex-direction:column;justify-content:center;gap:0;min-height:0}
+#tele .tspd{display:flex;align-items:flex-end;gap:12px;line-height:.8}
+#tele .tspd b{font-weight:300;font-size:clamp(80px,46vh,340px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#tele .tspd span{font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--yel);margin-bottom:.9vh}
+#tele .tclk{display:flex;align-items:flex-end;gap:12px;font-weight:300;font-size:clamp(44px,23vh,170px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:.95;margin-top:1vh}
+#tele .tclk small{order:2;font-family:Michroma,Inter,sans-serif;font-size:10px;letter-spacing:.24em;color:var(--mut);margin-bottom:.9vh}
 #tele .trow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tele .trow div{background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:7px 10px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
-#tele .trow b{display:block;font-weight:300;font-size:clamp(20px,6vh,34px);letter-spacing:-.02em;color:var(--ink);text-transform:none;font-variant-numeric:tabular-nums;line-height:1.1}
+#tele .trow div{background:var(--carb);border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+#tele .trow b{display:block;font-weight:300;font-size:clamp(18px,5.5vh,32px);letter-spacing:-.02em;color:var(--ink);text-transform:none;font-variant-numeric:tabular-nums;line-height:1.1}
 #tele .trow b.up{color:#ff5a4f}#tele .trow b.dn{color:#3ddc84}
 #tele .tbar{height:6px;border-radius:9px;background:#1c1c1c;overflow:hidden;position:relative}
 #tele .tbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ff6b1a,var(--yel));border-radius:9px;transition:width .4s}
-#tele .tarr{align-self:flex-start;padding:8px 18px;border-radius:999px;font-family:Michroma,Inter,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:var(--yel);color:#111;box-shadow:0 6px 30px #0009;white-space:nowrap}
+#tele .tarr{padding:6px 14px;border-radius:999px;font-family:Michroma,Inter,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:var(--yel);color:#111;box-shadow:0 6px 30px #0009;white-space:nowrap}
 #tele .tarr[hidden]{display:none}
+#tele .tarr:not([hidden])+span{display:none}
 #tele .tarr.near{background:#3ddc84;animation:tpls .8s ease-in-out infinite alternate}
 #tele .tarr.done{background:#fff}
 @keyframes tpls{to{box-shadow:0 0 0 8px #3ddc8433,0 6px 30px #0009}}
@@ -432,10 +434,9 @@ span.av{background:#181818!important;color:var(--ink);border:1px solid #ffffff2e
 #tele .tcr{font-size:9px;color:#ffffff55;letter-spacing:.04em;text-align:right;margin-top:-2px}
 #tele .trot{display:none}
 @media (orientation:portrait){
-  #tele{grid-template-columns:1fr;grid-template-rows:minmax(0,42fr) minmax(0,58fr)}
-  #tele .tmain{grid-template-columns:1fr}
-  #tele .tclk{text-align:left;font-size:clamp(36px,15vw,84px)}
-  #tele .tspd b{font-size:clamp(56px,30vw,170px)}
+  #tele{grid-template-columns:1fr;grid-template-rows:minmax(0,36fr) minmax(0,64fr)}
+  #tele .tclk{font-size:clamp(36px,17vw,96px)}
+  #tele .tspd b{font-size:clamp(56px,36vw,200px)}
   #tele .trow b{font-size:clamp(18px,6vw,30px)}
   #tele .trot{display:block;font-size:12px;color:var(--mut);text-align:center}
 }
@@ -622,8 +623,7 @@ body.ecoOn *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 <div id="tele" hidden>
   <div class="tmap"><svg id="tSvg" aria-label="Mapa del tramo"></svg><div class="tseg" id="tSeg"></div><div class="tref" id="tRef"></div></div>
   <div class="tdat">
-    <div class="tst"><span class="dot" id="tDot"></span><span id="tState">En espera</span><span class="teco">AHORRO</span><button type="button" id="tX">Salir</button></div>
-    <div class="tarr" id="tArr" hidden></div>
+    <div class="tst"><span class="dot" id="tDot"></span><div class="tarr" id="tArr" hidden></div><span id="tState">En espera</span><span class="teco">AHORRO</span><button type="button" id="tX">Salir</button></div>
     <div class="tmain">
       <div class="tspd"><b id="tV">0</b><span>KM/H</span></div>
       <div class="tclk"><small>TIEMPO</small><span id="tClk">0:00.0</span></div>
@@ -878,7 +878,14 @@ function onFix(p){
   teleFix(fix,sp);
   prev=fix;
 }
-function tick(){cancelAnimationFrame(raf);clearTimeout(ecoT);const f=()=>{if(phase!=='run')return;const e=Date.now()/1000-tStart;$('clock').textContent=fmt(e);teleClock();if(ECO)ecoT=setTimeout(f,100);else raf=requestAnimationFrame(f)};f()}
+/* Décimas solo los primeros 5 s de la pasada y 5 s después de tocar la pantalla; el resto del tiempo el reloj
+   muestra m:ss y se redibuja una vez por segundo (ahorra batería). El tiempo guardado siempre lleva décimas. */
+let tenthsUntil=0;const fmtS=s=>{s=Math.floor(+s);const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r};
+function clockTxt(e){return e<5||Date.now()<tenthsUntil?fmt(e):fmtS(e)}
+function showTenths(){tenthsUntil=Date.now()+5000;if(phase==='run')tick()}
+document.addEventListener('pointerdown',()=>{if(phase==='run')showTenths()},{passive:true});
+function tick(){cancelAnimationFrame(raf);clearTimeout(ecoT);const f=()=>{if(phase!=='run')return;const e=Date.now()/1000-tStart,ten=e<5||Date.now()<tenthsUntil;$('clock').textContent=clockTxt(e);teleClock();
+  if(!ten)ecoT=setTimeout(f,1000-((e*1000)%1000)+5);else if(ECO)ecoT=setTimeout(f,100);else raf=requestAnimationFrame(f)};f()}
 
 /* Aviso de llegada a la salida: colores de gris a verde; rojo si se pasó */
 let apState='';
@@ -2314,7 +2321,11 @@ function drawTele(fix){
   const mine=phase==='run'?track.map(p=>[p[1],p[2]]):[];const all=P.concat([[sg.start_lat,sg.start_lon],[sg.finish_lat,sg.finish_lon]]);
   if(fix&&dist(fix,A(sg))<5000)all.push([fix.lat,fix.lon]);
   let a0=1e9,a1=-1e9,o0=1e9,o1=-1e9;for(const p of all){a0=Math.min(a0,p[0]);a1=Math.max(a1,p[0]);o0=Math.min(o0,p[1]);o1=Math.max(o1,p[1])}
-  const k=Math.cos((a0+a1)/2*Math.PI/180),pad=26,top=50,bot=36,sx=(W-pad*2)/Math.max(1e-6,(o1-o0)*k),sy=(H-top-bot)/Math.max(1e-6,a1-a0),sc=Math.min(sx,sy);
+  const k=Math.cos((a0+a1)/2*Math.PI/180),pad=26,top=50,bot=36,
+    /* el ancho del mapa se ajusta a la forma del tramo: más angosto si el tramo es vertical, así sobra espacio para velocidad y tiempo */
+    want=innerWidth>innerHeight?Math.round(Math.min(innerWidth*.45,Math.max(innerWidth*.2,(H-top-bot)*((o1-o0)*k*111320)/Math.max(1,(a1-a0)*110540)+pad*2))):0;
+  if(want&&Math.abs(want-W)>6){$('tele').style.setProperty('--tmw',want+'px');return}
+  const sx=(W-pad*2)/Math.max(1e-6,(o1-o0)*k),sy=(H-top-bot)/Math.max(1e-6,a1-a0),sc=Math.min(sx,sy);
   const cx=(o0+o1)/2,cy=(a0+a1)/2,X=p=>(W/2+(p[1]-cx)*k*sc).toFixed(1),Y=p=>(top+(H-top-bot)/2-(p[0]-cy)*sc).toFixed(1),pl=L=>L.map(p=>X(p)+','+Y(p)).join(' ');
   let o='<defs><pattern id="tChk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#111"/><rect x="3" y="3" width="3" height="3" fill="#111"/></pattern></defs>';
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -2326,7 +2337,7 @@ function drawTele(fix){
   if(fix){const p=[fix.lat,fix.lon];o+='<circle cx="'+X(p)+'" cy="'+Y(p)+'" r="16" fill="#ff6b1a" opacity=".22">'+(ECO?'':'<animate attributeName="r" values="10;20;10" dur="1.6s" repeatCount="indefinite"/>')+'</circle><circle cx="'+X(p)+'" cy="'+Y(p)+'" r="7" fill="#ff6b1a" stroke="#fff" stroke-width="2.5"/>'}
   s.innerHTML=o;
   $('tSeg').textContent=sg.name||'';
-  $('tRef').textContent=ref?'Trazo: mejor pasada'+(ref.who?' de '+ref.who:'')+' · '+fmt(ref.sec):'Sin trazo guardado: línea recta salida-meta';
+  $('tRef').textContent=ref?'Récord'+(ref.who?' · '+ref.who:'')+' · '+fmt(ref.sec):'Sin trazo: línea recta';
 }
 function teleFix(fix,sp){
   if(!teleOn)return;const sg=teleSeg();if(!sg)return;
@@ -2351,14 +2362,14 @@ function teleFix(fix,sp){
 }
 function teleState(){if(!teleOn)return;$('tDot').className=$('dot').className;
   $('tState').textContent=phase==='run'?'Cronometrando':phase==='armed'?(teleShowSec!=null?'Pasada guardada':'GPS listo · esperando la salida'):'GPS apagado'}
-function teleClock(){if(teleOn&&phase==='run'){const e=Date.now()/1000-tStart;$('tClk').textContent=fmt(e)}}
+function teleClock(){if(teleOn&&phase==='run')$('tClk').textContent=clockTxt(Date.now()/1000-tStart)}
 function teleFinish(sec,mode){if(!teleOn)return;teleShowSec=sec;$('tClk').textContent=fmt(sec);$('tP').style.width='100%';$('tFL').textContent='A la meta';$('tF').textContent='0 m';
   const sg=active&&getRef(active.id),d=$('tD');if(sg&&sg.sec){const dl=sec-sg.sec;d.textContent=(dl>=0?'+':'−')+nf(Math.abs(dl),1)+' s';d.className=dl>0?'up':'dn'}
   const ar=$('tArr');ar.hidden=false;ar.className='tarr done';ar.textContent=(mode==='aprox'?'Llegada aprox. · ':'Meta · ')+fmt(sec);
   $('tele').classList.add('fin');teleState()}
 async function openTele(){
   const el=$('tele');el.hidden=false;teleOn=true;teleMax=0;teleBuzz=0;teleLast=null;teleShowSec=null;el.classList.remove('fin');$('tArr').hidden=true;
-  $('tClk').textContent=phase==='run'?fmt(Date.now()/1000-tStart):'0:00.0';$('tV').textContent='0';$('tF').textContent='–';$('tD').textContent='–';$('tMax').textContent='–';
+  $('tClk').textContent=phase==='run'?clockTxt(Date.now()/1000-tStart):'0:00.0';$('tV').textContent='0';$('tF').textContent='–';$('tD').textContent='–';$('tMax').textContent='–';
   if(phase==='idle'&&!$('on').disabled)$('on').click();
   teleState();drawTele(prev);
   try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}

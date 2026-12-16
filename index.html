@@ -186,6 +186,9 @@ textarea.gdesc:focus{outline:none;border-color:var(--hot)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:34px;padding:4px 12px;border-radius:99px;background:var(--bg3);color:var(--ink);font-size:13px;font-weight:600;border:1.5px solid transparent}
 .chip.on{background:var(--yel);color:#111}
+.cityh{display:flex;align-items:baseline;gap:8px;margin:18px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cityh h3{margin:0;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.cityh span{color:var(--mut);font-size:13px}
 .mchip{display:inline-block;font-size:12px;font-weight:600;background:var(--bg3);color:var(--ink);border-radius:99px;padding:3px 10px}
 .stg{display:inline-block;font-family:Inter;font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(90deg,#ff6b1a,#ff6b1a);color:#fff;border-radius:6px;padding:1px 8px}
 .li.tap{cursor:pointer}.met .tap{cursor:pointer}.met .tap:active{background:var(--bg3)}
@@ -656,7 +659,8 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
     <div class="row"><h2 class="grow">Grabar</h2><button id="newSeg">Crear tramo</button></div>
     <button class="recgo hot" id="recAuto"><i></i>Grabar ya · detecta el tramo solo</button>
     <p class="mut small" style="margin:6px 0 0">O elige uno de los tramos publicados por los pilotos. Entre más gente los corre, más suben.</p>
-    <div class="seg" id="feedSort"><button data-o="hot" class="on">En tendencia</button><button data-o="new">Nuevos</button><button data-o="mine">Míos</button></div>
+    <div class="seg" id="feedSort"><button data-o="hot" class="on">En tendencia</button><button data-o="new">Nuevos</button><button data-o="city">Por ciudad</button><button data-o="mine">Míos</button></div>
+    <div class="quick" id="cityChips" role="group" aria-label="Ciudad" style="display:none;margin-top:10px"></div>
     <div class="list" id="segFeed"></div>
   </div>
 </section>
@@ -2000,14 +2004,25 @@ function docsIcs(){
   toast('Ábrelo y toca «Agregar todo» para guardar los recordatorios')}
 
 /* ===== Tramos creados por los pilotos ===== */
-let feedSort='hot',feedCache=[];
-$('feedSort').onclick=e=>{const b=e.target.closest('button');if(!b)return;feedSort=b.dataset.o;[...$('feedSort').children].forEach(x=>x.classList.toggle('on',x===b));drawFeed()};
+let feedSort=ls.get('tp.feedSort','hot'),feedCache=[],feedCity=ls.get('tp.feedCity','');
+if(feedSort!=='hot')[...$('feedSort').children].forEach(x=>x.classList.toggle('on',x.dataset.o===feedSort));
+/* Ciudad de un tramo: columna city; si falta, la primera parte de la zona */
+const cityKey=c=>String(c||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function segCity(s){const x=segById(s.id);const c=(s.city||(x&&x.city)||'').trim();if(c)return c;
+  const r=(s.region||(x&&x.region)||'').split(/[,·]/)[0].trim();return r||'Sin ciudad'}
+/* Agrupa por ciudad sin importar tildes ni mayúsculas; el nombre que se muestra es el más usado */
+function cityGroups(L){const g={};L.forEach(s=>{const n=segCity(s),k=cityKey(n);(g[k]=g[k]||{k,names:{},L:[]}).L.push(s);g[k].names[n]=(g[k].names[n]||0)+1});
+  return Object.values(g).map(x=>({k:x.k,name:Object.entries(x.names).sort((a,b)=>b[1]-a[1])[0][0],L:x.L.sort((a,b)=>b.score-a.score)}))
+    .sort((a,b)=>(a.k==='sin ciudad')-(b.k==='sin ciudad')||b.L.length-a.L.length||a.name.localeCompare(b.name,'es'))}
+$('feedSort').onclick=e=>{const b=e.target.closest('button');if(!b)return;feedSort=b.dataset.o;ls.set('tp.feedSort',feedSort);[...$('feedSort').children].forEach(x=>x.classList.toggle('on',x===b));drawFeed()};
 async function renderFeed(){
   if(!needAuth('segFeed'))return;
   const {data,error}=await sb.rpc('segment_feed');
   if(error){$('segFeed').innerHTML='<div class="empty">No se pudo cargar el feed de tramos.</div>';return}
   feedCache=data||[];drawFeed();
+  if(feedSort==='city'&&!SEGS.some(x=>'city' in x))loadSegs().then(drawFeed).catch(()=>{});
 }
+$('cityChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;feedCity=b.dataset.c;ls.set('tp.feedCity',feedCity);drawFeed()};
 function heatSvg(){return '<svg viewBox="0 0 24 24" width="14" height="14" fill="#ffb300" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-6 1-9z"/></svg>'}
 const PHOTOS=[{f:'Knee_Down_on_Bungalow_Bend_-_geograph.org.uk_-_505961.jpg',pos:'center 55%',a:'Barry Daniels',l:'CC BY-SA 2.0'},
   {f:'Motorcycle_Lean_PPIHC.jpg',pos:'center 62%',a:'Hustvedt',l:'CC BY-SA 3.0'}];
@@ -2016,18 +2031,23 @@ function segPhoto(id){const p=PHOTOS[[...String(id)].reduce((a,c)=>a+c.charCodeA
   return '<img class="ph" src="'+photoUrl(p)+'" alt="" loading="lazy" style="object-position:'+p.pos+'"><a class="cr" href="https://commons.wikimedia.org/wiki/File:'+p.f+'" target="_blank" rel="noopener">Foto: '+p.a+' · '+p.l+'</a>'}
 function miniRoute(id){let sd=[...id].reduce((a,c)=>a+c.charCodeAt(0),0)||7;const r=()=>(sd=sd*16807%2147483647)/2147483647;let d='M10 '+(70+r()*15);for(let i=1;i<=6;i++)d+=' Q'+(i*55-25)+' '+(20+r()*60)+' '+(i*55)+' '+(25+r()*55);
   return '<svg viewBox="0 0 340 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 96 L0 60 L40 40 L80 58 L130 30 L180 52 L230 24 L280 48 L340 34 L340 96Z" fill="#0b0b0d" opacity=".55"/><path d="'+d+'" stroke="#111" stroke-width="9" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="#ff6b1a" stroke-width="2" stroke-dasharray="7 6" fill="none"/></svg>'}
+function segCard(s){const km=dist({lat:s.start_lat,lon:s.start_lon},{lat:s.finish_lat,lon:s.finish_lon})/1000;const cr=s.creator_name||s.creator_username||'Piloto';
+    return '<article class="scard"><div class="sh0">'+segPhoto(s.id)+'<span class="heat">'+heatSvg()+nf(s.score)+'</span></div><div class="bd">'+
+     '<h3>'+esc(s.name)+'</h3><div class="by">'+av(cr,0,s.creator_avatar)+'<span>por @'+esc(s.creator_username||'piloto')+' · '+ago(s.created_at)+(s.region?' · '+esc(s.region):(segCity(s)!=='Sin ciudad'?' · '+esc(segCity(s)):''))+'</span></div>'+
+     (s.description?'<p class="small" style="margin:4px 0">'+esc(s.description)+'</p>':'')+
+     '<div class="nums"><div>Pilotos<b>'+s.riders+'</b></div><div>Pasadas<b>'+s.runs+'</b></div><div>Esta semana<b>'+s.runs_week+'</b></div><div>Récord<b>'+(s.best_sec?fmt(s.best_sec):'–')+'</b></div></div>'+
+     '<div class="small mut" style="margin-bottom:10px">'+nf(km,1)+' km en línea recta · <a style="color:var(--yel)" href="https://www.google.com/maps/dir/'+s.start_lat+','+s.start_lon+'/'+s.finish_lat+','+s.finish_lon+'" target="_blank" rel="noopener">Ver en Google Maps</a></div>'+
+     '<div class="acts"><button data-run-seg="'+esc(s.id)+'">Correr este tramo</button><button class="sec" data-segd-b="'+esc(s.id)+'">Pilotos</button><button class="sec" data-rk-seg="'+esc(s.id)+'">Ranking</button>'+(s.created_by===me.id?'<button class="ghost" data-del-seg="'+esc(s.id)+'">Borrar</button>':'')+'</div></div></article>'}
 function drawFeed(){
   let L=feedCache.slice();
   if(feedSort==='hot')L.sort((a,b)=>b.score-a.score);
   if(feedSort==='new')L.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   if(feedSort==='mine')L=L.filter(s=>s.created_by===me.id);
-  $('segFeed').innerHTML=L.length?L.map(s=>{const km=dist({lat:s.start_lat,lon:s.start_lon},{lat:s.finish_lat,lon:s.finish_lon})/1000;const cr=s.creator_name||s.creator_username||'Piloto';
-    return '<article class="scard"><div class="sh0">'+segPhoto(s.id)+'<span class="heat">'+heatSvg()+nf(s.score)+'</span></div><div class="bd">'+
-     '<h3>'+esc(s.name)+'</h3><div class="by">'+av(cr,0,s.creator_avatar)+'<span>por @'+esc(s.creator_username||'piloto')+' · '+ago(s.created_at)+(s.region?' · '+esc(s.region):'')+'</span></div>'+
-     (s.description?'<p class="small" style="margin:4px 0">'+esc(s.description)+'</p>':'')+
-     '<div class="nums"><div>Pilotos<b>'+s.riders+'</b></div><div>Pasadas<b>'+s.runs+'</b></div><div>Esta semana<b>'+s.runs_week+'</b></div><div>Récord<b>'+(s.best_sec?fmt(s.best_sec):'–')+'</b></div></div>'+
-     '<div class="small mut" style="margin-bottom:10px">'+nf(km,1)+' km en línea recta · <a style="color:var(--yel)" href="https://www.google.com/maps/dir/'+s.start_lat+','+s.start_lon+'/'+s.finish_lat+','+s.finish_lon+'" target="_blank" rel="noopener">Ver en Google Maps</a></div>'+
-     '<div class="acts"><button data-run-seg="'+esc(s.id)+'">Correr este tramo</button><button class="sec" data-segd-b="'+esc(s.id)+'">Pilotos</button><button class="sec" data-rk-seg="'+esc(s.id)+'">Ranking</button>'+(s.created_by===me.id?'<button class="ghost" data-del-seg="'+esc(s.id)+'">Borrar</button>':'')+'</div></div></article>'}).join('')
+  const cc=$('cityChips');cc.style.display=feedSort==='city'&&L.length?'flex':'none';
+  if(feedSort==='city'&&L.length){const G=cityGroups(L);if(feedCity&&!G.some(g=>g.k===feedCity))feedCity='';
+    cc.innerHTML='<button type="button" data-c="" class="'+(feedCity?'':'on')+'">Todas · '+L.length+'</button>'+G.map(g=>'<button type="button" data-c="'+esc(g.k)+'" class="'+(feedCity===g.k?'on':'')+'">'+esc(g.name)+' · '+g.L.length+'</button>').join('');
+    $('segFeed').innerHTML=G.filter(g=>!feedCity||g.k===feedCity).map(g=>'<div class="cityh"><h3>'+esc(g.name)+'</h3><span>'+g.L.length+' tramo'+(g.L.length===1?'':'s')+'</span></div>'+g.L.map(segCard).join('')).join('');return}
+  $('segFeed').innerHTML=L.length?L.map(segCard).join('')
    :'<div class="empty">'+(feedSort==='mine'?'Aún no has publicado tramos. Crea el primero.':'Todavía no hay tramos.')+'</div>';
 }
 $('recAuto').onclick=async()=>{await loadSegs().catch(()=>{});segPick='auto';ls.set('tp.segPick',segPick);renderSegChips();location.hash='correr';setTimeout(()=>{if(watch===null)$('on').click()},300)};
@@ -2055,7 +2075,8 @@ function segForm(){
    '<div class="tip">Pon la salida y la llegada <b>sobre la vía</b>, en un sitio fácil de reconocer. El reloj arranca al pasar a menos de 40 m de la salida yendo hacia la llegada, así que la ida y la vuelta son tramos distintos.</div></details>'+
    '<form id="sf" style="display:grid;gap:12px">'+
    '<label>Nombre del tramo<input id="sName" maxlength="60" required placeholder="ej. Subida a Patios"></label>'+
-   '<label>Zona<input id="sReg" maxlength="40" placeholder="ej. La Calera, Cundinamarca"></label>'+
+   '<label>Ciudad o municipio<input id="sCity" maxlength="40" required list="sCityL" autocomplete="off" placeholder="Se llena sola con la salida"></label><datalist id="sCityL">'+cityGroups(SEGS).filter(g=>g.k!=='sin ciudad').map(g=>'<option value="'+esc(g.name)+'">').join('')+'</datalist>'+
+   '<label>Zona (opcional)<input id="sReg" maxlength="40" placeholder="ej. Vía a La Calera, Cundinamarca"></label>'+
    '<label>Descripción (opcional)<input id="sDesc" maxlength="280" placeholder="Qué lo hace especial"></label>'+
    ['s','f'].map(k=>'<div class="card" style="display:grid;gap:8px"><b>'+(k==='s'?'Salida':'Llegada')+'</b>'+
      '<label>Nombre del punto<input id="'+k+'PN" maxlength="60" placeholder="'+(k==='s'?'ej. Peaje Patios':'ej. Mirador de La Calera')+'" required></label>'+
@@ -2067,9 +2088,12 @@ function segForm(){
   const check=()=>{const a=parseCoord($('sC').value),b=parseCoord($('fC').value);
     [['s',a],['f',b]].forEach(([k,c])=>{const el=$(k+'Ok');if(!$(k+'C').value){el.textContent='';return}el.className=c?'okc':'badc';el.innerHTML=c?'Punto válido · <a style="color:var(--yel)" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+c.lat.toFixed(6)+','+c.lon.toFixed(6)+'">verlo en el mapa</a>':'No entiendo ese formato. Usa 4.8735, -74.2930'});
     $('sDist').textContent=a&&b?'Distancia en línea recta: '+nf(dist(a,b)/1000,2)+' km':'';return [a,b]};
-  $('sC').oninput=check;$('fC').oninput=check;
+  let cityAuto=true,cityAt='';$('sCity').oninput=()=>{cityAuto=!$('sCity').value};
+  const fillCity=async()=>{const a=parseCoord($('sC').value);if(!a||!cityAuto)return;const k=a.lat.toFixed(3)+','+a.lon.toFixed(3);if(k===cityAt)return;cityAt=k;
+    const c=await cityAt_(a);if(c&&cityAuto&&cityAt===k){$('sCity').value=c}};
+  $('sC').oninput=()=>{check();clearTimeout(fillCity.t);fillCity.t=setTimeout(fillCity,600)};$('fC').oninput=check;
   $('sheet').querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>{const k=b.dataset.here;b.textContent='Buscando…';
-    navigator.geolocation.getCurrentPosition(p=>{$(k+'C').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);b.textContent='Usar mi ubicación';$(k+'Ok').textContent='';check();if(p.coords.accuracy>15)toast('Precisión ±'+Math.round(p.coords.accuracy)+' m. Espera unos segundos y vuelve a tocar para mejorarla.')},
+    navigator.geolocation.getCurrentPosition(p=>{$(k+'C').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);b.textContent='Usar mi ubicación';$(k+'Ok').textContent='';check();if(k==='s')fillCity();if(p.coords.accuracy>15)toast('Precisión ±'+Math.round(p.coords.accuracy)+' m. Espera unos segundos y vuelve a tocar para mejorarla.')},
       e=>{b.textContent='Usar mi ubicación';toast('No se pudo leer tu ubicación: revisa el permiso')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})});
   $('sf').onsubmit=async e=>{e.preventDefault();const err=m=>{$('sErr').style.display=m?'block':'none';$('sErr').textContent=m||''};err('');
     const [a,b]=check();if(!a||!b){err('Revisa las coordenadas de salida y llegada.');return}
@@ -2078,12 +2102,21 @@ function segForm(){
     if(dup){$('sErr').style.display='block';$('sErr').innerHTML='Ese tramo ya existe: <b>'+esc(dup.name)+'</b> (misma salida y llegada). <a href="#" data-dupseg="'+esc(dup.id)+'" style="color:var(--yel)">Ver el tramo</a>';
       $('sErr').querySelector('[data-dupseg]').onclick=ev=>{ev.preventDefault();openSegment(dup.id)};return}
     const name=$('sName').value.trim();const slug=(name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'tramo')+'-'+Math.random().toString(36).slice(2,6);
-    const row={id:slug,name,region:$('sReg').value.trim()||null,description:$('sDesc').value.trim()||null,start_name:$('sPN').value.trim(),start_lat:+a.lat.toFixed(6),start_lon:+a.lon.toFixed(6),finish_name:$('fPN').value.trim(),finish_lat:+b.lat.toFixed(6),finish_lon:+b.lon.toFixed(6),gate_radius_m:40,created_by:me.id};
+    const city=$('sCity').value.trim();if(!city){err('Escribe la ciudad o municipio del tramo.');return}
+    const same=cityGroups(SEGS).find(g=>g.k===cityKey(city));
+    const row={id:slug,name,city:same?same.name:city,region:$('sReg').value.trim()||null,description:$('sDesc').value.trim()||null,start_name:$('sPN').value.trim(),start_lat:+a.lat.toFixed(6),start_lon:+a.lon.toFixed(6),finish_name:$('fPN').value.trim(),finish_lat:+b.lat.toFixed(6),finish_lon:+b.lon.toFixed(6),gate_radius_m:40,created_by:me.id};
     const {error}=await sb.from('segments').insert(row);
     if(error){const m=/DUPLICADO:([^:]+):(.*)/.exec(error.message||'');if(m){$('sErr').style.display='block';$('sErr').innerHTML='Ese tramo ya existe: <b>'+esc(m[2])+'</b>. <a href="#" style="color:var(--yel)" id="dupL">Ver el tramo</a>';$('dupL').onclick=ev=>{ev.preventDefault();openSegment(m[1])};return}
       err('No se pudo publicar: '+error.message);return}
     $('sheet').className='';toast('¡Tramo publicado!');await loadSegs();feedSort='new';[...$('feedSort').children].forEach(x=>x.classList.toggle('on',x.dataset.o==='new'));renderFeed()};
 }
+/* Ciudad/municipio de un punto (OpenStreetMap). Photon primero; Nominatim de respaldo */
+async function cityAt_(a){
+  try{const j=await (await fetch('https://photon.komoot.io/reverse?lang=es&lat='+a.lat+'&lon='+a.lon)).json();const p=((j.features||[])[0]||{}).properties||{};
+    const c=p.city||p.town||p.village||p.county;if(c)return String(c).replace(/^Municipio de /i,'')}catch(e){}
+  try{const j=await (await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=es&lat='+a.lat+'&lon='+a.lon)).json();const d=j.address||{};
+    const c=d.city||d.town||d.village||d.municipality||d.county;if(c)return String(c).replace(/^Municipio de /i,'')}catch(e){}
+  return ''}
 $('newSeg').onclick=()=>{if(!me){openOnb();return}segForm()};
 
 /* ===== Tramos de un piloto y detalle de un tramo ===== */

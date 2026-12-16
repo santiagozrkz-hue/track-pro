@@ -1,10 +1,12 @@
 {
-  "build": 7,
-  "version": "1.0.7",
+  "build": 8,
+  "version": "1.0.8",
   "fecha": "16 dic 2026",
   "novedades": [
-    "Selector de moto o carro más limpio, sin emoticones",
-    "Ruedita de vigencia por cada papel",
-    "Papeles en PDF o fotos, visibles sin internet"
+    "Nuevo diseño Carbono, más limpio y sin emojis",
+    "Semáforo de piques al abrir la app",
+    "Foto para tus grupos al crearlos o después",
+    "Descripción del grupo, editable por quien lo creó",
+    "Videos tutoriales con el nuevo diseño"
   ]
 }

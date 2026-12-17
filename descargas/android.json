@@ -1,12 +1,12 @@
 {
-  "build": 18,
-  "version": "1.0.18",
+  "build": 19,
+  "version": "1.0.19",
   "fecha": "16 dic 2026",
   "novedades": [
-    "Nuevo aviso para ir a la salida: más grande, con colores que cambian al acercarte y flecha que te indica hacia dónde ir",
-    "Tramos organizados por ciudad: nueva pestaña «Por ciudad» en Grabar",
-    "Notificaciones en Perfil: mira likes, comentarios, solicitudes de amistad y papeles por vencer, y bórralas cuando ya las viste",
-    "Arreglos de inclinación: funciona con ultra ahorro, ajuste para iPhone y avisos que caben en cualquier pantalla",
-    "Inclinación de la moto más fluida en la vista horizontal"
+    "Nuevo: Navegar. Busca tu destino y te guía con voz, giro por giro",
+    "Semáforos en la ruta: te dice cuántos hay y te avisa al acercarte",
+    "Rodada en grupo en vivo: crea un código y ve a tu grupo en el mapa, con aviso si alguien se queda atrás o se detiene",
+    "Botón «Necesito ayuda»: tu grupo ve dónde estás y puede ir hasta ti",
+    "Avisos de cámaras de fotomulta de todo el país (listado oficial ANSV)"
   ]
 }

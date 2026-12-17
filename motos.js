@@ -18,7 +18,7 @@ window.MOTOS = {
   "KTM": ["Duke 200","Duke 250","Duke 390","Duke 790","Duke 890","Duke 990","1390 Super Duke R","RC 200","RC 390","390 Adventure","790 Adventure","890 Adventure","1290 Super Adventure","690 SMC R","690 Enduro R","EXC 300","EXC-F 350","EXC-F 450","SX-F 450"],
   "Moto Guzzi": ["V7","V85 TT","V100 Mandello","Stelvio"],
   "MV Agusta": ["Brutale 800","Dragster 800","F3 800","Superveloce","Enduro Veloce","Lucky Explorer 5.5"],
-  "QJ Motor": ["SRK 421 RR","SRK 450 RR","SRK 421","SRK 400","SRK 250","SRK 125","SRK 600","SRK 800","SRT 550","SRT 800","SRV 300","SRC 250"],
+  "QJ Motor": ["SRK 450 RR","SRK 421 RR","SRK 421","SRK 400","SRK 250","SRK 125","SRK 600","SRK 800","SRT 550","SRT 800","SRV 300","SRC 250"],
   "Royal Enfield": ["Hunter 350","Classic 350","Meteor 350","Bullet 350","Scram 411","Himalayan 411","Himalayan 450","Guerrilla 450","Interceptor 650","Continental GT 650","Super Meteor 650","Shotgun 650","Bear 650"],
   "Suzuki": ["AX4","Best 125","GN 125","Gixxer 150","Gixxer 250","GSX-R150","GSX-S150","Gixxer SF 250","DR 150","DR 200","DR 650","V-Strom 250","V-Strom 650","V-Strom 800DE","V-Strom 1050","GSX-S 750","GSX-S 1000","GSX-8S","GSX-8R","GSX-R 600","GSX-R 750","GSX-R 1000","Hayabusa","Burgman 125","Address 110"],
   "Triumph": ["Speed 400","Scrambler 400 X","Trident 660","Tiger Sport 660","Street Triple 765","Speed Triple 1200","Tiger 850 Sport","Tiger 900","Tiger 1200","Bonneville T100","Bonneville T120","Scrambler 900","Scrambler 1200","Daytona 660","Rocket 3"],

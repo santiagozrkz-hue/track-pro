@@ -1,12 +1,12 @@
 {
-  "build": 16,
-  "version": "1.0.16",
+  "build": 18,
+  "version": "1.0.18",
   "fecha": "16 dic 2026",
   "novedades": [
+    "Nuevo aviso para ir a la salida: más grande, con colores que cambian al acercarte y flecha que te indica hacia dónde ir",
+    "Tramos organizados por ciudad: nueva pestaña «Por ciudad» en Grabar",
     "Notificaciones en Perfil: mira likes, comentarios, solicitudes de amistad y papeles por vencer, y bórralas cuando ya las viste",
     "Arreglos de inclinación: funciona con ultra ahorro, ajuste para iPhone y avisos que caben en cualquier pantalla",
-    "Inclinación de la moto más fluida en la vista horizontal",
-    "Entra o crea tu cuenta con Google",
-    "Video tutorial de iPhone actualizado al nuevo Safari"
+    "Inclinación de la moto más fluida en la vista horizontal"
   ]
 }

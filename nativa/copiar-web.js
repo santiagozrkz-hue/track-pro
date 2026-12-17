@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..'), www = path.join(__dirname, 'www');
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(www);
-const archivos = ['index.html', 'motos.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'nosleep.mp4', 'privacidad.html', 'sw.js'];
+const archivos = ['index.html', 'motos.js', 'camaras.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'nosleep.mp4', 'privacidad.html', 'sw.js'];
 for (const f of archivos) if (fs.existsSync(path.join(raiz, f))) fs.copyFileSync(path.join(raiz, f), path.join(www, f));
 fs.cpSync(path.join(raiz, 'tut'), path.join(www, 'tut'), { recursive: true });
 // Librerías dentro de la app: así abre aunque no haya señal desde el primer uso.

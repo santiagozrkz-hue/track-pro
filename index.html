@@ -570,6 +570,35 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 #tCfg .ft{display:flex;gap:8px;margin-top:12px}#tCfg .ft button{flex:1;min-height:42px}
 #tCfg .ft .ghost{background:#141414;color:var(--ink);border:1px solid var(--line)}
 @media (orientation:portrait){#tele .tbig{grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr)}#tCfg .rw{grid-template-columns:1fr}}
+/* Aviso de cámara de fotomulta: tarjeta fija arriba, se ve también sobre la vista horizontal */
+#camAl{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);width:min(520px,94vw);z-index:95;border-radius:16px;overflow:hidden;background:#e8231a;color:#fff;box-shadow:0 18px 50px #000c;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+#camAl.on{transform:translate(-50%,0)}
+#camAl.inst{background:#1a1a1a;color:#ffd21a}
+#camAl .cz{height:10px;background:repeating-linear-gradient(-45deg,#0b0b0b 0 10px,#fff 10px 20px)}
+#camAl.inst .cz{background:repeating-linear-gradient(-45deg,#0b0b0b 0 10px,#ffd21a 10px 20px)}
+#camAl .cb{display:flex;align-items:center;gap:14px;padding:10px 14px 10px}
+#camAl .ci{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;border:4px solid #0b0b0b}
+#camAl.inst .ci{background:#ffd21a}
+#camAl .ci svg{width:34px;height:34px}
+#camAl .ct{flex:1;min-width:0}
+#camAl .ch{font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:26px;line-height:.9;text-transform:uppercase;letter-spacing:.01em;transform:skewX(-9deg);transform-origin:left}
+#camAl .ca{font-size:12.5px;font-weight:600;line-height:1.25;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.92}
+#camAl .cd{flex:none;font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:58px;line-height:.85;transform:skewX(-9deg);font-variant-numeric:tabular-nums;white-space:nowrap}
+#camAl .cd span{font-size:20px;margin-left:2px}
+#camAl .cf{display:flex;justify-content:space-between;gap:10px;background:#0b0b0b;color:#fff;padding:6px 14px;font-family:Michroma,Inter,sans-serif;font-size:8.5px;letter-spacing:.18em;text-transform:uppercase}
+#camAl.inst .cf{color:#ffd21a}
+#camAl.close .ci{animation:camP .45s ease-in-out infinite alternate}
+@keyframes camP{to{transform:scale(1.1)}}
+/* Horizontal (celular en la moto): abajo y compacta, así no tapa la velocidad */
+@media (orientation:landscape) and (max-height:560px){#camAl{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translate(-50%,150%);width:min(560px,62vw)}
+  #camAl.on{transform:translate(-50%,0)}#camAl .cz{height:7px}#camAl .cb{padding:7px 12px;gap:10px}#camAl .ci{width:42px;height:42px;border-width:3px}#camAl .ci svg{width:24px;height:24px}
+  #camAl .ch{font-size:22px}#camAl .ca{-webkit-line-clamp:1;font-size:11.5px;margin-top:3px}#camAl .cd{font-size:44px}#camAl .cf{padding:4px 12px}}
+.camInfo{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin:8px 0 0}
+.camInfo svg{flex:none;width:16px;height:16px}
+.camInfo b{color:var(--ink)}
+.camMk{width:22px;height:22px;border-radius:50%;background:#e8231a;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 2px 8px #000a}
+.camMk.inst{background:#1a1a1a;border-color:#ffd21a}
+.camMk svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -611,6 +640,7 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 </script>
 
 <div class="netb" id="netb"></div>
+<div id="camAl" role="alert" aria-live="assertive"><div class="cz"></div><div class="cb"><div class="ci" id="camIc"></div><div class="ct"><div class="ch" id="camH">Fotomulta</div><div class="ca" id="camA"></div></div><div class="cd" id="camD"></div></div><div class="cf"><span id="camE"></span><span id="camS">ANSV</span></div></div>
 <!-- INICIO -->
 <section class="view" id="v-inicio">
   <div class="pad wrap">
@@ -637,11 +667,13 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
     <div class="state" id="state">Pulsa «Activar GPS» antes de llegar al Alto del Vino y deja la pantalla encendida.</div>
     <div class="bar"><i id="prog"></i></div>
     <div class="row small mut"><span class="grow" id="segA">Salida</span><span id="segB">Llegada</span></div>
+    <div class="camInfo" id="camInfo"></div>
     <div class="stats"><div>Velocidad<b id="v">–</b>km/h</div><div>A la salida<b id="dS">–</b></div><div>A la llegada<b id="dF">–</b></div><div>Elevación<b id="alt">–</b>m</div><div>Muestreo<b id="hz">–</b>Hz</div><div>Precisión<b id="acc">–</b>m</div></div>
     <div class="awake" id="awake" hidden></div>
     <div class="warn" id="warn"></div>
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
     <button type="button" class="telebtn" id="teleBtn"><span id="teleIc"></span>Vista horizontal · telemetría en vivo</button>
+    <label class="eco" id="camBox"><input type="checkbox" id="camChk"><div><b>Avisos de cámaras de fotomulta</b><small>Con el GPS activo te avisa cuando vas hacia una cámara autorizada por la ANSV (desde 800 m) y la marca en el mapa. El celular vibra a 500 m y a 150 m.</small></div></label>
     <label class="eco" id="ecoBox"><input type="checkbox" id="ecoChk"><div><b>Activar ultra ahorro de batería</b><small>Para que el celular no se caliente ni gaste tanta batería en la rodada.</small></div></label>
     <label class="eco" id="leanBox"><input type="checkbox" id="leanChk"><div><b>Ángulo de inclinación · moto</b><small>Muestra en la vista horizontal cuánto inclinas la moto en cada curva y tu máxima a cada lado, con el acelerómetro y el giroscopio del celular. <b style="display:inline;color:var(--ink)">El celular debe ir fijo en una base en la moto</b>: en la mano, el bolsillo o el tanque suelto dará lecturas erróneas. Antes de arrancar hay que calibrar en ceros con la moto derecha y quieta.</small></div></label>
     <div class="card" id="obdCard" style="margin:-6px 0 18px"><div class="row"><div class="grow" style="flex:1"><b>Telemetría del vehículo · OBD2 Bluetooth</b><div class="small mut">Conecta un adaptador OBD2 Bluetooth BLE al conector de diagnóstico y verás RPM, marcha y velocidad real en la vista horizontal.</div><div class="small mut" id="obdSt" style="margin-top:6px"></div></div><button type="button" class="ghost" id="obdBtn">Conectar adaptador</button></div><div id="obdLive"></div></div>
@@ -777,6 +809,7 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><div class="row"><h2 class="grow" id="shT">Pasada</h2><button class="sec" id="shX" aria-label="Cerrar">✕</button></div><div id="shBody"></div></div></div>
 
 <script src="motos.js"></script>
+<script src="camaras.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -852,7 +885,7 @@ async function loadSegs(){if(!sb||!navigator.onLine)return;const {data}=await sb
 const shownSeg=()=>active||segById(segPick)||SEGS[0];
 function renderSegChips(){
   $('segChips').innerHTML='<button type="button" data-seg="auto" class="'+(segPick==='auto'?'on':'')+'">Automático</button>'+SEGS.map(s=>'<button type="button" data-seg="'+esc(s.id)+'" class="'+(segPick===s.id?'on':'')+'">'+esc(s.name)+'</button>').join('');
-  const s=shownSeg();$('segName').textContent=s.name;$('segSub').textContent=(s.region||'')+(segPick==='auto'&&!active?' · detecta cualquier segmento':'');$('segA').textContent=s.start_name;$('segB').textContent=s.finish_name;drawRoute();
+  const s=shownSeg();$('segName').textContent=s.name;$('segSub').textContent=(s.region||'')+(segPick==='auto'&&!active?' · detecta cualquier segmento':'');$('segA').textContent=s.start_name;$('segB').textContent=s.finish_name;drawRoute();camInfo();
 }
 $('segChips').onclick=e=>{const b=e.target.closest('button');if(!b||phase==='run')return;segPick=b.dataset.seg;ls.set('tp.segPick',segPick);renderSegChips()};
 
@@ -949,6 +982,7 @@ function gpsStart(){
     if(err){warn(err.code==='NOT_AUTHORIZED'?'Track Pro no tiene permiso de ubicación. Ve a Ajustes › Aplicaciones › Track Pro › Permisos › Ubicación y elige «Permitir solo con la app en uso» con ubicación precisa.':'No se pudo leer el GPS: '+(err.message||err.code||''));return}
     if(l)onFix({coords:{latitude:l.latitude,longitude:l.longitude,accuracy:l.accuracy,altitude:l.altitude,speed:l.speed},timestamp:l.time||Date.now()})})}
 function gpsStop(){
+  camHide();camPrevFix=null;camHdg=null;
   if(NATIVE){if(watch!==null)Capacitor.nativePromise('BackgroundGeolocation','stop',{}).catch(()=>{})}
   else if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=null}
@@ -992,6 +1026,7 @@ function onFix(p){
   if(c.accuracy>(phase==='run'?120:MAX_ACC)){warn('Señal GPS débil (±'+Math.round(c.accuracy)+' m). Esperando mejor señal…');return}
   warn('');const fix={lat:c.latitude,lon:c.longitude,t};
   const sp=c.speed!=null&&c.speed>=0?c.speed*3.6:(prev?dist(prev,fix)/Math.max(.1,t-prev.t)*3.6:0);$('v').textContent=Math.round(sp);
+  camCheck(fix,c.heading,sp);
   const s=shownSeg(),dS=dist(fix,A(s)),dF=dist(fix,B(s));$('dS').textContent=mOrKm(dS);$('dF').textContent=mOrKm(dF);
   if(phase==='armed')approach(fix,c.accuracy,c.heading,sp);else $('appr').hidden=true;
   if(phase==='armed'){
@@ -1022,6 +1057,62 @@ document.addEventListener('pointerdown',()=>{if(phase==='run')showTenths()},{pas
 function tick(){cancelAnimationFrame(raf);clearTimeout(ecoT);const f=()=>{if(phase!=='run')return;const e=Date.now()/1000-tStart,ten=e<5||Date.now()<tenthsUntil;$('clock').textContent=clockTxt(e);teleClock();
   if(!ten)ecoT=setTimeout(f,1000-((e*1000)%1000)+5);else if(ECO)ecoT=setTimeout(f,100);else raf=requestAnimationFrame(f)};f()}
 
+/* ===== Cámaras de fotomulta (listado oficial de la ANSV en camaras.js) =====
+   Con el GPS activo avisa si vas HACIA una cámara a menos de 800 m (está adelante según tu rumbo), vibra a 500 m y a 150 m
+   y la quita cuando ya la pasaste. También se marcan en el mapa de la vista horizontal y en las rutas guardadas. */
+const CAM_SVG=c=>'<svg viewBox="0 0 24 24" fill="'+c+'" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h3l1.4-2h6.2L16.5 6h3A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zM12 17a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0-2.2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6z"/></svg>';
+const CAMS=((window.TP_CAMS||{}).lista||[]).map((c,i)=>({i,lat:c[0],lon:c[1],dir:c[2]||'',mun:c[3]||'',dep:c[4]||'',est:c[5]||'op',vmax:c[6]||null}));
+const camOn=()=>ls.get('tp.cams',1)!==0;
+let camSt={id:null,min:1e9,buzz:0},camHdg=null,camPrevFix=null;const camDone={};
+/* Cámaras a menos de r metros de una línea (ruta del tramo o ruta guardada); filtro rápido por caja primero */
+function camsAlong(P,r){if(!P||!P.length||!CAMS.length)return [];
+  let a0=1e9,a1=-1e9,o0=1e9,o1=-1e9;for(const p of P){a0=Math.min(a0,p[0]);a1=Math.max(a1,p[0]);o0=Math.min(o0,p[1]);o1=Math.max(o1,p[1])}
+  const m=r/110000+.002,out=[];
+  for(const c of CAMS){if(c.lat<a0-m||c.lat>a1+m||c.lon<o0-m||c.lon>o1+m)continue;
+    let best=1e9;for(let i=0;i<P.length;i++){const q=P[i],b=P[Math.min(P.length-1,i+1)];
+      const d=P.length>1?segClosest({lat:q[0],lon:q[1],t:0},{lat:b[0],lon:b[1],t:0},c).d:dist({lat:q[0],lon:q[1]},c);if(d<best)best=d;if(best<r)break}
+    if(best<r)out.push(c)}
+  return out}
+const camSegMem={};
+function camsOfSeg(sg){if(!sg)return [];const ref=getRef(sg.id),k=sg.id+':'+(ref&&ref.pts?ref.pts.length:0);
+  if(!(k in camSegMem))camSegMem[k]=camsAlong(ref&&ref.pts?ref.pts.map(p=>[p[0],p[1]]):[[sg.start_lat,sg.start_lon],[sg.finish_lat,sg.finish_lon]],ref&&ref.pts?120:600);
+  return camSegMem[k]}
+function camInfo(){const el=$('camInfo');if(!el)return;const sg=shownSeg();if(!sg||!camOn()){el.innerHTML='';return}
+  const L=camsOfSeg(sg),op=L.filter(c=>c.est==='op').length;
+  el.innerHTML=CAM_SVG(L.length?'#e8231a':'#6b6b6b')+(L.length?'<span><b>'+L.length+' cámara'+(L.length===1?'':'s')+' de fotomulta</b> en este tramo'+(op<L.length?' ('+op+' operando)':'')+'</span>':'<span>Sin cámaras de fotomulta registradas en este tramo</span>')}
+const camMun=m=>/^BOGOTA/i.test(m)?'Bogotá':m.toLowerCase().replace(/(^|[\s-])(\S)/g,(x,a,b)=>a+b.toUpperCase());
+function camHide(){const el=$('camAl');if(el)el.classList.remove('on','close');camSt={id:null,min:1e9,buzz:0}}
+function camCheck(fix,hdg,sp){
+  if(!camOn()||!CAMS.length){camHide();return}
+  /* rumbo: el del GPS si viene, si no el de las últimas lecturas separadas al menos 12 m */
+  if(hdg!=null&&!isNaN(hdg)&&sp>5)camHdg=hdg;else if(camPrevFix&&dist(camPrevFix,fix)>=12){camHdg=brg(camPrevFix,fix);camPrevFix=fix}
+  if(!camPrevFix)camPrevFix=fix;
+  const now=fix.t;let best=null;
+  for(const c of CAMS){if(Math.abs(c.lat-fix.lat)>.009||Math.abs(c.lon-fix.lon)>.009)continue;
+    if(camDone[c.i]&&now-camDone[c.i]<120)continue;
+    const d=dist(fix,c);if(d>800)continue;
+    const ahead=camHdg==null||sp<5?d<150:Math.abs(((brg(fix,c)-camHdg+540)%360)-180)<60||d<45;
+    if(ahead&&(!best||d<best.d))best={c,d}}
+  if(camSt.id!=null&&(!best||best.c.i!==camSt.id)){
+    const c=CAMS[camSt.id],d=dist(fix,c);
+    if(camSt.min<120&&d>camSt.min+25){camDone[camSt.id]=now;camHide()}         // ya la pasaste
+    else if(d<=800&&d<camSt.min+60)best={c,d};                                   // sigue adelante aunque el rumbo baile
+    else camHide()}
+  if(!best){camHide();return}
+  const c=best.c,d=best.d;
+  if(camSt.id!==c.i)camSt={id:c.i,min:d,buzz:0};
+  camSt.min=Math.min(camSt.min,d);
+  if(camSt.min<120&&d>camSt.min+25){camDone[c.i]=now;camHide();return}
+  const el=$('camAl');el.classList.toggle('inst',c.est!=='op');el.classList.toggle('close',d<150);
+  $('camIc').innerHTML=CAM_SVG('#0b0b0b');
+  $('camH').textContent=c.est==='op'?'Fotomulta':'Cámara por instalar';
+  $('camA').textContent=c.dir+(c.mun?' · '+camMun(c.mun):'');
+  $('camD').innerHTML=d<1000?Math.round(d/10)*10+'<span>m</span>':nf(d/1000,1)+'<span>km</span>';
+  $('camE').textContent=c.est==='op'?'Operando':'Autorizada · por instalar';
+  $('camS').textContent=(c.vmax?'Límite '+c.vmax+' km/h · ':'')+'Fuente ANSV';
+  el.classList.add('on');
+  const lv=d<150?2:d<500?1:0;if(lv>camSt.buzz){camSt.buzz=lv;try{navigator.vibrate&&navigator.vibrate(lv===2?[250,120,250]:[180])}catch(e){}}
+}
 /* Aviso de llegada a la salida (estilo Bandera): naranja lejos, ámbar/lima al acercarse, verde en el punto ideal, rojo si se pasó.
    La flecha apunta hacia la salida respecto al rumbo de marcha (rumbo del GPS o de las últimas lecturas); quieto, muestra el punto cardinal. */
 let apState='',apInfo=null,apPrev=null,apHdg=null;
@@ -2292,7 +2383,7 @@ $('offBtn').onclick=async()=>{const b=$('offBtn');if(!navigator.onLine){toast('N
   b.disabled=true;b.textContent='Descargando…';
   try{await loadSegs();
     if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js'),await navigator.serviceWorker.ready;
-    const app=await caches.open(C_APP);await app.addAll(['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png','./nosleep.mp4']);
+    const app=await caches.open(C_APP);await app.addAll(['./','./index.html','./motos.js','./camaras.js','./manifest.json','./icon-192.png','./icon-512.png','./nosleep.mp4']);
     const cdn=await caches.open(C_CDN);await Promise.all(['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',...PHOTOS.map(photoUrl)].map(u=>cdn.add(new Request(u,{mode:'no-cors'})).catch(()=>{})));
     const tiles=await caches.open(C_TILES);const list=tilesFor(SEGS,11,16);let done=0;
     for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{if(!(await tiles.match(u)))await tiles.add(u).catch(()=>{});done++}));b.textContent='Mapa '+Math.round(done/list.length*100)+'%'}
@@ -2412,6 +2503,11 @@ async function deleteMapa(i){const L=mapasGet(),m=L[i];if(!m)return;
   if(ls.get('tp.offline2',null)&&typeof SEGS!=='undefined')tilesFor(SEGS,11,16).forEach(u=>keep.add(u));
   try{const c=await caches.open(C_TILES);for(const u of corridorTiles(unpackPts(m.pts),10,m.z1))if(!keep.has(u))await c.delete(u)}catch(e){}
   L.splice(i,1);mapasSet(L);toast('Mapa borrado');openMapas()}
+/* Cámaras de fotomulta sobre un mapa Leaflet, solo las que quedan a menos de 150 m de la ruta */
+function camMarkers(Lf,map,pts){if(!camOn())return [];const L=camsAlong(pts,150);
+  for(const c of L)Lf.marker([c.lat,c.lon],{icon:Lf.divIcon({className:'',html:'<div class="camMk'+(c.est==='op'?'':' inst')+'">'+CAM_SVG(c.est==='op'?'#fff':'#ffd21a')+'</div>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:500})
+    .bindPopup('<b>'+esc(c.est==='op'?'Cámara de fotomulta':'Cámara autorizada, por instalar')+'</b><br>'+esc(c.dir)+'<br><span style="opacity:.7">'+esc(camMun(c.mun))+' · Fuente ANSV</span>').addTo(map);
+  return L}
 /* Ver una ruta guardada con tu posición en vivo (funciona sin señal) */
 async function viewMapa(m){if(!m)return;
   $('shT').textContent=m.name;$('shBody').innerHTML='<div id="mpView" style="height:62vh;border-radius:12px;overflow:hidden;background:var(--bg3)"></div><div class="row" style="margin-top:10px;gap:8px"><button type="button" class="sec grow" id="mpFit">Toda la ruta</button><button type="button" class="sec grow" id="mpLoc">Centrar</button><button type="button" class="ghost" id="mpBack">Volver</button></div><p class="small mut" id="mpGps" style="margin:8px 0 0">Buscando GPS…</p>';
@@ -2421,9 +2517,11 @@ async function viewMapa(m){if(!m)return;
   const pts=unpackPts(m.pts),ln=Lf.polyline(pts,{color:'#ff6b1a',weight:4,opacity:.9}).addTo(map);map.fitBounds(ln.getBounds().pad(.05));
   Lf.circleMarker(pts[0],{radius:7,color:'#fff',weight:2,fillColor:'#3ddc84',fillOpacity:1}).addTo(map);
   Lf.circleMarker(pts[pts.length-1],{radius:7,color:'#fff',weight:2,fillColor:'#ff3b3b',fillOpacity:1}).addTo(map);
+  camMarkers(Lf,map,pts);
   let me_=null,first=true,w=null;
-  const stop=()=>{if(w!==null)navigator.geolocation.clearWatch(w);w=null};
+  const stop=()=>{if(w!==null)navigator.geolocation.clearWatch(w);w=null;if(watch===null){camHide();camPrevFix=null;camHdg=null}};
   if('geolocation' in navigator)w=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+      if(watch===null&&p.coords.accuracy<60)camCheck({lat:ll[0],lon:ll[1],t:p.timestamp/1000},p.coords.heading,p.coords.speed!=null&&p.coords.speed>=0?p.coords.speed*3.6:0);
       if(!me_)me_=Lf.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#2f80ff',fillOpacity:1}).addTo(map);else me_.setLatLng(ll);
       if($('mpGps'))$('mpGps').textContent='GPS activo · precisión '+Math.round(p.coords.accuracy)+' m'+(navigator.onLine?'':' · sin señal, usando el mapa guardado');
       if(first&&ln.getBounds().pad(.2).contains(ll)){first=false;map.setView(ll,Math.min(15,m.z1))}},
@@ -2532,6 +2630,8 @@ let teleView=null,teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=nu
 let ECO=!!ls.get('tp.eco',0),ecoT=0,ecoHero=0,ecoMap=0;
 function ecoUI(){document.body.classList.toggle('ecoOn',ECO);$('ecoChk').checked=ECO;$('ecoBox').classList.toggle('on',ECO);$('ecoTips').hidden=!ECO;
   $('ecoAuto').innerHTML='<li>El reloj se dibuja 10 veces por segundo (no 60) y el mapa cada 5 segundos, sin animaciones.</li><li>El GPS y la toma de tiempo NO cambian: siguen a máxima precisión.</li>'+'<li>Fondos negros, que gastan menos en pantallas OLED.</li>'}
+$('camChk').checked=camOn();$('camBox').classList.toggle('on',camOn());
+$('camChk').onchange=()=>{ls.set('tp.cams',$('camChk').checked?1:0);$('camBox').classList.toggle('on',camOn());if(!camOn())camHide();camInfo();if(teleOn)drawTele(prev)};
 $('ecoChk').onchange=()=>{ECO=$('ecoChk').checked;ls.set('tp.eco',ECO?1:0);ecoUI();if(phase==='run')tick();}
 ecoUI();
 const refMem={};function refKey(id){return 'tp.ref.'+id}
@@ -2586,6 +2686,8 @@ function drawTele(fix){
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'+(ref?'':' stroke-dasharray="6 6"')+'/>';
   if(mine.length>1)o+='<polyline points="'+pl(mine)+'" fill="none" stroke="#ff6b1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+  if(camOn())for(const c of camsOfSeg(sg)){const q=[c.lat,c.lon],x=+X(q),y=+Y(q);if(x<-20||y<-20||x>W+20||y>H+20)continue;
+    o+='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><circle r="11" fill="'+(c.est==='op'?'#e8231a':'#1a1a1a')+'" stroke="'+(c.est==='op'?'#fff':'#ffd21a')+'" stroke-width="2"/><g transform="translate(-7 -7) scale(.58)">'+CAM_SVG(c.est==='op'?'#fff':'#ffd21a').replace('<svg viewBox="0 0 24 24"','<svg width="24" height="24" viewBox="0 0 24 24"')+'</g></g>'}
   const S=[sg.start_lat,sg.start_lon],F=[sg.finish_lat,sg.finish_lon];
   o+='<circle cx="'+X(S)+'" cy="'+Y(S)+'" r="6" fill="#3ddc84" stroke="#0a0a0a" stroke-width="2"/>';
   o+='<g transform="translate('+X(F)+' '+Y(F)+')"><line x1="0" y1="4" x2="0" y2="-20" stroke="#fff" stroke-width="2"/><rect x="0" y="-20" width="14" height="10" fill="url(#tChk)" stroke="#fff" stroke-width=".8"/><circle r="4" fill="#fff"/></g>';

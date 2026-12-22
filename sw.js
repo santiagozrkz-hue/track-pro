@@ -16,6 +16,7 @@ self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);
   if(u.hostname.endsWith('supabase.co'))return;                       // datos en vivo: siempre red
   if(u.pathname.includes('/tut/'))return;
+  if(u.pathname.includes('/conoce/'))return;                           // página de presentación: no se mezcla con la app sin señal
   if(u.pathname.includes('/descargas/'))return;                        // APK de la app Android: directo de la red                              // videos tutoriales: directo de la red (rangos de video)
   if(u.hostname==='server.arcgisonline.com'){e.respondWith(cacheFirst(req,TILES));return}
   if(u.origin!==location.origin){e.respondWith(cacheFirst(req,CDN));return}   // librerías y fuentes

@@ -24,7 +24,7 @@ export default function celular(gl, movil) {
   const ver = pan(0, 0), hor = pan(1, .0004); hor.material.opacity = 0;
   const brillo = pan(0, .0012); brillo.material = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uB: { value: 0 } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vU;uniform float uB;void main(){float d=vU.x*.55+vU.y*.45-uB;float a=smoothstep(.0,.012,d)*smoothstep(.34,.1,d);gl_FragColor=vec4(vec3(1.),a*.075);}' });
   const cargar = new T.TextureLoader(), tex = {};
-  const pide = n => tex[n] || (tex[n] = (() => { const t = cargar.load('img/' + n + '.webp', () => { api.sucio = true; }); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; })());
+  const pide = n => tex[n] || (tex[n] = (() => { const t = cargar.load('img/' + n + '.webp', t => { api.sube && api.sube(t); }); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; })());
   // canvas en vivo
   const k = movil ? .66 : 1, cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const cx = cv.getContext('2d'), tv = new T.CanvasTexture(cv); tv.colorSpace = T.SRGBColorSpace; tv.generateMipmaps = false; tv.minFilter = T.LinearFilter; hor.material.map = tv; let firma = '';
   // capas separables de la telemetría

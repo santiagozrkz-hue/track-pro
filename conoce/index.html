@@ -75,6 +75,7 @@ p.sub{font-size:clamp(17px,1.55vw,23px);line-height:1.42;letter-spacing:-.01em;c
 #fan h2{position:absolute;left:var(--pad);top:14svh;z-index:2;max-width:9ch}
 #fan .sub{position:absolute;left:var(--pad);z-index:2;bottom:10svh}
 #brecha{position:absolute;z-index:2;right:var(--pad);bottom:9svh;text-align:right;opacity:0}
+#brecha::before{content:"";position:absolute;inset:-50px -70px;z-index:-1;background:radial-gradient(closest-side,#080808e6 30%,#08080800)}
 #brecha b{display:block;font-weight:200;font-size:clamp(76px,11vw,176px);letter-spacing:-.06em;line-height:.95;font-variant-numeric:tabular-nums;color:var(--ver)}
 #brecha span{text-shadow:0 0 10px #080808,0 0 10px #080808;color:var(--mut);font-size:15px}
 .et{position:absolute;z-index:2;left:0;top:0;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;text-shadow:0 1px 8px #000}
@@ -157,6 +158,6 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap;color:var(--tin)}footer nav a{pa
 <p>Track Pro registra tus recorridos; no es una invitación a competir en vía pública. Respeta los límites de velocidad y las normas de tránsito, y no manipules el celular mientras conduces.</p>
 <p>La ruta del mapa es la real; el relieve y la carretera en 3D son ilustrativos. Los pilotos y tiempos que aparecen son de ejemplo.</p>
 <p>Desarrollada por <strong>Santiago Sanabria Idarraga</strong></p></footer>
-<script src="js/escena.js" defer></script>
+<script src="js/escena.js?v=2" defer></script>
 </body>
 </html>

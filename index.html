@@ -122,6 +122,8 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .nfC{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:var(--bg3);color:var(--mut);font-size:12px;font-weight:700;vertical-align:1px}.nfC[hidden]{display:none}.nfC.hot{background:var(--yel,#ff6b1a);color:#000}
 .li.nf{align-items:flex-start;transition:opacity .2s,transform .2s}.li.nf.out{opacity:0;transform:translateX(40px)}.li.nf .nm,.li.nf .sub{font-weight:400;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}#nfAll{min-height:36px;padding:6px 14px;font-size:14px;display:inline-flex;align-items:center;gap:6px}.li.nf .nm b{font-weight:700}
 .nfI{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bg3);color:var(--yel,#ff6b1a)}
+.amH{display:flex;align-items:center;justify-content:space-between;gap:12px}.bellB{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center}.bellB .ic{width:22px;height:22px}.bellB b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;line-height:20px;padding:0 5px;border-radius:10px;background:var(--bg3);color:var(--ink);font-size:11px;font-weight:700;text-align:center;border:2px solid var(--bg)}.bellB b.hot{background:var(--yel);color:#111}.bellB b[hidden]{display:none}
+.actH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px}.actH h3{margin:0}#actAll{min-height:32px;padding:4px 12px;font-size:13px;white-space:nowrap;flex:none}
 .nfX{flex:none;background:transparent;color:var(--mut);min-height:36px;width:36px;padding:0;display:grid;place-items:center}.nfX:hover{color:var(--ink)}
 .seg{display:flex;background:var(--bg2);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
 .seg button{flex:1;background:transparent;color:var(--mut);min-height:40px}
@@ -696,8 +698,8 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 <!-- AMIGOS -->
 <section class="view" id="v-amigos">
   <div class="pad wrap">
-    <h2>Amigos</h2>
-    <div id="actWrap" hidden><h3 style="margin:14px 0 8px">Actividad en tus pasadas</h3><div class="list" id="act"></div></div>
+    <div class="amH"><h2>Amigos</h2><button type="button" class="bellB" id="bellB" aria-label="Ver notificaciones"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg><b id="bellN" hidden></b></button></div>
+    <div id="actWrap" hidden><div class="actH"><h3>Actividad en tus pasadas</h3><button type="button" class="ghost" id="actAll">Borrar todas</button></div><div class="list" id="act"></div></div>
     <form class="row" id="findForm" style="margin:12px 0">
       <input class="grow" id="findQ" placeholder="Buscar por usuario, ej. camilo" aria-label="Buscar piloto" autocomplete="off" style="width:auto">
       <button type="submit">Buscar</button>
@@ -2228,13 +2230,18 @@ async function loadSocial(r){const box=$('socBox');if(!box||!r.id||!me||me.offli
   $('cms').onclick=async e=>{const d=e.target.closest('[data-delc]');if(!d)return;await sb.from('run_comments').delete().eq('id',d.dataset.delc);loadSocial(r)};
 }
 let actCache=[];
-async function checkActivity(){if(!sb||!me||me.offline)return;const {data}=await sb.rpc('my_activity');actCache=data||[];
+const actKey=x=>(x.kind==='like'?'l:':'c:')+x.run_id+':'+x.user_id+':'+x.created_at;
+async function checkActivity(){if(!sb||!me||me.offline)return;const {data}=await sb.rpc('my_activity');const g=await nfLoadGone();actCache=(data||[]).filter(x=>!g.has(actKey(x)));
   const seen=ls.get('tp.actSeen','');const nw=actCache.length&&actCache[0].created_at>seen;
   await loadSugs(true);paintSugs();const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.toggle('new',(!!nw||sugNew())&&location.hash!=='#amigos');return actCache}
-async function renderActivity(){const a=await checkActivity()||[];$('actWrap').hidden=!a.length;
-  $('act').innerHTML=a.slice(0,15).map(x=>{const n=x.name||x.username||'Piloto';return '<div class="li tap" data-run="'+x.run_id+'">'+av(n,0,x.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+(x.kind==='like'?' le dio like a tu ':' comentó tu ')+fmt(x.run_sec)+'</div><div class="sub">'+(x.body?'“'+esc(x.body)+'” · ':'')+ago(x.created_at)+'</div></div></div>'}).join('');
+async function renderActivity(){await nfBuild();const a=actCache;$('actWrap').hidden=!a.length;
+  $('act').innerHTML=a.slice(0,15).map(x=>{const n=x.name||x.username||'Piloto';return '<div class="li tap nf" data-run="'+x.run_id+'">'+av(n,0,x.avatar_url)+'<div class="grow"><div class="nm"><b>'+esc(n)+'</b>'+(x.kind==='like'?' le dio like a tu pasada de ':' comentó tu pasada de ')+fmt(x.run_sec)+'</div><div class="sub">'+(x.body?'“'+esc(x.body)+'” · ':'')+ago(x.created_at)+'</div></div><button type="button" class="nfX" data-adel="'+esc(actKey(x))+'" aria-label="Borrar aviso">'+I('x')+'</button></div>'}).join('');
   if(a.length)ls.set('tp.actSeen',a[0].created_at);ls.set('tp.sugSeen',(sugCache||[]).map(x=>x.id));const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.remove('new')}
-$('act').onclick=e=>{const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
+$('act').onclick=async e=>{const d=e.target.closest('[data-adel]');if(d){const k=d.dataset.adel,row=d.closest('.nf');row.classList.add('out');actCache=actCache.filter(x=>actKey(x)!==k);nfList=nfList.filter(x=>x.key!==k);nfPaintCount();
+    setTimeout(()=>{row.remove();if(!$('act').children.length)$('actWrap').hidden=true},220);await nfDismiss([k]);return}
+  const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
+$('actAll').onclick=async()=>{const k=actCache.map(actKey);actCache=[];nfList=nfList.filter(x=>!k.includes(x.key));nfPaintCount();$('act').innerHTML='';$('actWrap').hidden=true;await nfDismiss(k);toast('Actividad borrada')};
+$('bellB').onclick=()=>{pTab='notif';location.hash='perfil'};
 setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Notificaciones (pestaña en Perfil) ===== */
@@ -2255,6 +2262,7 @@ async function nfBuild(){if(!sb||!me||me.offline)return [];const out=[];
     t:'<b>'+esc(it.n)+'</b> '+(d<0?'está vencido':d===0?'vence hoy':'vence en '+d+' día'+(d>1?'s':'')),sub:'Papeles y vencimientos',fixed:1})})}catch(e){}
   const gone=await nfLoadGone();nfList=out.filter(x=>!gone.has(x.key)).sort((a,b)=>(b.fixed||0)-(a.fixed||0)||(b.at>a.at?1:-1));nfPaintCount();return nfList}
 function nfPaintCount(){const seen=ls.get('tp.nfSeen','');const nw=nfList.filter(x=>x.at>seen&&!x.fixed).length,c=$('nfC');
+  const bn=$('bellN');if(bn){bn.hidden=!nfList.length;bn.textContent=nfList.length>99?'99+':nfList.length;bn.classList.toggle('hot',nw>0)}
   if(c){c.hidden=!nfList.length;c.textContent=nfList.length>99?'99+':nfList.length;c.classList.toggle('hot',nw>0)}
   const t=document.querySelector('#tabs a[data-v="perfil"]');if(t)t.classList.toggle('new',nw>0&&!(location.hash==='#perfil'&&pTab==='notif'))}
 function nfRow(x){return '<div class="li nf'+(x.run||x.prof||x.docs?' tap':'')+'" data-k="'+esc(x.key)+'">'+(x.av!==undefined?av(x.who,0,x.av):'<span class="nfI">'+I(x.ic)+'</span>')+

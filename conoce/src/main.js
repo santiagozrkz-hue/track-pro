@@ -17,9 +17,9 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $$('#ini div, .bs').forEach(b 
 function iniciar() {
   const lienzo = $('#lienzo'), gl = new T.WebGLRenderer({ canvas: lienzo, alpha: true, antialias: true, powerPreference: 'high-performance' });
   gl.autoClear = false; gl.setClearColor(0, 0); gl.outputColorSpace = T.SRGBColorSpace;
-  const R = carretera(), M = mapa(movil), C = celular(gl, movil); C.letras(); ['feed', 'nav', 'rodada', 'stats', 'perfil'].forEach(C.pide);
+  const R = carretera(), M = mapa(movil), C = celular(gl, movil); C.letras(); ['feed', 'nav', 'rodada', 'stats', 'perfil'].forEach(C.pide); C.sube = t => gl.initTexture(t);
   const sec = {}; ['ruta', 'idea', 'tele', 'fan', 'rank', 'mas', 'baja'].forEach(i => sec[i] = { el: $('#' + i) });
-  let vw, vh, dpr, claves;
+  let vw, vh, dpr, claves, tope = 9;
   // poses del celular: [sección, desplazamiento en pantallas, pose]. x,y en -1..1; l = largo en px
   const armar = () => {
     const m = vw / vh < .8, alto = vh * (m ? .5 : .76), largo = Math.min(vw * (m ? .93 : .56), vh * .98), q = Math.PI / 2, dy = m ? -.52 : -.58;
@@ -37,7 +37,7 @@ function iniciar() {
     claves = K.map(([s, o, p]) => [sec[s].y + o * vh, p]).sort((a, b) => a[0] - b[0]);
   };
   const medir = () => {
-    vw = raiz.clientWidth; const alt = lienzo.clientHeight || innerHeight; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, movil ? 1.8 : 2); if (vw * alt * dpr * dpr > 5.2e6) dpr = Math.sqrt(5.2e6 / (vw * alt));
+    vw = raiz.clientWidth; const alt = lienzo.clientHeight || innerHeight; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, movil ? 1.8 : 2); if (vw * alt * dpr * dpr > 5.2e6) dpr = Math.sqrt(5.2e6 / (vw * alt)); dpr = Math.min(dpr, tope);
     lz = alt; gl.setPixelRatio(dpr); gl.setSize(vw, alt, false); R.dpr(dpr); M.dpr(dpr * (movil ? .92 : 1.05));
     for (const k in sec) { const r = sec[k].el.getBoundingClientRect(); sec[k].y = r.top + scrollY; sec[k].h = r.height; } armar(); sucio = true; };
   let lz = innerHeight, sucio = true, anW = 0; medir(); anW = vw;
@@ -50,9 +50,14 @@ function iniciar() {
   const ver = (el, o, y) => { el.style.opacity = o.toFixed(3); el.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; el.style.visibility = o < .01 ? 'hidden' : ''; };
   const orden = ['feed', 'nav', 'rodada', 'stats', 'perfil'];
   let Y = scrollY, prev = 0, max = 0, vis = true, kA = 0; document.addEventListener('visibilitychange', () => { vis = !document.hidden; if (vis) requestAnimationFrame(cuadro); });
+  // calentar: compila shaders y sube geometría y texturas antes de mostrar nada, para que el scroll no dé tirones
+  M.mover({ v: 1, traza: 1, a: .5, b: .45, giro: 0, cerca: 0, t: 0, asp: 1 }); R.mover(20, 0, 0, 0, 0, 1); C.vivo(C.est); C.pose({ ...claves[0][1], h: .5, e: .5, foco: {}, img: 'feed' }, vw, vh);
+  gl.setScissorTest(true); gl.setScissor(0, 0, 2, 2); [R, M, C].forEach(e => { e.S.traverse(o => { o.fc = o.frustumCulled; o.frustumCulled = false; }); gl.render(e.S, e.cam); e.S.traverse(o => { o.frustumCulled = o.fc; }); }); gl.setScissorTest(false);
+  // si el equipo no alcanza, baja la resolución del 3D en vez de perder fluidez
+  let lentos = 0, vistos = 0; const cuida = d => { if (d > .2) return; vistos++; if (d > .021) lentos++; if (vistos < 50) return; if (lentos > 22 && tope > .8) { tope = Math.max(.75, Math.min(tope, dpr) * .82); medir(); } vistos = lentos = 0; };
   const region = (s, esc) => { const top = lim(s.y - scrollY, 0, lz), bot = lim(s.y + s.h - scrollY, 0, lz); if (bot - top < 1) return; gl.setViewport(0, 0, vw, lz); gl.setScissor(0, lz - bot, vw, bot - top); gl.setScissorTest(true); gl.render(esc.S, esc.cam); };
   function cuadro(ms) {
-    if (!vis) return; if (!window.__paso) requestAnimationFrame(cuadro); const t = ms / 1000, dt = Math.min(.05, t - prev || .016); prev = t;
+    if (!vis) return; if (!window.__paso) requestAnimationFrame(cuadro); const t = ms / 1000, dt = Math.min(.05, t - prev || .016); if (prev && !window.__paso) cuida(t - prev); prev = t;
     const real = scrollY; Y = window.__paso || Math.abs(real - Y) > vh * 3 ? real : Y + (real - Y) * (1 - Math.exp(-dt * 9)); if (Math.abs(real - Y) < .1) Y = real; mx += (tx - mx) * .05; my += (ty - my) * .05;
     const o = k => (Y - sec[k].y) / vh, enV = k => sec[k].y < real + lz && sec[k].y + sec[k].h > real;
     // ---- carretera

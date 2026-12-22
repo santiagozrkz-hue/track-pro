@@ -224,6 +224,8 @@ textarea.gdesc:focus{outline:none;border-color:var(--hot)}
 .gap.ahead{color:var(--ok)}.gap.behind{color:var(--red)}
 .cmpLeg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .cmpLeg div{background:var(--bg2);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut);border-left:5px solid}
+.dlS{cursor:pointer;opacity:.72}.dlS.on{opacity:1;box-shadow:inset 0 0 0 1.5px var(--yel)}.dlS select{width:100%;margin-top:6px;min-height:38px;padding:4px 8px;font-size:14px}.dlS .nm{color:var(--ink);font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shBody .cmpLeg>div{min-width:0}.li.dlA{box-shadow:inset 5px 0 0 #3ddc84}.li.dlB{box-shadow:inset 5px 0 0 #ff3b3b}.li.dlA.dlB{box-shadow:inset 5px 0 0 #3ddc84,inset -5px 0 0 #ff3b3b}
 .cmpLeg b{display:block;color:var(--ink);font-family:Inter;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--yel);min-height:36px;padding:0;border:0;background:transparent}
 .scard{background:var(--bg2);border-radius:16px;overflow:hidden}
@@ -802,6 +804,7 @@ button.sos{background:#e8231a;color:#fff;border-color:#e8231a}
     <p class="mut small" style="margin:6px 0 0" id="rkNote">Mejor tiempo de cada piloto. Toca la pasada de un amigo para ver sus métricas.</p>
     <div class="seg" id="rkScope"><button data-s="all" class="on">Todos los pilotos</button><button data-s="friends">Mis amigos</button></div>
     <div class="seg" id="rkSeg"><button data-f="all" class="on">Todos</button><button data-f="kove">Solo Kove 450 RR</button></div>
+    <button type="button" class="sec" id="rkDuel" style="width:100%;margin:4px 0 0">Comparar fantasmas de dos pilotos</button>
     <h3 style="margin:14px 0 0">Top 10 mejores tiempos</h3>
     <div class="podium" id="podium"></div>
     <div class="list" id="rank"></div>
@@ -1343,7 +1346,7 @@ function showRun(r,p,focusVid){
   if(focusVid==='fotos')setTimeout(()=>{const b=$('phBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},700);
   else if(focusVid&&$('vidIn'))setTimeout(()=>{$('vidBox').scrollIntoView({behavior:'smooth',block:'center'});$('vidIn').focus()},250);
   if(tr.length>1){chart($('cSp'),xs,sp,'#ff6b1a','km/h');if(al.length>1)chart($('cAl'),xa,al,'#4fb3e8','m')}
-  if(tr.length>1&&r.id&&me){$('shBody').insertAdjacentHTML('afterbegin','<div class="row" style="gap:8px;margin:8px 0 4px"><button class="grow" id="repB">Ver recorrido en el mapa</button><button class="hot grow" id="cmpB">Comparar (fantasma)</button></div>');$('cmpB').onclick=()=>pickGhost(r);$('repB').onclick=()=>openReplay(r.id)}
+  if(tr.length>1&&r.id&&me){$('shBody').insertAdjacentHTML('afterbegin','<div class="row" style="gap:8px;margin:8px 0 4px"><button class="grow" id="repB">Ver recorrido en el mapa</button><button class="hot grow" id="cmpB">Comparar (fantasma)</button></div>');$('cmpB').onclick=()=>openDuel(r.segment,[{...r,profiles:p||r.profiles}]);$('repB').onclick=()=>openReplay(r.id)}
 }
 $('shX').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').className=''};
@@ -1367,6 +1370,7 @@ let rkFilter='all',rkSeg=ls.get('tp.rkSeg',null);
 function fillRkSel(){if(!rkSeg||!segById(rkSeg))rkSeg=SEGS[0].id;$('rkSegSel').innerHTML=SEGS.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===rkSeg?' selected':'')+'>'+esc(s.name)+'</option>').join('')}
 $('rkSegSel').onchange=e=>{rkSeg=e.target.value;ls.set('tp.rkSeg',rkSeg);renderRanking()};
 $('rkSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkFilter=b.dataset.f;[...$('rkSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderRanking()};
+$('rkDuel').onclick=()=>{if(needAuth('podium'))openDuel(rkSeg)};
 let rkScope='all';
 $('rkScope').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkScope=b.dataset.s;[...$('rkScope').children].forEach(x=>x.classList.toggle('on',x===b));renderRanking()};
 async function renderRanking(){
@@ -2345,6 +2349,7 @@ async function openSegment(id){
     '<div class="met"><div class="tap" data-goto="segRid">Pilotos<b>'+s.riders+' ›</b></div><div class="tap" data-goto="segRid">Pasadas<b>'+s.runs+' ›</b></div><div>Récord<b>'+(s.best_sec?fmt(s.best_sec):'–')+'</b></div></div>'+
     '<div class="small mut">Salida: '+esc(s.start_name)+' · Llegada: '+esc(s.finish_name)+'</div>'+
     '<div class="row" style="margin:12px 0"><button class="grow" data-run-seg2="'+esc(s.id)+'">Correr este tramo</button></div>'+
+    (R.length?'<button type="button" class="sec" data-duel="'+esc(s.id)+'" style="width:100%;margin:0 0 14px">Comparar fantasmas de dos pilotos</button>':'')+
     '<h3 id="segRid" style="margin:8px 0">Pilotos que lo han corrido</h3>'+
     (R.length?'<div class="list">'+R.map(r=>'<div class="li tap'+(r.user_id===me.id?' me':'')+'" data-prof="'+esc(r.user_id)+'"><span class="pos">'+r.pos+'</span>'+av(r.name||r.username,0,r.avatar_url)+'<div class="grow"><div class="nm">'+esc(r.name||r.username)+'</div><div class="sub">'+esc(r.moto||'')+' · '+r.runs+' pasada'+(r.runs===1?'':'s')+'</div></div><div class="t" style="font-family:Inter;font-size:24px">'+fmt(r.best_sec)+'</div></div>').join('')+'</div>'
       :'<div class="empty">Nadie lo ha corrido todavía. ¡Sé el primero!</div>');
@@ -2354,6 +2359,7 @@ function bindSheetNav(){
   $('shBody').onclick=async e=>{
     const rs=e.target.closest('[data-run-seg2]');if(rs){await loadSegs();segPick=rs.dataset.runSeg2;ls.set('tp.segPick',segPick);renderSegChips();$('sheet').className='';location.hash='correr';return}
     const sg=e.target.closest('[data-segd]');if(sg){openSegment(sg.dataset.segd);return}
+    const du=e.target.closest('[data-duel]');if(du){openDuel(du.dataset.duel);return}
     const gt=e.target.closest('[data-goto]');if(gt){const t=$(gt.dataset.goto);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
     const pp=e.target.closest('[data-prep]');if(pp){$('sheet').className='';openReplay(pp.dataset.prep);return}
     const pr=e.target.closest('[data-prun]');if(pr){openRun(pr.dataset.prun);return}
@@ -2638,8 +2644,10 @@ async function openReplay(id){
    '<div id="cmpMap"></div><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Momento del recorrido">'+
    '<div class="row" style="margin-top:6px"><button id="play" class="grow">Reproducir</button><div class="seg" id="spd" style="margin:0;flex:1"><button data-x="1">×1</button><button data-x="10" class="on">×10</button><button data-x="30">×30</button></div></div>'+
    '<div class="met" style="margin-top:14px"><div>Tiempo<b>'+fmt(A.sec)+'</b></div><div>Vel. media<b>'+nf(A.avg_kmh)+' km/h</b></div><div>Moto<b style="font-size:16px">'+esc(A.moto||'–')+'</b></div></div>'+(vidUrl(A.video_url)?'<a class="vid" style="font-size:15px;padding:8px 16px" href="'+esc(A.video_url)+'" target="_blank" rel="noopener noreferrer">'+I('play')+' Ver video de esta bajada</a>':'')+
-   (A.user_id!==me.id?'<button class="hot" id="vsB" style="width:100%;margin-top:12px">Competir contra este fantasma</button><div id="vsMsg"></div>':'');
+   (A.user_id!==me.id?'<button class="hot" id="vsB" style="width:100%;margin-top:12px">Competir contra este fantasma</button><div id="vsMsg"></div>':'')+
+   '<button class="sec" id="dlGo2" style="width:100%;margin-top:10px">Comparar con otro piloto</button>';
   $('sheet').className='on';
+  $('dlGo2').onclick=()=>openDuel(A.segment,[A]);
   if($('vsB'))$('vsB').onclick=async()=>{cancelAnimationFrame(cmpRaf);$('vsB').disabled=true;$('vsB').textContent='Buscando tu mejor pasada…';
     const {data:m}=await sb.from('runs').select('id').eq('user_id',me.id).eq('segment',A.segment).neq('id',A.id).eq('has_track',true).order('sec').limit(1);
     if(m&&m.length){openCompare(m[0].id,A.id);return}
@@ -2664,15 +2672,55 @@ async function openReplay(id){
 
 /* ===== Comparar con fantasma ===== */
 function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-async function pickGhost(base){
-  const {data}=await sb.from('runs').select('id,user_id,sec,moto,created_at,profiles!runs_user_id_fkey(username,name,avatar_url)').eq('segment',base.segment).neq('id',base.id).eq('has_track',true).order('sec').limit(200);
-  const best={},mine=[];(data||[]).forEach(r=>{if(r.user_id===me.id){if(mine.length<5)mine.push(r)}else if(!best[r.user_id])best[r.user_id]=r});
-  const L=Object.values(best).concat(mine);
-  $('shBody').onclick=null;$('shT').textContent='Elige tu rival';
-  $('shBody').innerHTML='<p class="mut small" style="margin:4px 0 12px">Puedes compararte con el mejor tiempo de cada amigo en este tramo o con tus otras pasadas. Para competir contra cualquier otro piloto, abre su pasada desde el Top 10 y toca «Ver recorrido».</p>'+
-   (L.length?'<div class="list">'+L.map(r=>{const n=r.user_id===me.id?'Yo (otra pasada)':(r.profiles?.name||r.profiles?.username||'Piloto');return '<div class="li tap" data-ghost="'+r.id+'">'+av(n,0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+'</div><div class="sub">'+esc(r.moto||'')+' · '+ago(r.created_at)+'</div></div><div class="t" style="font-family:Inter;font-size:24px">'+fmt(r.sec)+'</div></div>'}).join('')+'</div>'
-     :'<div class="empty">No hay otras pasadas con recorrido en este tramo todavía. Agrega amigos o haz otra bajada.</div>');
-  $('shBody').onclick=e=>{const el=e.target.closest('[data-ghost]');if(el)openCompare(base.id,el.dataset.ghost)};
+/* Elegir dos pasadas cualesquiera del mismo tramo (de dos pilotos, o dos del mismo) para verlas una contra otra.
+   Los recorridos salen de public_runs_of, que ya marca has_track=false si el piloto no los comparte contigo: esos pilotos no se listan. */
+let dlTok=0;
+async function openDuel(seg,pre){
+  if(!sb||!me)return;
+  cancelAnimationFrame(cmpRaf);
+  const tok=++dlTok,COL=['verde','rojo'],HEX=['#3ddc84','#ff3b3b'];
+  const pick=[null,null],P=[];let act=0,loading=true,q='';
+  const nmOf=x=>x.id===me.id?'Tú':x.name;
+  const addP=(id,name,url)=>{let x=P.find(z=>z.id===id);if(!x){x={id,name:name||'Piloto',url,runs:[]};P.push(x)}return x};
+  const addRuns=(x,L)=>{L.forEach(r=>{if(!x.runs.some(z=>z.id===r.id))x.runs.push(r)});x.runs.sort((a,b)=>a.sec-b.sec)};
+  (pre||[]).slice(0,2).forEach((r,i)=>{const x=addP(r.user_id,r.profiles?.name||r.profiles?.username,r.profiles?.avatar_url);addRuns(x,[r]);pick[i]={p:x,run:r}});
+  if(pick[0]&&!pick[1])act=1;
+  $('shT').textContent='Comparar fantasmas';
+  $('shBody').innerHTML='<label style="margin:4px 0 10px">Tramo<select id="dlSeg">'+SEGS.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===seg?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>'+
+    '<div class="cmpLeg" id="dlSl"></div><button type="button" class="hot" id="dlGo" style="width:100%">Ver fantasmas en el mapa</button>'+
+    '<h3 style="margin:16px 0 8px" id="dlH"></h3><input id="dlQ" placeholder="Buscar piloto" aria-label="Buscar piloto" autocomplete="off" style="margin-bottom:10px"><div class="list" id="dlL"></div><div class="small mut" id="dlN" style="margin-top:8px"></div>';
+  const slots=()=>{$('dlSl').innerHTML=pick.map((k,i)=>'<div class="dlS'+(act===i?' on':'')+'" data-dls="'+i+'" role="button" tabindex="0" aria-pressed="'+(act===i)+'" style="border-color:'+HEX[i]+'">Fantasma '+COL[i]+
+      (k?'<div class="nm" style="background:none;border:0;padding:0">'+esc(nmOf(k.p))+'</div><b>'+fmt(k.run.sec)+'</b>'+
+        (k.p.runs.length>1?'<select data-dlr="'+i+'" aria-label="Pasada del fantasma '+COL[i]+'">'+k.p.runs.map((r,n)=>'<option value="'+r.id+'"'+(r.id===k.run.id?' selected':'')+'>'+ago(r.created_at)+' · '+fmt(r.sec)+(n?'':' (mejor)')+'</option>').join('')+'</select>':'<span>'+ago(k.run.created_at)+'</span>')
+       :'<div class="nm" style="background:none;border:0;padding:0">Elige un piloto</div>')+'</div>').join('');
+    $('dlGo').disabled=!(pick[0]&&pick[1]);$('dlH').textContent='Elige el fantasma '+COL[act]};
+  const list=()=>{const L=P.filter(x=>x.runs.length&&(!q||(x.name+' '+(x.user||'')).toLowerCase().includes(q))).sort((a,b)=>a.runs[0].sec-b.runs[0].sec);
+    $('dlL').innerHTML=L.length?L.map(x=>'<div class="li tap'+pick.map((k,i)=>k&&k.p===x?(i?' dlB':' dlA'):'').join('')+'" data-dlp="'+esc(x.id)+'">'+av(x.name,0,x.url)+'<div class="grow" style="min-width:0"><div class="nm">'+esc(nmOf(x))+'</div><div class="sub">'+esc(x.runs[0].moto||'')+' · '+x.runs.length+' pasada'+(x.runs.length===1?'':'s')+'</div></div><div class="t">'+fmt(x.runs[0].sec)+'</div></div>').join('')
+      :loading?'':'<div class="empty">'+(q?'Ningún piloto con ese nombre en este tramo.':'Todavía no hay recorridos para comparar en este tramo.')+'</div>';
+    $('dlN').textContent=loading?'Buscando pilotos…':'Solo aparecen los pilotos que comparten su recorrido contigo.'};
+  slots();list();$('sheet').className='on';$('sheet').querySelector('.sh').scrollTop=0;
+  $('dlSeg').onchange=e=>openDuel(e.target.value);
+  $('dlQ').oninput=e=>{q=e.target.value.trim().toLowerCase();list()};
+  $('dlGo').onclick=()=>{if(pick[0]&&pick[1]){dlTok++;openCompare(pick[0].run.id,pick[1].run.id)}};
+  $('shBody').onclick=e=>{
+    if(e.target.closest('select'))return;
+    const sl=e.target.closest('[data-dls]');if(sl){act=+sl.dataset.dls;slots();return}
+    const el=e.target.closest('[data-dlp]');if(!el)return;
+    const x=P.find(z=>z.id===el.dataset.dlp),o=pick[1-act],run=x.runs.find(r=>!o||r.id!==o.run.id);
+    if(!run){toast(nmOf(x)==='Tú'?'Solo tienes una pasada en este tramo':x.name+' solo tiene una pasada en este tramo');return}
+    pick[act]={p:x,run};if(!pick[1-act])act=1-act;slots();list()};
+  $('dlSl').onchange=e=>{const i=e.target.dataset.dlr;if(i==null)return;const k=pick[+i],o=pick[1-i],run=k.p.runs.find(r=>r.id===+e.target.value);
+    if(o&&o.run.id===run.id)toast('Esa pasada ya es el otro fantasma');else k.run=run;slots()};
+  const alive=()=>tok===dlTok&&$('dlL');
+  const {data:rd,error}=await sb.rpc('segment_riders',{seg});if(!alive())return;
+  let bad=!!error;const R=rd||[];
+  for(let i=0;i<R.length;i+=8){
+    await Promise.all(R.slice(i,i+8).map(async r=>{const {data,error:e2}=await sb.rpc('public_runs_of',{uid:r.user_id,lim:100});if(e2){bad=true;return}
+      const L=(data||[]).filter(z=>z.segment===seg&&z.has_track);if(!L.length)return;
+      const x=addP(r.user_id,r.name||r.username,r.avatar_url);x.user=r.username;addRuns(x,L)}));
+    if(!alive())return;list()}
+  loading=false;slots();list();
+  if(bad)$('dlN').textContent='No se pudieron cargar todos los pilotos. Revisa tu conexión y vuelve a abrir esta pantalla.';
 }
 function prep(r){const tr=r.track||[];const cum=[+r.trim_start_m||0];for(let i=1;i<tr.length;i++)cum.push(cum[i-1]+dist({lat:tr[i-1][1],lon:tr[i-1][2]},{lat:tr[i][1],lon:tr[i][2]}));return {r,tr,cum,T:tr.length?tr[tr.length-1][0]:0}}
 function atTime(g,t){const tr=g.tr;if(t<=tr[0][0])return {i:0,f:0};if(t>=g.T)return {i:tr.length-2,f:1};let lo=0,hi=tr.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(tr[m][0]<=t)lo=m;else hi=m}return {i:lo,f:(t-tr[lo][0])/((tr[hi][0]-tr[lo][0])||1)}}
@@ -2685,15 +2733,16 @@ async function openCompare(idA,idB){
   const [A,B]=await Promise.all([getRun(idA),getRun(idB)]);
   if(A&&B&&(A.track_scope==='hidden'||B.track_scope==='hidden')){toast('Ese piloto solo comparte sus recorridos con sus amigos');return}
   if(!A||!B||!(A.track||[]).length||!(B.track||[]).length){toast('No se pudo cargar uno de los recorridos');return}
-  const ga=prep(A),gb=prep(B);const nA=A.user_id===me.id?'Tú':(A.profiles?.name||A.profiles?.username),nB=B.user_id===me.id?'Tú (otra pasada)':(B.profiles?.name||B.profiles?.username);
+  const ga=prep(A),gb=prep(B);const nA=A.user_id===me.id?'Tú':(A.profiles?.name||A.profiles?.username),nB=(B.user_id===me.id?'Tú':(B.profiles?.name||B.profiles?.username))+(A.user_id===B.user_id?' (otra pasada)':'');
   $('shBody').onclick=null;$('shT').textContent='Fantasma · '+((segById(A.segment)||{name:''}).name);
   $('shBody').innerHTML='<div class="cmpLeg"><div style="border-color:#3ddc84">'+esc(nA)+'<b id="cA">0:00.0</b><span id="vA">0 km/h</span></div><div style="border-color:#ff3b3b">'+esc(nB)+'<b id="cB">0:00.0</b><span id="vB">0 km/h</span></div></div>'+
    '<div class="gap" id="gap">0,0 s</div><div class="small mut" style="text-align:center" id="gapT">Diferencia en el mismo punto del tramo</div>'+
    '<div id="cmpMap"></div>'+
    '<input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Momento del recorrido">'+
    '<div class="row" style="margin-top:6px"><button id="play" class="grow">Reproducir</button><div class="seg" id="spd" style="margin:0;flex:1"><button data-x="1">×1</button><button data-x="10" class="on">×10</button><button data-x="30">×30</button></div></div>'+
-   '<div class="met" style="margin-top:14px"><div>Final '+esc(nA)+'<b>'+fmt(A.sec)+'</b></div><div>Final '+esc(nB)+'<b>'+fmt(B.sec)+'</b></div><div>Diferencia<b>'+(A.sec<=B.sec?'−':'+')+nf(Math.abs(A.sec-B.sec),1)+' s</b></div></div>';
-  $('sheet').className='on';
+   '<div class="met" style="margin-top:14px"><div>Final '+esc(nA)+'<b>'+fmt(A.sec)+'</b></div><div>Final '+esc(nB)+'<b>'+fmt(B.sec)+'</b></div><div>Diferencia<b>'+(A.sec<=B.sec?'−':'+')+nf(Math.abs(A.sec-B.sec),1)+' s</b></div></div>'+
+   '<button class="sec" id="dlBack" style="width:100%;margin-top:12px">Cambiar pilotos</button>';
+  $('sheet').className='on';$('dlBack').onclick=()=>openDuel(A.segment,[A,B]);
   try{await loadLeaflet()}catch(e){$('cmpMap').innerHTML='<div class="empty">No se pudo cargar el mapa.</div>';return}
   const map=L.map('cmpMap',{zoomControl:false,attributionControl:true});
   satLayer({maxZoom:18,attribution:TILE_ATTR,className:'satl'}).addTo(map);
@@ -2707,7 +2756,7 @@ async function openCompare(idA,idB){
     $('cA').textContent=fmt(Math.min(t,ga.T));$('cB').textContent=fmt(Math.min(t,gb.T));$('vA').textContent=Math.round(a.v)+' km/h';$('vB').textContent=Math.round(b.v)+' km/h';
     /* diferencia: cuánto tardó el rival en llegar al punto donde voy yo */
     const tb=timeAtDist(gb,a.d),gap=Math.min(t,ga.T)-tb;const g=$('gap');g.textContent=(gap>0?'+':gap<0?'−':'')+nf(Math.abs(gap),1)+' s';g.className='gap '+(gap<-0.05?'ahead':gap>0.05?'behind':'');
-    $('gapT').textContent=gap<-0.05?esc(nA)+' va adelante':gap>0.05?esc(nB)+' va adelante':'Van parejos';
+    $('gapT').textContent=gap<-0.05?(nA==='Tú'?'Vas adelante':nA+' va adelante'):gap>0.05?(nB==='Tú'?'Vas adelante':nB+' va adelante'):'Van parejos';
     $('scrub').value=Math.round(t/TM*1000)};
   const loop=now=>{if(!playing)return;t=Math.min(TM,t+(now-last)/1000*x);last=now;show();if(t>=TM){playing=false;$('play').textContent='Repetir';return}cmpRaf=requestAnimationFrame(loop)};
   $('play').onclick=()=>{if(t>=TM)t=0;playing=!playing;$('play').textContent=playing?'Pausa':'Reproducir';last=performance.now();if(playing)cmpRaf=requestAnimationFrame(loop)};

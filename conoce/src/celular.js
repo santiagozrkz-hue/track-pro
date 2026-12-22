@@ -26,7 +26,7 @@ export default function celular(gl, movil) {
   const cargar = new T.TextureLoader(), tex = {};
   const pide = n => tex[n] || (tex[n] = (() => { const t = cargar.load('img/' + n + '.webp', t => { api.sube && api.sube(t); }); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; })());
   // canvas en vivo
-  const k = movil ? .66 : 1, cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const cx = cv.getContext('2d'), tv = new T.CanvasTexture(cv); tv.colorSpace = T.SRGBColorSpace; tv.generateMipmaps = false; tv.minFilter = T.LinearFilter; hor.material.map = tv; let firma = '';
+  const k = movil ? .66 : .85, cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const cx = cv.getContext('2d'), tv = new T.CanvasTexture(cv); tv.colorSpace = T.SRGBColorSpace; tv.generateMipmaps = false; tv.minFilter = T.LinearFilter; hor.material.map = tv; let firma = '', pint = 0;
   // capas separables de la telemetría
   const orden = ['pie', 'mapa', 'marcha', 'inclinacion', 'rpm', 'centro'], capas = {}, est = { kmh: 83, t: 252.7, rpm: 7840, gear: 4, lean: 41, prog: .42, dlt: -3.2, max: 131 };
   const armarCapas = () => orden.forEach((n, i) => { const [x, y, w, h] = CAPAS[n], t = new T.CanvasTexture(capa(n, est, k)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(h / H * 2 * A, w / W * 2 * B), new T.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }));
@@ -37,7 +37,8 @@ export default function celular(gl, movil) {
   let L1, L2;
   const api = { S, cam, sucio: true, letras: () => { L1 = letra('TRACK', '#f4f1ee'); L2 = letra('PRO', '#ff6b1a'); armarCapas(); }, pide,
     alto: () => 2 * cam.position.z * Math.tan(cam.fov * Math.PI / 360),
-    vivo(s) { const f = [s.kmh | 0, (s.t * 10) | 0, s.lean | 0, (s.prog * 400) | 0, s.luces | 0, !!s.verde, !!s.fin, s.gear, s.dlt == null ? '' : s.dlt.toFixed(1)].join(); if (f === firma) return; firma = f; tablero(cx, s, k); tv.needsUpdate = true; api.sucio = true; }, est,
+    vivo(s) { const f = [s.kmh | 0, (s.t * 10) | 0, s.lean | 0, (s.prog * 400) | 0, s.luces | 0, !!s.verde, !!s.fin, s.gear, s.dlt == null ? '' : s.dlt.toFixed(1)].join(); if (f === firma) return; const ya = performance.now(); if (ya - pint < 30 && !window.__paso) return; pint = ya; firma = f; // el tablero se redibuja a 30 por segundo; el 3D va a la velocidad de la pantalla
+      tablero(cx, s, k); tv.needsUpdate = true; api.sucio = true; }, est,
     pose(p, vw, vh) { const u = api.alto(), a = vw / vh; cam.aspect = a; cam.updateProjectionMatrix();
       fuera.visible = Math.abs(p.y) < 1.7; fuera.position.set(p.x * u * a / 2, p.y * u / 2, 0); fuera.scale.setScalar(p.l / vh * u); fuera.rotation.set(p.rx, p.ry, 0); g.rotation.z = p.rz;
       const hh = Math.max(0, Math.min(1, (p.h - .4) / .2)); hor.material.opacity = hh; hor.visible = hh > .01; ver.visible = hh < .99; brillo.material.uniforms.uB.value = .35 + p.ry * .5 + p.rx * .3;

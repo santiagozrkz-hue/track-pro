@@ -54,7 +54,7 @@ function iniciar() {
   M.mover({ v: 1, traza: 1, a: .5, b: .45, giro: 0, cerca: 0, t: 0, asp: 1 }); R.mover(20, 0, 0, 0, 0, 1); C.vivo(C.est); C.pose({ ...claves[0][1], h: .5, e: .5, foco: {}, img: 'feed' }, vw, vh);
   gl.setScissorTest(true); gl.setScissor(0, 0, 2, 2); [R, M, C].forEach(e => { e.S.traverse(o => { o.fc = o.frustumCulled; o.frustumCulled = false; }); gl.render(e.S, e.cam); e.S.traverse(o => { o.frustumCulled = o.fc; }); }); gl.setScissorTest(false);
   // si el equipo no alcanza, baja la resolución del 3D en vez de perder fluidez
-  let lentos = 0, vistos = 0; const cuida = d => { if (d > .2) return; vistos++; if (d > .021) lentos++; if (vistos < 50) return; if (lentos > 22 && tope > .8) { tope = Math.max(.75, Math.min(tope, dpr) * .82); medir(); } vistos = lentos = 0; };
+  let lentos = 0, vistos = 0; const cuida = d => { if (d > .2) return; vistos++; if (d > .021) lentos++; if (vistos < 50) return; if (lentos > 22 && tope > .86) { tope = Math.max(.85, Math.min(tope, dpr) * .82); medir(); } vistos = lentos = 0; };
   const region = (s, esc) => { const top = lim(s.y - scrollY, 0, lz), bot = lim(s.y + s.h - scrollY, 0, lz); if (bot - top < 1) return; gl.setViewport(0, 0, vw, lz); gl.setScissor(0, lz - bot, vw, bot - top); gl.setScissorTest(true); gl.render(esc.S, esc.cam); };
   function cuadro(ms) {
     if (!vis) return; if (!window.__paso) requestAnimationFrame(cuadro); const t = ms / 1000, dt = Math.min(.05, t - prev || .016); if (prev && !window.__paso) cuida(t - prev); prev = t;

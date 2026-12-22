@@ -122,6 +122,8 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .nfC{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:var(--bg3);color:var(--mut);font-size:12px;font-weight:700;vertical-align:1px}.nfC[hidden]{display:none}.nfC.hot{background:var(--yel,#ff6b1a);color:#000}
 .li.nf{align-items:flex-start;transition:opacity .2s,transform .2s}.li.nf.out{opacity:0;transform:translateX(40px)}.li.nf .nm,.li.nf .sub{font-weight:400;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}#nfAll{min-height:36px;padding:6px 14px;font-size:14px;display:inline-flex;align-items:center;gap:6px}.li.nf .nm b{font-weight:700}
 .nfI{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bg3);color:var(--yel,#ff6b1a)}
+.amH{display:flex;align-items:center;justify-content:space-between;gap:12px}.bellB{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center}.bellB .ic{width:22px;height:22px}.bellB b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;line-height:20px;padding:0 5px;border-radius:10px;background:var(--bg3);color:var(--ink);font-size:11px;font-weight:700;text-align:center;border:2px solid var(--bg)}.bellB b.hot{background:var(--yel);color:#111}.bellB b[hidden]{display:none}
+.actH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px}.actH h3{margin:0}#actAll{min-height:32px;padding:4px 12px;font-size:13px;white-space:nowrap;flex:none}
 .nfX{flex:none;background:transparent;color:var(--mut);min-height:36px;width:36px;padding:0;display:grid;place-items:center}.nfX:hover{color:var(--ink)}
 .seg{display:flex;background:var(--bg2);border-radius:12px;padding:4px;gap:4px;margin:10px 0}
 .seg button{flex:1;background:transparent;color:var(--mut);min-height:40px}
@@ -570,6 +572,96 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 #tCfg .ft{display:flex;gap:8px;margin-top:12px}#tCfg .ft button{flex:1;min-height:42px}
 #tCfg .ft .ghost{background:#141414;color:var(--ink);border:1px solid var(--line)}
 @media (orientation:portrait){#tele .tbig{grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr)}#tCfg .rw{grid-template-columns:1fr}}
+/* Aviso de cámara de fotomulta: tarjeta fija arriba, se ve también sobre la vista horizontal */
+#camAl{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);width:min(520px,94vw);z-index:95;border-radius:16px;overflow:hidden;background:#e8231a;color:#fff;box-shadow:0 18px 50px #000c;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+#camAl.on{transform:translate(-50%,0)}
+#camAl.inst{background:#1a1a1a;color:#ffd21a}
+#camAl .cz{height:10px;background:repeating-linear-gradient(-45deg,#0b0b0b 0 10px,#fff 10px 20px)}
+#camAl.inst .cz{background:repeating-linear-gradient(-45deg,#0b0b0b 0 10px,#ffd21a 10px 20px)}
+#camAl .cb{display:flex;align-items:center;gap:14px;padding:10px 14px 10px}
+#camAl .ci{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;border:4px solid #0b0b0b}
+#camAl.inst .ci{background:#ffd21a}
+#camAl .ci svg{width:34px;height:34px}
+#camAl .ct{flex:1;min-width:0}
+#camAl .ch{font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:26px;line-height:.9;text-transform:uppercase;letter-spacing:.01em;transform:skewX(-9deg);transform-origin:left}
+#camAl .ca{font-size:12.5px;font-weight:600;line-height:1.25;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.92}
+#camAl .cd{flex:none;font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:58px;line-height:.85;transform:skewX(-9deg);font-variant-numeric:tabular-nums;white-space:nowrap}
+#camAl .cd span{font-size:20px;margin-left:2px}
+#camAl .cf{display:flex;justify-content:space-between;gap:10px;background:#0b0b0b;color:#fff;padding:6px 14px;font-family:Michroma,Inter,sans-serif;font-size:8.5px;letter-spacing:.18em;text-transform:uppercase}
+#camAl.inst .cf{color:#ffd21a}
+#camAl.close .ci{animation:camP .45s ease-in-out infinite alternate}
+@keyframes camP{to{transform:scale(1.1)}}
+/* Horizontal (celular en la moto): abajo y compacta, así no tapa la velocidad */
+@media (orientation:landscape) and (max-height:560px){#camAl{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translate(-50%,150%);width:min(560px,62vw)}
+  #camAl.on{transform:translate(-50%,0)}#camAl .cz{height:7px}#camAl .cb{padding:7px 12px;gap:10px}#camAl .ci{width:42px;height:42px;border-width:3px}#camAl .ci svg{width:24px;height:24px}
+  #camAl .ch{font-size:22px}#camAl .ca{-webkit-line-clamp:1;font-size:11.5px;margin-top:3px}#camAl .cd{font-size:44px}#camAl .cf{padding:4px 12px}}
+.camInfo{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin:8px 0 0}
+.camInfo svg{flex:none;width:16px;height:16px}
+.camInfo b{color:var(--ink)}
+.camMk{width:22px;height:22px;border-radius:50%;background:#e8231a;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 2px 8px #000a}
+.camMk.inst{background:#1a1a1a;border-color:#ffd21a}
+.camMk svg{width:13px;height:13px}
+
+/* ===== Navegar + rodada en grupo ===== */
+body.nav nav.tabs{display:none}
+body.nav #camAl{top:calc(env(safe-area-inset-top,0px) + 150px)}
+body.nav #camAl:not(.on){visibility:hidden}
+body.nav #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#v-navegar.on{position:fixed;inset:0;z-index:30;background:#0b0b0b;overflow:hidden}
+#nvMap{position:absolute;inset:0;background:#111}
+#v-navegar .leaflet-bottom{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+.nvStreet{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.92) saturate(.6)}
+#nvTop{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:500}
+#nvTop:empty{display:none}
+.nvSrch{background:#0b0b0bf0;border:1px solid var(--line);border-radius:16px;padding:10px;max-height:72vh;overflow:auto;box-shadow:0 14px 40px #000b}
+.nvSrch input{font-size:17px}
+#nvGuide{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:500;display:none;grid-template-columns:auto 1fr;background:var(--hot);color:#0b0b0b;border-radius:16px;overflow:hidden;box-shadow:0 18px 44px #000b}
+#nvGuide::before{content:'';grid-column:1/-1;height:9px;background:repeating-linear-gradient(-45deg,#0b0b0b 0 10px,transparent 10px 20px)}
+#nvGuide.on{display:grid}
+#nvGuide.now{background:#c6ff3d}
+#nvGuide.arr{background:var(--ok)}
+.nvA{display:grid;place-items:center;padding:8px 6px 10px 14px}.nvA svg{width:66px;height:66px}
+.nvT{padding:6px 14px 12px 6px;min-width:0}
+.nvT b{display:block;font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:56px;line-height:.9;transform:skewX(-9deg);transform-origin:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nvT span{display:block;font-weight:700;font-size:16.5px;line-height:1.2;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nvN{grid-column:1/-1;background:#0b0b0b;color:#fff;font-size:13.5px;font-weight:600;padding:7px 14px}
+#nvLtC{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 168px);z-index:500;display:none;align-items:center;gap:10px;background:#0b0b0bf0;border:2px solid var(--line);border-radius:14px;padding:8px 14px 8px 10px;box-shadow:0 10px 30px #000a}
+#nvLtC.on{display:flex}#nvLtC.close{border-color:#ffd21a}
+#nvLtC b{font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:30px;line-height:1;transform:skewX(-9deg)}
+#nvLtC span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.nvLt{width:12px;height:24px;background:#111;border:1.5px solid #fff;border-radius:4px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;box-shadow:0 1px 4px #000c}
+.nvLt i{width:5px;height:5px;border-radius:50%;background:#ff3b30}.nvLt i:nth-child(2){background:#ffd21a}.nvLt i:nth-child(3){background:#3ddc84}
+.nvLt.big{width:22px;height:46px;border-radius:7px;border-width:2px}.nvLt.big i{width:10px;height:10px}
+#nvBot{position:absolute;left:0;right:0;bottom:0;z-index:500;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#0b0b0bf2;border-top:1px solid var(--line)}
+.nvSpd{width:70px;text-align:center;flex:none}.nvSpd b{display:block;font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:42px;line-height:.9;font-variant-numeric:tabular-nums}.nvSpd span{font-size:11px;color:var(--mut)}
+.nvEta{flex:1;min-width:0}.nvEta b{display:block;font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:28px;line-height:1;color:var(--hot)}.nvEta span{display:block;font-size:12.5px;line-height:1.25;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nvB{flex:none;width:48px;height:48px;min-height:48px;padding:0;border-radius:14px;background:#1f1f1f;color:#fff;border:1px solid var(--line);display:grid;place-items:center;position:relative;font-weight:700}
+.nvB .ic{width:23px;height:23px;margin:0}
+.nvB.on{background:var(--hot);color:#0b0b0b;border-color:var(--hot)}
+.nvB i{position:absolute;top:-6px;right:-6px;background:#fff;color:#0b0b0b;font-style:normal;font-size:11px;font-weight:800;border-radius:99px;min-width:19px;height:19px;display:grid;place-items:center}
+.nvB.end{background:#2a0e0e;color:#ff6b6b;border-color:#ff6b6b55}.nvB.sure{width:auto;padding:0 12px;font-size:13px}
+.nvSide{position:absolute;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:500;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.nvB.sm{width:auto;height:38px;min-height:38px;padding:0 12px;font-size:13px;background:#0b0b0bdd}
+.nvMe{width:40px;height:40px;transition:transform .4s}.nvMe svg{width:40px;height:40px;filter:drop-shadow(0 2px 5px #000c)}
+.nvDest{width:30px;height:30px;border-radius:50%;background:#0b0b0b;border:3px solid #fff;color:#fff;display:grid;place-items:center}.nvDest .ic{width:15px;height:15px;margin:0}
+.rdMk{width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid #fff;display:grid;place-items:center;position:relative;box-shadow:0 2px 10px #000c}
+.rdMk span{font-weight:800;color:#0b0b0b;font-size:15px}
+.rdMk b{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:#0b0b0be6;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.rdMk.old{filter:grayscale(1);opacity:.55}
+#rdAl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:600;display:none;background:#0b0b0bf2;color:#fff;border-left:6px solid var(--hot);padding:11px 16px;border-radius:10px;font-weight:700;width:max-content;max-width:88vw;box-shadow:0 10px 30px #000b}
+#rdAl.on{display:block}#rdAl.ok{border-color:var(--ok)}#rdAl.warn{border-color:#ffd21a}
+#rdSh{position:absolute;left:0;right:0;bottom:0;z-index:700;display:none;background:#121212;border-top:1px solid var(--line);border-radius:20px 20px 0 0;max-height:78vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 50px #000c}
+#rdSh.on{display:block}
+.rdCode{font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;letter-spacing:.14em;color:var(--hot);font-size:28px;margin-left:6px}
+.rdDot{width:38px;height:38px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:800;color:#0b0b0b;flex:none;border:2px solid #fff}
+.rdV{font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:26px;white-space:nowrap}.rdV small{font-size:11px;color:var(--mut);font-family:Inter,sans-serif;font-weight:500}
+button.sos{background:#e8231a;color:#fff;border-color:#e8231a}
+#rdSos{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:800;display:none;background:#e8231a;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px #000d}
+#rdSos::before{content:'';display:block;height:9px;margin:-14px -16px 10px;border-radius:16px 16px 0 0;background:repeating-linear-gradient(-45deg,#0b0b0b 0 10px,#fff 10px 20px)}
+#rdSos.on{display:block}#rdSos b{display:block;font-family:'Saira Condensed',Inter,sans-serif;font-weight:800;font-size:32px;line-height:.95;text-transform:uppercase;transform:skewX(-9deg);transform-origin:left}
+#rdSos span{display:block;font-weight:600;margin-top:4px}#rdSos button{background:#fff;color:#0b0b0b;border:0;flex:1}#rdSos button.ghost{background:#0004;color:#fff}#rdSos.mine button{margin-top:10px;width:100%}
+.nvOffer{width:100%;margin-top:10px;display:flex;gap:12px;align-items:center;text-align:left;background:var(--hot);color:#0b0b0b;border:0;border-radius:12px;padding:12px 14px;font-size:15px}.nvOffer span{display:flex;flex-direction:column}.nvOffer small{font-weight:500;font-size:13px}.nvOffer .ic{width:26px;height:26px;flex:none}
+.recgo.nav{background:#161616;color:var(--ink);border:1px solid var(--line);margin-top:8px}.recgo.nav .ic{width:22px;height:22px;color:var(--hot)}
 </style>
 </head>
 <body>
@@ -611,6 +703,7 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 </script>
 
 <div class="netb" id="netb"></div>
+<div id="camAl" role="alert" aria-live="assertive"><div class="cz"></div><div class="cb"><div class="ci" id="camIc"></div><div class="ct"><div class="ch" id="camH">Fotomulta</div><div class="ca" id="camA"></div></div><div class="cd" id="camD"></div></div><div class="cf"><span id="camE"></span><span id="camS">ANSV</span></div></div>
 <!-- INICIO -->
 <section class="view" id="v-inicio">
   <div class="pad wrap">
@@ -637,11 +730,13 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
     <div class="state" id="state">Pulsa «Activar GPS» antes de llegar al Alto del Vino y deja la pantalla encendida.</div>
     <div class="bar"><i id="prog"></i></div>
     <div class="row small mut"><span class="grow" id="segA">Salida</span><span id="segB">Llegada</span></div>
+    <div class="camInfo" id="camInfo"></div>
     <div class="stats"><div>Velocidad<b id="v">–</b>km/h</div><div>A la salida<b id="dS">–</b></div><div>A la llegada<b id="dF">–</b></div><div>Elevación<b id="alt">–</b>m</div><div>Muestreo<b id="hz">–</b>Hz</div><div>Precisión<b id="acc">–</b>m</div></div>
     <div class="awake" id="awake" hidden></div>
     <div class="warn" id="warn"></div>
     <div class="row" style="margin:12px 0 18px"><button class="grow" id="on">Activar GPS</button><button class="ghost" id="off" disabled>Detener</button></div>
     <button type="button" class="telebtn" id="teleBtn"><span id="teleIc"></span>Vista horizontal · telemetría en vivo</button>
+    <label class="eco" id="camBox"><input type="checkbox" id="camChk"><div><b>Avisos de cámaras de fotomulta</b><small>Con el GPS activo te avisa cuando vas hacia una cámara autorizada por la ANSV (desde 800 m) y la marca en el mapa. El celular vibra a 500 m y a 150 m.</small></div></label>
     <label class="eco" id="ecoBox"><input type="checkbox" id="ecoChk"><div><b>Activar ultra ahorro de batería</b><small>Para que el celular no se caliente ni gaste tanta batería en la rodada.</small></div></label>
     <label class="eco" id="leanBox"><input type="checkbox" id="leanChk"><div><b>Ángulo de inclinación · moto</b><small>Muestra en la vista horizontal cuánto inclinas la moto en cada curva y tu máxima a cada lado, con el acelerómetro y el giroscopio del celular. <b style="display:inline;color:var(--ink)">El celular debe ir fijo en una base en la moto</b>: en la mano, el bolsillo o el tanque suelto dará lecturas erróneas. Antes de arrancar hay que calibrar en ceros con la moto derecha y quieta.</small></div></label>
     <div class="card" id="obdCard" style="margin:-6px 0 18px"><div class="row"><div class="grow" style="flex:1"><b>Telemetría del vehículo · OBD2 Bluetooth</b><div class="small mut">Conecta un adaptador OBD2 Bluetooth BLE al conector de diagnóstico y verás RPM, marcha y velocidad real en la vista horizontal.</div><div class="small mut" id="obdSt" style="margin-top:6px"></div></div><button type="button" class="ghost" id="obdBtn">Conectar adaptador</button></div><div id="obdLive"></div></div>
@@ -670,11 +765,24 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
   <div class="pad wrap">
     <div class="row"><h2 class="grow">Grabar</h2><button id="newSeg">Crear tramo</button></div>
     <button class="recgo hot" id="recAuto"><i></i>Grabar ya · detecta el tramo solo</button>
+    <button class="recgo nav" id="navGo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l7.5 18.5-7.5-4.2-7.5 4.2z"/></svg>Navegar · rodada en grupo</button>
     <p class="mut small" style="margin:6px 0 0">O elige uno de los tramos publicados por los pilotos. Entre más gente los corre, más suben.</p>
     <div class="seg" id="feedSort"><button data-o="hot" class="on">En tendencia</button><button data-o="new">Nuevos</button><button data-o="city">Por ciudad</button><button data-o="mine">Míos</button></div>
     <div class="quick" id="cityChips" role="group" aria-label="Ciudad" style="display:none;margin-top:10px"></div>
     <div class="list" id="segFeed"></div>
   </div>
+</section>
+
+<section class="view" id="v-navegar">
+  <div id="nvMap"></div>
+  <div id="nvTop"></div>
+  <div id="nvGuide"></div>
+  <div id="nvLtC"></div>
+  <div class="nvSide"><button type="button" class="nvB sm" id="nvLay">Satélite</button><button type="button" class="nvB" id="nvAim" hidden aria-label="Centrar en mí"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+  <div id="nvBot"></div>
+  <div id="rdAl" role="status" aria-live="polite"></div>
+  <div id="rdSh" role="dialog" aria-label="Rodada en grupo"></div>
+  <div id="rdSos" role="alert"></div>
 </section>
 
 <!-- RANKING -->
@@ -696,8 +804,8 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 <!-- AMIGOS -->
 <section class="view" id="v-amigos">
   <div class="pad wrap">
-    <h2>Amigos</h2>
-    <div id="actWrap" hidden><h3 style="margin:14px 0 8px">Actividad en tus pasadas</h3><div class="list" id="act"></div></div>
+    <div class="amH"><h2>Amigos</h2><button type="button" class="bellB" id="bellB" aria-label="Ver notificaciones"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg><b id="bellN" hidden></b></button></div>
+    <div id="actWrap" hidden><div class="actH"><h3>Actividad en tus pasadas</h3><button type="button" class="ghost" id="actAll">Borrar todas</button></div><div class="list" id="act"></div></div>
     <form class="row" id="findForm" style="margin:12px 0">
       <input class="grow" id="findQ" placeholder="Buscar por usuario, ej. camilo" aria-label="Buscar piloto" autocomplete="off" style="width:auto">
       <button type="submit">Buscar</button>
@@ -777,6 +885,7 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><div class="row"><h2 class="grow" id="shT">Pasada</h2><button class="sec" id="shX" aria-label="Cerrar">✕</button></div><div id="shBody"></div></div></div>
 
 <script src="motos.js"></script>
+<script src="camaras.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -852,7 +961,7 @@ async function loadSegs(){if(!sb||!navigator.onLine)return;const {data}=await sb
 const shownSeg=()=>active||segById(segPick)||SEGS[0];
 function renderSegChips(){
   $('segChips').innerHTML='<button type="button" data-seg="auto" class="'+(segPick==='auto'?'on':'')+'">Automático</button>'+SEGS.map(s=>'<button type="button" data-seg="'+esc(s.id)+'" class="'+(segPick===s.id?'on':'')+'">'+esc(s.name)+'</button>').join('');
-  const s=shownSeg();$('segName').textContent=s.name;$('segSub').textContent=(s.region||'')+(segPick==='auto'&&!active?' · detecta cualquier segmento':'');$('segA').textContent=s.start_name;$('segB').textContent=s.finish_name;drawRoute();
+  const s=shownSeg();$('segName').textContent=s.name;$('segSub').textContent=(s.region||'')+(segPick==='auto'&&!active?' · detecta cualquier segmento':'');$('segA').textContent=s.start_name;$('segB').textContent=s.finish_name;drawRoute();camInfo();
 }
 $('segChips').onclick=e=>{const b=e.target.closest('button');if(!b||phase==='run')return;segPick=b.dataset.seg;ls.set('tp.segPick',segPick);renderSegChips()};
 
@@ -949,6 +1058,7 @@ function gpsStart(){
     if(err){warn(err.code==='NOT_AUTHORIZED'?'Track Pro no tiene permiso de ubicación. Ve a Ajustes › Aplicaciones › Track Pro › Permisos › Ubicación y elige «Permitir solo con la app en uso» con ubicación precisa.':'No se pudo leer el GPS: '+(err.message||err.code||''));return}
     if(l)onFix({coords:{latitude:l.latitude,longitude:l.longitude,accuracy:l.accuracy,altitude:l.altitude,speed:l.speed},timestamp:l.time||Date.now()})})}
 function gpsStop(){
+  camHide();camPrevFix=null;camHdg=null;
   if(NATIVE){if(watch!==null)Capacitor.nativePromise('BackgroundGeolocation','stop',{}).catch(()=>{})}
   else if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=null}
@@ -992,6 +1102,7 @@ function onFix(p){
   if(c.accuracy>(phase==='run'?120:MAX_ACC)){warn('Señal GPS débil (±'+Math.round(c.accuracy)+' m). Esperando mejor señal…');return}
   warn('');const fix={lat:c.latitude,lon:c.longitude,t};
   const sp=c.speed!=null&&c.speed>=0?c.speed*3.6:(prev?dist(prev,fix)/Math.max(.1,t-prev.t)*3.6:0);$('v').textContent=Math.round(sp);
+  camCheck(fix,c.heading,sp);
   const s=shownSeg(),dS=dist(fix,A(s)),dF=dist(fix,B(s));$('dS').textContent=mOrKm(dS);$('dF').textContent=mOrKm(dF);
   if(phase==='armed')approach(fix,c.accuracy,c.heading,sp);else $('appr').hidden=true;
   if(phase==='armed'){
@@ -1022,6 +1133,62 @@ document.addEventListener('pointerdown',()=>{if(phase==='run')showTenths()},{pas
 function tick(){cancelAnimationFrame(raf);clearTimeout(ecoT);const f=()=>{if(phase!=='run')return;const e=Date.now()/1000-tStart,ten=e<5||Date.now()<tenthsUntil;$('clock').textContent=clockTxt(e);teleClock();
   if(!ten)ecoT=setTimeout(f,1000-((e*1000)%1000)+5);else if(ECO)ecoT=setTimeout(f,100);else raf=requestAnimationFrame(f)};f()}
 
+/* ===== Cámaras de fotomulta (listado oficial de la ANSV en camaras.js) =====
+   Con el GPS activo avisa si vas HACIA una cámara a menos de 800 m (está adelante según tu rumbo), vibra a 500 m y a 150 m
+   y la quita cuando ya la pasaste. También se marcan en el mapa de la vista horizontal y en las rutas guardadas. */
+const CAM_SVG=c=>'<svg viewBox="0 0 24 24" fill="'+c+'" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h3l1.4-2h6.2L16.5 6h3A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zM12 17a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0-2.2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6z"/></svg>';
+const CAMS=((window.TP_CAMS||{}).lista||[]).map((c,i)=>({i,lat:c[0],lon:c[1],dir:c[2]||'',mun:c[3]||'',dep:c[4]||'',est:c[5]||'op',vmax:c[6]||null}));
+const camOn=()=>ls.get('tp.cams',1)!==0;
+let camSt={id:null,min:1e9,buzz:0},camHdg=null,camPrevFix=null;const camDone={};
+/* Cámaras a menos de r metros de una línea (ruta del tramo o ruta guardada); filtro rápido por caja primero */
+function camsAlong(P,r){if(!P||!P.length||!CAMS.length)return [];
+  let a0=1e9,a1=-1e9,o0=1e9,o1=-1e9;for(const p of P){a0=Math.min(a0,p[0]);a1=Math.max(a1,p[0]);o0=Math.min(o0,p[1]);o1=Math.max(o1,p[1])}
+  const m=r/110000+.002,out=[];
+  for(const c of CAMS){if(c.lat<a0-m||c.lat>a1+m||c.lon<o0-m||c.lon>o1+m)continue;
+    let best=1e9;for(let i=0;i<P.length;i++){const q=P[i],b=P[Math.min(P.length-1,i+1)];
+      const d=P.length>1?segClosest({lat:q[0],lon:q[1],t:0},{lat:b[0],lon:b[1],t:0},c).d:dist({lat:q[0],lon:q[1]},c);if(d<best)best=d;if(best<r)break}
+    if(best<r)out.push(c)}
+  return out}
+const camSegMem={};
+function camsOfSeg(sg){if(!sg)return [];const ref=getRef(sg.id),k=sg.id+':'+(ref&&ref.pts?ref.pts.length:0);
+  if(!(k in camSegMem))camSegMem[k]=camsAlong(ref&&ref.pts?ref.pts.map(p=>[p[0],p[1]]):[[sg.start_lat,sg.start_lon],[sg.finish_lat,sg.finish_lon]],ref&&ref.pts?120:600);
+  return camSegMem[k]}
+function camInfo(){const el=$('camInfo');if(!el)return;const sg=shownSeg();if(!sg||!camOn()){el.innerHTML='';return}
+  const L=camsOfSeg(sg),op=L.filter(c=>c.est==='op').length;
+  el.innerHTML=CAM_SVG(L.length?'#e8231a':'#6b6b6b')+(L.length?'<span><b>'+L.length+' cámara'+(L.length===1?'':'s')+' de fotomulta</b> en este tramo'+(op<L.length?' ('+op+' operando)':'')+'</span>':'<span>Sin cámaras de fotomulta registradas en este tramo</span>')}
+const camMun=m=>/^BOGOTA/i.test(m)?'Bogotá':m.toLowerCase().replace(/(^|[\s-])(\S)/g,(x,a,b)=>a+b.toUpperCase());
+function camHide(){const el=$('camAl');if(el)el.classList.remove('on','close');camSt={id:null,min:1e9,buzz:0}}
+function camCheck(fix,hdg,sp,list){
+  if(!camOn()||!CAMS.length){camHide();return}
+  /* rumbo: el del GPS si viene, si no el de las últimas lecturas separadas al menos 12 m */
+  if(hdg!=null&&!isNaN(hdg)&&sp>5)camHdg=hdg;else if(camPrevFix&&dist(camPrevFix,fix)>=12){camHdg=brg(camPrevFix,fix);camPrevFix=fix}
+  if(!camPrevFix)camPrevFix=fix;
+  const now=fix.t;let best=null;
+  for(const c of list||CAMS){if(Math.abs(c.lat-fix.lat)>.009||Math.abs(c.lon-fix.lon)>.009)continue;
+    if(camDone[c.i]&&now-camDone[c.i]<120)continue;
+    const d=dist(fix,c);if(d>800)continue;
+    const ahead=camHdg==null||sp<5?d<150:Math.abs(((brg(fix,c)-camHdg+540)%360)-180)<60||d<45;
+    if(ahead&&(!best||d<best.d))best={c,d}}
+  if(camSt.id!=null&&(!best||best.c.i!==camSt.id)){
+    const c=CAMS[camSt.id],d=dist(fix,c);
+    if(camSt.min<120&&d>camSt.min+25){camDone[camSt.id]=now;camHide()}         // ya la pasaste
+    else if(d<=800&&d<camSt.min+60)best={c,d};                                   // sigue adelante aunque el rumbo baile
+    else camHide()}
+  if(!best){camHide();return}
+  const c=best.c,d=best.d;
+  if(camSt.id!==c.i)camSt={id:c.i,min:d,buzz:0};
+  camSt.min=Math.min(camSt.min,d);
+  if(camSt.min<120&&d>camSt.min+25){camDone[c.i]=now;camHide();return}
+  const el=$('camAl');el.classList.toggle('inst',c.est!=='op');el.classList.toggle('close',d<150);
+  $('camIc').innerHTML=CAM_SVG('#0b0b0b');
+  $('camH').textContent=c.est==='op'?'Fotomulta':'Cámara por instalar';
+  $('camA').textContent=c.dir+(c.mun?' · '+camMun(c.mun):'');
+  $('camD').innerHTML=d<1000?Math.round(d/10)*10+'<span>m</span>':nf(d/1000,1)+'<span>km</span>';
+  $('camE').textContent=c.est==='op'?'Operando':'Autorizada · por instalar';
+  $('camS').textContent=(c.vmax?'Límite '+c.vmax+' km/h · ':'')+'Fuente ANSV';
+  el.classList.add('on');
+  const lv=d<150?2:d<500?1:0;if(lv>camSt.buzz){camSt.buzz=lv;try{navigator.vibrate&&navigator.vibrate(lv===2?[250,120,250]:[180])}catch(e){}}
+}
 /* Aviso de llegada a la salida (estilo Bandera): naranja lejos, ámbar/lima al acercarse, verde en el punto ideal, rojo si se pasó.
    La flecha apunta hacia la salida respecto al rumbo de marcha (rumbo del GPS o de las últimas lecturas); quieto, muestra el punto cardinal. */
 let apState='',apInfo=null,apPrev=null,apHdg=null;
@@ -2228,13 +2395,18 @@ async function loadSocial(r){const box=$('socBox');if(!box||!r.id||!me||me.offli
   $('cms').onclick=async e=>{const d=e.target.closest('[data-delc]');if(!d)return;await sb.from('run_comments').delete().eq('id',d.dataset.delc);loadSocial(r)};
 }
 let actCache=[];
-async function checkActivity(){if(!sb||!me||me.offline)return;const {data}=await sb.rpc('my_activity');actCache=data||[];
+const actKey=x=>(x.kind==='like'?'l:':'c:')+x.run_id+':'+x.user_id+':'+x.created_at;
+async function checkActivity(){if(!sb||!me||me.offline)return;const {data}=await sb.rpc('my_activity');const g=await nfLoadGone();actCache=(data||[]).filter(x=>!g.has(actKey(x)));
   const seen=ls.get('tp.actSeen','');const nw=actCache.length&&actCache[0].created_at>seen;
   await loadSugs(true);paintSugs();const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.toggle('new',(!!nw||sugNew())&&location.hash!=='#amigos');return actCache}
-async function renderActivity(){const a=await checkActivity()||[];$('actWrap').hidden=!a.length;
-  $('act').innerHTML=a.slice(0,15).map(x=>{const n=x.name||x.username||'Piloto';return '<div class="li tap" data-run="'+x.run_id+'">'+av(n,0,x.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+(x.kind==='like'?' le dio like a tu ':' comentó tu ')+fmt(x.run_sec)+'</div><div class="sub">'+(x.body?'“'+esc(x.body)+'” · ':'')+ago(x.created_at)+'</div></div></div>'}).join('');
+async function renderActivity(){await nfBuild();const a=actCache;$('actWrap').hidden=!a.length;
+  $('act').innerHTML=a.slice(0,15).map(x=>{const n=x.name||x.username||'Piloto';return '<div class="li tap nf" data-run="'+x.run_id+'">'+av(n,0,x.avatar_url)+'<div class="grow"><div class="nm"><b>'+esc(n)+'</b>'+(x.kind==='like'?' le dio like a tu pasada de ':' comentó tu pasada de ')+fmt(x.run_sec)+'</div><div class="sub">'+(x.body?'“'+esc(x.body)+'” · ':'')+ago(x.created_at)+'</div></div><button type="button" class="nfX" data-adel="'+esc(actKey(x))+'" aria-label="Borrar aviso">'+I('x')+'</button></div>'}).join('');
   if(a.length)ls.set('tp.actSeen',a[0].created_at);ls.set('tp.sugSeen',(sugCache||[]).map(x=>x.id));const t=document.querySelector('#tabs a[data-v="amigos"]');if(t)t.classList.remove('new')}
-$('act').onclick=e=>{const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
+$('act').onclick=async e=>{const d=e.target.closest('[data-adel]');if(d){const k=d.dataset.adel,row=d.closest('.nf');row.classList.add('out');actCache=actCache.filter(x=>actKey(x)!==k);nfList=nfList.filter(x=>x.key!==k);nfPaintCount();
+    setTimeout(()=>{row.remove();if(!$('act').children.length)$('actWrap').hidden=true},220);await nfDismiss([k]);return}
+  const el=e.target.closest('[data-run]');if(el)openRun(el.dataset.run)};
+$('actAll').onclick=async()=>{const k=actCache.map(actKey);actCache=[];nfList=nfList.filter(x=>!k.includes(x.key));nfPaintCount();$('act').innerHTML='';$('actWrap').hidden=true;await nfDismiss(k);toast('Actividad borrada')};
+$('bellB').onclick=()=>{pTab='notif';location.hash='perfil'};
 setInterval(()=>{if(navigator.onLine&&!document.hidden)checkActivity()},90000);
 
 /* ===== Notificaciones (pestaña en Perfil) ===== */
@@ -2255,6 +2427,7 @@ async function nfBuild(){if(!sb||!me||me.offline)return [];const out=[];
     t:'<b>'+esc(it.n)+'</b> '+(d<0?'está vencido':d===0?'vence hoy':'vence en '+d+' día'+(d>1?'s':'')),sub:'Papeles y vencimientos',fixed:1})})}catch(e){}
   const gone=await nfLoadGone();nfList=out.filter(x=>!gone.has(x.key)).sort((a,b)=>(b.fixed||0)-(a.fixed||0)||(b.at>a.at?1:-1));nfPaintCount();return nfList}
 function nfPaintCount(){const seen=ls.get('tp.nfSeen','');const nw=nfList.filter(x=>x.at>seen&&!x.fixed).length,c=$('nfC');
+  const bn=$('bellN');if(bn){bn.hidden=!nfList.length;bn.textContent=nfList.length>99?'99+':nfList.length;bn.classList.toggle('hot',nw>0)}
   if(c){c.hidden=!nfList.length;c.textContent=nfList.length>99?'99+':nfList.length;c.classList.toggle('hot',nw>0)}
   const t=document.querySelector('#tabs a[data-v="perfil"]');if(t)t.classList.toggle('new',nw>0&&!(location.hash==='#perfil'&&pTab==='notif'))}
 function nfRow(x){return '<div class="li nf'+(x.run||x.prof||x.docs?' tap':'')+'" data-k="'+esc(x.key)+'">'+(x.av!==undefined?av(x.who,0,x.av):'<span class="nfI">'+I(x.ic)+'</span>')+
@@ -2292,7 +2465,7 @@ $('offBtn').onclick=async()=>{const b=$('offBtn');if(!navigator.onLine){toast('N
   b.disabled=true;b.textContent='Descargando…';
   try{await loadSegs();
     if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js'),await navigator.serviceWorker.ready;
-    const app=await caches.open(C_APP);await app.addAll(['./','./index.html','./motos.js','./manifest.json','./icon-192.png','./icon-512.png','./nosleep.mp4']);
+    const app=await caches.open(C_APP);await app.addAll(['./','./index.html','./motos.js','./camaras.js','./manifest.json','./icon-192.png','./icon-512.png','./nosleep.mp4']);
     const cdn=await caches.open(C_CDN);await Promise.all(['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',...PHOTOS.map(photoUrl)].map(u=>cdn.add(new Request(u,{mode:'no-cors'})).catch(()=>{})));
     const tiles=await caches.open(C_TILES);const list=tilesFor(SEGS,11,16);let done=0;
     for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{if(!(await tiles.match(u)))await tiles.add(u).catch(()=>{});done++}));b.textContent='Mapa '+Math.round(done/list.length*100)+'%'}
@@ -2412,6 +2585,11 @@ async function deleteMapa(i){const L=mapasGet(),m=L[i];if(!m)return;
   if(ls.get('tp.offline2',null)&&typeof SEGS!=='undefined')tilesFor(SEGS,11,16).forEach(u=>keep.add(u));
   try{const c=await caches.open(C_TILES);for(const u of corridorTiles(unpackPts(m.pts),10,m.z1))if(!keep.has(u))await c.delete(u)}catch(e){}
   L.splice(i,1);mapasSet(L);toast('Mapa borrado');openMapas()}
+/* Cámaras de fotomulta sobre un mapa Leaflet, solo las que quedan a menos de 150 m de la ruta */
+function camMarkers(Lf,map,pts){if(!camOn())return [];const L=camsAlong(pts,150);
+  for(const c of L)Lf.marker([c.lat,c.lon],{icon:Lf.divIcon({className:'',html:'<div class="camMk'+(c.est==='op'?'':' inst')+'">'+CAM_SVG(c.est==='op'?'#fff':'#ffd21a')+'</div>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:500})
+    .bindPopup('<b>'+esc(c.est==='op'?'Cámara de fotomulta':'Cámara autorizada, por instalar')+'</b><br>'+esc(c.dir)+'<br><span style="opacity:.7">'+esc(camMun(c.mun))+' · Fuente ANSV</span>').addTo(map);
+  return L}
 /* Ver una ruta guardada con tu posición en vivo (funciona sin señal) */
 async function viewMapa(m){if(!m)return;
   $('shT').textContent=m.name;$('shBody').innerHTML='<div id="mpView" style="height:62vh;border-radius:12px;overflow:hidden;background:var(--bg3)"></div><div class="row" style="margin-top:10px;gap:8px"><button type="button" class="sec grow" id="mpFit">Toda la ruta</button><button type="button" class="sec grow" id="mpLoc">Centrar</button><button type="button" class="ghost" id="mpBack">Volver</button></div><p class="small mut" id="mpGps" style="margin:8px 0 0">Buscando GPS…</p>';
@@ -2421,9 +2599,11 @@ async function viewMapa(m){if(!m)return;
   const pts=unpackPts(m.pts),ln=Lf.polyline(pts,{color:'#ff6b1a',weight:4,opacity:.9}).addTo(map);map.fitBounds(ln.getBounds().pad(.05));
   Lf.circleMarker(pts[0],{radius:7,color:'#fff',weight:2,fillColor:'#3ddc84',fillOpacity:1}).addTo(map);
   Lf.circleMarker(pts[pts.length-1],{radius:7,color:'#fff',weight:2,fillColor:'#ff3b3b',fillOpacity:1}).addTo(map);
+  camMarkers(Lf,map,pts);
   let me_=null,first=true,w=null;
-  const stop=()=>{if(w!==null)navigator.geolocation.clearWatch(w);w=null};
+  const stop=()=>{if(w!==null)navigator.geolocation.clearWatch(w);w=null;if(watch===null){camHide();camPrevFix=null;camHdg=null}};
   if('geolocation' in navigator)w=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+      if(watch===null&&p.coords.accuracy<60)camCheck({lat:ll[0],lon:ll[1],t:p.timestamp/1000},p.coords.heading,p.coords.speed!=null&&p.coords.speed>=0?p.coords.speed*3.6:0);
       if(!me_)me_=Lf.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#2f80ff',fillOpacity:1}).addTo(map);else me_.setLatLng(ll);
       if($('mpGps'))$('mpGps').textContent='GPS activo · precisión '+Math.round(p.coords.accuracy)+' m'+(navigator.onLine?'':' · sin señal, usando el mapa guardado');
       if(first&&ln.getBounds().pad(.2).contains(ll)){first=false;map.setView(ll,Math.min(15,m.z1))}},
@@ -2532,6 +2712,8 @@ let teleView=null,teleOn=false,teleMax=0,teleBuzz=0,teleLast=null,teleShowSec=nu
 let ECO=!!ls.get('tp.eco',0),ecoT=0,ecoHero=0,ecoMap=0;
 function ecoUI(){document.body.classList.toggle('ecoOn',ECO);$('ecoChk').checked=ECO;$('ecoBox').classList.toggle('on',ECO);$('ecoTips').hidden=!ECO;
   $('ecoAuto').innerHTML='<li>El reloj se dibuja 10 veces por segundo (no 60) y el mapa cada 5 segundos, sin animaciones.</li><li>El GPS y la toma de tiempo NO cambian: siguen a máxima precisión.</li>'+'<li>Fondos negros, que gastan menos en pantallas OLED.</li>'}
+$('camChk').checked=camOn();$('camBox').classList.toggle('on',camOn());
+$('camChk').onchange=()=>{ls.set('tp.cams',$('camChk').checked?1:0);$('camBox').classList.toggle('on',camOn());if(!camOn())camHide();camInfo();if(teleOn)drawTele(prev)};
 $('ecoChk').onchange=()=>{ECO=$('ecoChk').checked;ls.set('tp.eco',ECO?1:0);ecoUI();if(phase==='run')tick();}
 ecoUI();
 const refMem={};function refKey(id){return 'tp.ref.'+id}
@@ -2586,6 +2768,8 @@ function drawTele(fix){
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
   o+='<polyline points="'+pl(P)+'" fill="none" stroke="#ffffff70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'+(ref?'':' stroke-dasharray="6 6"')+'/>';
   if(mine.length>1)o+='<polyline points="'+pl(mine)+'" fill="none" stroke="#ff6b1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+  if(camOn())for(const c of camsOfSeg(sg)){const q=[c.lat,c.lon],x=+X(q),y=+Y(q);if(x<-20||y<-20||x>W+20||y>H+20)continue;
+    o+='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><circle r="11" fill="'+(c.est==='op'?'#e8231a':'#1a1a1a')+'" stroke="'+(c.est==='op'?'#fff':'#ffd21a')+'" stroke-width="2"/><g transform="translate(-7 -7) scale(.58)">'+CAM_SVG(c.est==='op'?'#fff':'#ffd21a').replace('<svg viewBox="0 0 24 24"','<svg width="24" height="24" viewBox="0 0 24 24"')+'</g></g>'}
   const S=[sg.start_lat,sg.start_lon],F=[sg.finish_lat,sg.finish_lon];
   o+='<circle cx="'+X(S)+'" cy="'+Y(S)+'" r="6" fill="#3ddc84" stroke="#0a0a0a" stroke-width="2"/>';
   o+='<g transform="translate('+X(F)+' '+Y(F)+')"><line x1="0" y1="4" x2="0" y2="-20" stroke="#fff" stroke-width="2"/><rect x="0" y="-20" width="14" height="10" fill="url(#tChk)" stroke="#fff" stroke-width=".8"/><circle r="4" fill="#fff"/></g>';
@@ -2820,11 +3004,283 @@ $('tCfgOk').onclick=()=>{$('tCfg').hidden=true};
 $('tCfgStock').onclick=()=>{teleLay=TW_STOCK.slice();ls.set('tp.teleLay',teleLay);teleLayout();leanShow();teleCfg()};
 leanUI();
 $('teleIc').outerHTML=I('map');
+/* ===== Navegar: ruta con voz, semáforos y cámaras, y rodada en grupo en vivo ===== */
+const NV_IC={
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c1.8.7 3 2.6 3.5 5.5"/>',
+  share:'<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/>',
+  vol:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>',
+  volx:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  aim:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  sos:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',
+  light:'<rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/>',
+  route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h6.5"/>'};
+const nvI=(n,st)=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+NV_IC[n]+'</svg>';
+const NV_STREET='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+const nvM=d=>d<950?Math.max(10,Math.round(d/10)*10)+' m':nf(d/1000,d<9500?1:0)+' km';
+const nvMin=m=>m<60?Math.max(1,Math.round(m))+' min':Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0');
+const nvClock=t=>new Date(t).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+let nv={on:false,map:null,base:null,dest:null,R:null,me:null,meMk:null,line:null,lights:[],ltLayer:null,camLayer:null,follow:true,w:null,idx:null,s:0,off:0,rr:0,spoke:{},hdg:null,prev:null,kmh:0,arrived:false,lastLt:null};
+let rd={code:null,ch:null,peers:{},mk:{},last:0,alerted:{},sos:null,color:{}};
+const RD_COL=['#3ddc84','#2f80ff','#ffd21a','#c86bff','#ff4fa3','#36d6e7','#ff9a3c','#a3e635'];
+function nvSay(t){if(!ls.get('tp.navVoz',1)||!t)return;
+  if(NATIVE){Capacitor.nativePromise('TextToSpeech','speak',{text:t,lang:'es-CO',rate:1.0,pitch:1.0,volume:1.0,category:'playback'}).catch(()=>nvWebSay(t));return}
+  nvWebSay(t)}
+function nvWebSay(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='es-CO';const v=speechSynthesis.getVoices().find(x=>/^es/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* ---- ruta ---- */
+async function nvRoute(a,b){
+  const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=full&geometries=geojson&steps=true')).json();
+  const r=j.routes&&j.routes[0];if(!r)throw new Error('sin ruta');
+  const pts=r.geometry.coordinates.map(c=>[c[1],c[0]]),cum=[0];
+  for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+dist({lat:pts[i-1][0],lon:pts[i-1][1]},{lat:pts[i][0],lon:pts[i][1]}));
+  const R={pts,cum,km:r.distance/1000,min:r.duration/60,steps:[]};let from=0;
+  for(const lg of r.legs||[])for(const s of lg.steps||[]){const mv=s.maneuver||{},t=mv.type,mod=mv.modifier||'';
+    if(t==='depart'||t==='notification'||/^exit /.test(t))continue;
+    if((t==='new name'||t==='continue')&&(!mod||mod==='straight'))continue;
+    const p={lat:mv.location[1],lon:mv.location[0]},pr=nvProj(R,p,from);from=pr.i;
+    R.steps.push({type:t,mod,name:s.name||s.ref||'',exit:mv.exit||0,lat:p.lat,lon:p.lon,at:pr.s})}
+  return R}
+/* posición sobre la ruta: {i tramo, s metros recorridos, d metros fuera de la ruta} */
+function nvProj(R,p,from){const k=Math.cos(p.lat*Math.PI/180)*111320,m=110540,P=R.pts;
+  const scan=(a0,a1)=>{let b={d:1e12,i:0,s:0};for(let i=a0;i<a1;i++){const A=P[i],B=P[i+1];
+    const ax=(A[1]-p.lon)*k,ay=(A[0]-p.lat)*m,dx=(B[1]-A[1])*k,dy=(B[0]-A[0])*m,L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0,d=Math.hypot(ax+u*dx,ay+u*dy);
+    if(d<b.d)b={d,i,s:R.cum[i]+u*(R.cum[i+1]-R.cum[i])}}return b};
+  if(P.length<2)return {d:dist(p,{lat:P[0][0],lon:P[0][1]}),i:0,s:0};
+  let b=from==null?null:scan(Math.max(0,from-40),Math.min(P.length-1,from+500));
+  if(!b||b.d>80)b=scan(0,P.length-1);return b}
+const NV_ORD=['','primera','segunda','tercera','cuarta','quinta','sexta','séptima','octava'];
+const NV_MOD={left:'a la izquierda','sharp left':'cerrado a la izquierda','slight left':'levemente a la izquierda',right:'a la derecha','sharp right':'cerrado a la derecha','slight right':'levemente a la derecha',straight:'derecho',uturn:'en U'};
+function nvTxt(m){const md=NV_MOD[m.mod]||'',on=m.name?' por '+m.name:'';
+  switch(m.type){
+    case 'arrive':return 'Llegas a tu destino';
+    case 'roundabout':case 'rotary':case 'roundabout turn':return 'En la glorieta, toma la '+(NV_ORD[m.exit]||'')+' salida'+on;
+    case 'merge':return 'Incorpórate '+md+on;
+    case 'on ramp':return 'Toma la entrada '+md+on;
+    case 'off ramp':return 'Toma la salida '+md+on;
+    case 'fork':return 'En la bifurcación, sigue '+md+on;
+    case 'end of road':return 'Al final de la vía, gira '+md+on;
+    case 'continue':case 'new name':return 'Sigue '+md+on;
+    default:return m.mod==='uturn'?'Da la vuelta en U'+on:m.mod==='straight'?'Sigue derecho'+on:'Gira '+md+on}}
+function nvArrow(m){
+  if(!m)return '';
+  if(m.type==='arrive')return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 44V6" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round"/><path d="M14 7h24l-5 7 5 7H14z" fill="#0b0b0b"/></svg>';
+  if(/roundabout|rotary/.test(m.type))return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="9" fill="none" stroke="#0b0b0b" stroke-width="5"/><path d="M24 44v-9M30.5 19.5L40 10" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round"/><path d="M33 9h8v8" fill="none" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  if(m.mod==='uturn')return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M32 44V18a9 9 0 00-18 0v14" fill="none" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round"/><path d="M7 26l7 8 7-8" fill="none" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const a={straight:0,'slight right':40,right:90,'sharp right':135,'slight left':-40,left:-90,'sharp left':-135}[m.mod]||0;
+  return '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate('+a+' 24 24)"><path d="M24 42V10" stroke="#0b0b0b" stroke-width="6" stroke-linecap="round"/><path d="M12 20L24 7l12 13" fill="none" stroke="#0b0b0b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'}
+/* ---- semáforos de OpenStreetMap a lo largo de la ruta ---- */
+async function nvLights(R){
+  const step=Math.max(40,R.km*2),p=thin(R.pts,step),ch=[];for(let i=0;i<p.length;i+=250)ch.push(p.slice(Math.max(0,i-1),i+250));
+  const q='[out:json][timeout:25];('+ch.map(c=>'node[highway=traffic_signals](around:25,'+c.map(x=>x[0].toFixed(5)+','+x[1].toFixed(5)).join(',')+');').join('')+');out;';
+  /* el servidor principal a veces se cae: prueba espejos */
+  let j=null;for(const u of ['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter']){
+    try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)continue;j=await r.json();if(j&&j.elements)break}catch(e){}j=null}
+  if(!j)throw new Error('sin semáforos');const out=[];
+  for(const e of j.elements||[]){const pr=nvProj(R,{lat:e.lat,lon:e.lon},null);if(pr.d<25)out.push({lat:e.lat,lon:e.lon,at:pr.s})}
+  out.sort((a,b)=>a.at-b.at);
+  /* un cruce con varios postes cuenta como un semáforo */
+  return out.filter((x,i)=>!i||x.at-out[i-1].at>35)}
+/* ---- pantalla ---- */
+function nvOpen(){
+  if(watch!==null&&phase==='run'){toast('Termina la pasada que estás grabando antes de navegar');location.hash='correr';return}
+  document.body.classList.add('nav');nv.on=true;nvPanel();nvMapInit();nvGps();keepAwake();
+  const j=ls.get('tp.rodada',null);if(j&&!rd.code&&Date.now()-j.at<12*3600e3&&me)rdJoin(j.code,true)}
+function nvClose(){
+  document.body.classList.remove('nav');nv.on=false;
+  if(nv.w!==null){if(NATIVE)Capacitor.nativePromise('BackgroundGeolocation','stop',{}).catch(()=>{});else navigator.geolocation.clearWatch(nv.w);nv.w=null}
+  camHide();camPrevFix=null;camHdg=null;letSleep();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+async function nvMapInit(){
+  if(nv.map){setTimeout(()=>nv.map.invalidateSize(),60);return}
+  try{await loadLeaflet()}catch(e){$('nvMap').innerHTML='<div class="empty" style="padding-top:40vh">No se pudo cargar el mapa. Abre la app una vez con señal.</div>';return}
+  const Lf=window.L;nv.map=Lf.map('nvMap',{zoomControl:false,attributionControl:true,maxZoom:19});
+  nvBase();nv.map.setView(nv.me?[nv.me.lat,nv.me.lon]:[4.65,-74.1],nv.me?16:11);
+  nv.map.on('dragstart',()=>{nv.follow=false;$('nvAim').hidden=false});
+  setTimeout(()=>nv.map.invalidateSize(),80)}
+function nvBase(){const Lf=window.L;if(!nv.map)return;if(nv.base)nv.map.removeLayer(nv.base);
+  const sat=ls.get('tp.navSat',0)||!navigator.onLine;
+  nv.base=sat?satLayer({maxZoom:19,maxNativeZoom:17,attribution:TILE_ATTR,className:'satl'}):Lf.tileLayer(NV_STREET,{maxZoom:19,maxNativeZoom:18,attribution:'Mapa © Esri, HERE, Garmin, OpenStreetMap',className:'nvStreet'});
+  nv.base.addTo(nv.map);nv.base.bringToBack();if($('nvLay'))$('nvLay').textContent=sat?'Calles':'Satélite'}
+function nvPanel(){
+  const R=nv.R;
+  $('nvTop').innerHTML=R?'':'<div class="nvSrch"><div class="row" style="gap:8px"><input id="nvQ" class="grow" placeholder="¿A dónde vas?" autocomplete="off" enterkeyhint="search"><button type="button" class="ghost" id="nvX" aria-label="Salir de navegar">'+I('x')+'</button></div><div class="list" id="nvQL"></div>'+
+    (nv.dest&&!R?'':'')+rdDestOffer()+'</div>';
+  if(!R){let t=0,res=[];const inp=$('nvQ'),box=$('nvQL');
+    inp.oninput=()=>{clearTimeout(t);const q=inp.value.trim();if(q.length<3){box.innerHTML='';return}
+      t=setTimeout(async()=>{if(!navigator.onLine){box.innerHTML='<div class="empty">Necesitas señal para buscar lugares.</div>';return}
+        try{res=await geoSearch(q)}catch(e){res=[]}if(inp.value.trim()!==q)return;
+        box.innerHTML=res.length?res.map((r,i)=>'<div class="li tap" data-nq="'+i+'">'+I('pin')+'<div class="grow"><div class="nm">'+esc(r.name)+'</div><div class="sub">'+esc(r.sub)+'</div></div></div>').join(''):'<div class="empty">No encontré ese lugar.</div>'},400)};
+    box.onclick=e=>{const el=e.target.closest('[data-nq]');if(el)nvGo(res[+el.dataset.nq])};
+    $('nvX').onclick=()=>{location.hash='tramos'};
+    const o=$('nvDestGo');if(o)o.onclick=()=>{const d=rdDest();if(d)nvGo(d)}}
+  nvBot()}
+function nvBot(){const R=nv.R,n=Object.keys(rd.peers).filter(k=>k!==(me&&me.id)).length;
+  const rem=R?Math.max(0,R.cum[R.cum.length-1]-nv.s):0,mins=R?R.min*rem/Math.max(1,R.cum[R.cum.length-1]):0,lt=R?nv.lights.filter(x=>x.at>nv.s+10).length:0;
+  $('nvBot').innerHTML='<div class="nvSpd"><b>'+Math.round(nv.kmh||0)+'</b><span>km/h</span></div>'+
+    '<div class="nvEta">'+(R?'<b>'+(nv.arrived?'Llegaste':nvClock(Date.now()+mins*60000))+'</b><span>'+(nv.arrived?esc(nv.dest.name):nvM(rem)+' · '+nvMin(mins)+(lt?' · '+lt+' semáforo'+(lt===1?'':'s'):''))+'</span>':'<b>Navegar</b><span>'+(nv.me?'GPS listo':'Buscando GPS…')+'</span>')+'</div>'+
+    '<button type="button" class="nvB'+(rd.code?' on':'')+'" id="nvRd" aria-label="Rodada en grupo">'+nvI('users')+(rd.code?'<i>'+(n+1)+'</i>':'')+'</button>'+
+    '<button type="button" class="nvB" id="nvVoz" aria-label="Voz">'+nvI(ls.get('tp.navVoz',1)?'vol':'volx')+'</button>'+
+    (R?'<button type="button" class="nvB end" id="nvEnd" aria-label="Terminar ruta">'+I('x')+'</button>':'');
+  $('nvRd').onclick=rdSheet;
+  $('nvVoz').onclick=()=>{const v=ls.get('tp.navVoz',1)?0:1;ls.set('tp.navVoz',v);nvBot();toast(v?'Indicaciones con voz':'Voz apagada')};
+  if($('nvEnd'))$('nvEnd').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.innerHTML='¿Terminar?';setTimeout(()=>{if(b.isConnected)nvBot()},3500);return}nvStopRoute()}}
+async function nvGo(d,silent){
+  if(!nv.me){toast('Esperando la señal del GPS para trazar la ruta');nv.pend=d;return}
+  if(!navigator.onLine){toast('Necesitas señal para trazar la ruta');return}
+  nv.dest={lat:d.lat,lon:d.lon,name:d.name||'Destino'};nv.pend=null;
+  $('nvTop').innerHTML='<div class="nvSrch"><div class="small mut">Trazando ruta a '+esc(nv.dest.name)+'…</div></div>';
+  let R;try{R=await nvRoute(nv.me,nv.dest)}catch(e){toast('No pude trazar la ruta. Revisa la señal.');nv.dest=null;nvPanel();return}
+  nvSetRoute(R);if(!silent)nvSay('Vamos a '+nv.dest.name+'. '+nvMin(R.min)+'.');rdTrack(true)}
+function nvSetRoute(R){const Lf=window.L;nv.R=R;nv.idx=null;nv.s=0;nv.spoke={};nv.off=0;nv.arrived=false;nv.lights=[];nv.lastLt=null;
+  if(nv.map){[nv.line,nv.lineB,nv.ltLayer,nv.camLayer,nv.dMk].forEach(l=>l&&nv.map.removeLayer(l));
+    nv.lineB=Lf.polyline(R.pts,{color:'#0b0b0b',weight:11,opacity:.75}).addTo(nv.map);
+    nv.line=Lf.polyline(R.pts,{color:'#ff6b1a',weight:6,opacity:1}).addTo(nv.map);
+    nv.dMk=Lf.marker(R.pts[R.pts.length-1],{icon:Lf.divIcon({className:'',html:'<div class="nvDest">'+nvI('route')+'</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(nv.map);
+    nv.camLayer=Lf.layerGroup().addTo(nv.map);camMarkers(Lf,nv.camLayer,R.pts);}
+  nv.cams=camsAlong(R.pts,40);camHide();if(nv.map){
+    nv.map.fitBounds(nv.line.getBounds(),{padding:[60,60]});nv.follow=false;$('nvAim').hidden=false;setTimeout(()=>{nv.follow=true;$('nvAim').hidden=true;nvFollow()},2500)}
+  nvPanel();nvGuide();
+  nvLights(R).then(L=>{if(nv.R!==R)return;nv.lights=L;if(!nv.map)return;
+    nv.ltLayer=Lf.layerGroup(L.map(x=>Lf.marker([x.lat,x.lon],{icon:Lf.divIcon({className:'',html:'<div class="nvLt"><i></i><i></i><i></i></div>',iconSize:[12,24],iconAnchor:[6,12]}),interactive:false}))).addTo(nv.map);
+    nvBot();if(L.length)toast(L.length+' semáforo'+(L.length===1?'':'s')+' en la ruta')}).catch(()=>{})}
+function nvStopRoute(){const m=nv.map;if(m)[nv.line,nv.lineB,nv.ltLayer,nv.camLayer,nv.dMk].forEach(l=>l&&m.removeLayer(l));
+  nv.R=null;nv.dest=null;nv.lights=[];nv.arrived=false;$('nvGuide').className='';$('nvLtC').className='';nvPanel();rdTrack(true)}
+/* ---- GPS ---- */
+function nvGps(){if(nv.w!==null)return;
+  if(!NATIVE){if(!('geolocation' in navigator)){toast('Este navegador no da acceso al GPS');return}
+    nv.w=navigator.geolocation.watchPosition(p=>nvFix({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,hdg:p.coords.heading,kmh:p.coords.speed!=null&&p.coords.speed>=0?p.coords.speed*3.6:null,t:p.timestamp}),
+      ()=>toast('No se pudo leer el GPS. Revisa el permiso de ubicación.'),{enableHighAccuracy:true,maximumAge:1000,timeout:20000});return}
+  if(watch!==null){toast('El GPS está ocupado grabando una pasada');return}
+  nv.w='bg';Capacitor.nativeCallback('BackgroundGeolocation','start',{backgroundTitle:'Track Pro · navegando',backgroundMessage:'Ruta y rodada activas. Puedes bloquear la pantalla.',requestPermissions:true,stale:false,distanceFilter:0,minIntervalMs:1000},(l,err)=>{
+    if(nv.w===null||err||!l)return;nvFix({lat:l.latitude,lon:l.longitude,acc:l.accuracy,hdg:l.bearing,kmh:l.speed!=null&&l.speed>=0?l.speed*3.6:null,t:l.time||Date.now()})})}
+function nvFix(f){
+  if(f.acc>80&&nv.me)return;
+  if(f.kmh==null&&nv.prev&&f.t>nv.prev.t)f.kmh=dist(nv.prev,f)/((f.t-nv.prev.t)/1000)*3.6;
+  if(f.hdg!=null&&!isNaN(f.hdg)&&(f.kmh||0)>5)nv.hdg=f.hdg;else if(nv.prev&&dist(nv.prev,f)>=12)nv.hdg=brg(nv.prev,f);
+  if(!nv.prev||dist(nv.prev,f)>=12||f.t-nv.prev.t>5000)nv.prev=f;
+  nv.me=f;nv.kmh=f.kmh||0;
+  const Lf=window.L;
+  if(nv.map&&Lf){const ll=[f.lat,f.lon],ic=Lf.divIcon({className:'',html:'<div class="nvMe" style="transform:rotate('+(nv.hdg||0)+'deg)"><svg viewBox="0 0 40 40"><path d="M20 3l13 32-13-7-13 7z" fill="#ff6b1a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>',iconSize:[40,40],iconAnchor:[20,20]});
+    if(!nv.meMk)nv.meMk=Lf.marker(ll,{icon:ic,zIndexOffset:1000,interactive:false}).addTo(nv.map);else{nv.meMk.setLatLng(ll);nv.meMk.setIcon(ic)}
+    if(!nv.R&&!nv.seen){nv.seen=1;nv.map.setView(ll,16)}}
+  if(watch===null&&f.acc<60)camCheck({lat:f.lat,lon:f.lon,t:f.t/1000},nv.hdg,nv.kmh,nv.R?nv.cams:undefined);
+  if(nv.pend){const d=nv.pend;nv.pend=null;nvGo(d)}
+  nvGuide();nvFollow();rdTrack(false);rdCheck();nvBot()}
+function nvFollow(){if(!nv.follow||!nv.map||!nv.me)return;const z=nv.kmh>70?15:nv.kmh>35?16:17;nv.map.setView([nv.me.lat,nv.me.lon],nv.R?z:Math.max(nv.map.getZoom(),15),{animate:true})}
+/* ---- indicaciones ---- */
+async function nvGuide(){const R=nv.R,g=$('nvGuide');if(!R||!nv.me||nv.arrived){if(!R)g.className='';return}
+  const pr=nvProj(R,nv.me,nv.idx);nv.idx=pr.i;
+  if(pr.d<45){nv.s=Math.max(nv.s-30,pr.s);nv.off=0}else nv.off++;
+  const tot=R.cum[R.cum.length-1];
+  if(tot-nv.s<30||(dist(nv.me,nv.dest)<35)){nv.arrived=true;nvSay('Llegaste a '+nv.dest.name);g.className='on arr';g.innerHTML='<div class="nvA">'+nvArrow({type:'arrive'})+'</div><div class="nvT"><b>Llegaste</b><span>'+esc(nv.dest.name)+'</span></div>';$('nvLtC').className='';nvBot();return}
+  /* fuera de la ruta: recalcula */
+  if(nv.off>=3&&navigator.onLine&&Date.now()-nv.rr>15000){nv.rr=Date.now();nv.off=0;nvSay('Recalculando');
+    try{const N=await nvRoute(nv.me,nv.dest);if(nv.R===R)nvSetRoute(N)}catch(e){}return}
+  const i=R.steps.findIndex(m=>m.at>nv.s+8),m=R.steps[i];if(!m){g.className='';return}
+  const d=m.at-nv.s,nx=R.steps[i+1],txt=nvTxt(m);
+  g.className='on'+(d<150?' now':'');
+  g.innerHTML='<div class="nvA">'+nvArrow(m)+'</div><div class="nvT"><b>'+nvM(d)+'</b><span>'+esc(txt)+'</span></div>'+(nx&&nx.at-m.at<300&&d<400?'<div class="nvN">Luego '+esc(nvTxt(nx).replace(/^./,c=>c.toLowerCase()))+'</div>':'');
+  /* voz: lejos, cerca y ya */
+  const sp=nv.spoke[i]||0,far=nv.kmh>70?1500:nv.kmh>40?700:400;
+  if(sp<1&&d<=far&&d>far*.6){nv.spoke[i]=1;nvSay('En '+nvM(d).replace(' m',' metros').replace(' km',' kilómetros')+', '+txt.replace(/^./,c=>c.toLowerCase()))}
+  else if(sp<2&&d<=Math.max(60,nv.kmh*1.6)){nv.spoke[i]=2;nvSay(txt+(nx&&nx.at-m.at<150?'. Luego, '+nvTxt(nx).replace(/^./,c=>c.toLowerCase()):''))}
+  /* semáforo más cercano adelante */
+  const lt=nv.lights.find(x=>x.at>nv.s-5),c=$('nvLtC');
+  if(lt&&lt.at-nv.s<350){const dd=Math.max(0,lt.at-nv.s);c.className='on'+(dd<120?' close':'');c.innerHTML='<div class="nvLt big"><i></i><i></i><i></i></div><b>'+(dd<15?'Semáforo':nvM(dd))+'</b><span>Semáforo</span>';
+    if(dd<120&&nv.lastLt!==lt){nv.lastLt=lt;try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}}}
+  else c.className=''}
+/* ===== Rodada en grupo en vivo (Supabase Realtime: nada queda guardado) ===== */
+const rdName=()=>(profile&&(profile.name||profile.username))||(me&&me.email&&me.email.split('@')[0])||'Piloto';
+function rdCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(5));for(const x of r)s+=a[x%a.length];return s}
+function rdJoin(code,quiet){
+  if(!sb||!me){toast('Entra con tu cuenta para rodar en grupo');return}
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(code.length<4){toast('Ese código no es válido');return}
+  rdLeave(true);rd.code=code;rd.alerted={};ls.set('tp.rodada',{code,at:Date.now()});
+  rd.ch=sb.channel('rodada-'+code,{config:{presence:{key:me.id},broadcast:{self:false}}});
+  rd.ch.on('presence',{event:'sync'},()=>{const st=rd.ch.presenceState(),P={};
+      for(const k in st){const L=st[k];if(L&&L.length)P[k]=L[L.length-1]}
+      for(const k in P)if(!rd.peers[k]&&k!==me.id&&Object.keys(rd.peers).length&&!quiet)rdAlert(P[k].name+' entró a la rodada','ok');
+      for(const k in rd.peers)if(!P[k]&&k!==me.id)rdAlert(rd.peers[k].name+' salió de la rodada','');
+      rd.peers=P;quiet=false;rdDraw();nvBot();if(!nv.R)nvPanel();rdSheetUpd()})
+    .on('broadcast',{event:'sos'},({payload:p})=>rdSosIn(p))
+    .on('broadcast',{event:'sosok'},({payload:p})=>{if(rd.sos&&rd.sos.id===p.id){rd.sos=null;$('rdSos').className=''}rdAlert(p.name+' está bien','ok')})
+    .subscribe(s=>{if(s==='SUBSCRIBED'){rdTrack(true);if(!quiet)toast('Estás en la rodada '+code)}});
+  nvBot()}
+function rdLeave(silent){if(rd.ch){try{rd.ch.untrack();sb.removeChannel(rd.ch)}catch(e){}}
+  rd.ch=null;rd.code=null;rd.peers={};for(const k in rd.mk)try{nv.map&&nv.map.removeLayer(rd.mk[k])}catch(e){}rd.mk={};
+  if(!silent){ls.set('tp.rodada',null);toast('Saliste de la rodada');nvBot();if(!nv.R)nvPanel()}}
+function rdTrack(force){if(!rd.ch||!me)return;const now=Date.now();if(!force&&now-rd.last<4000)return;rd.last=now;
+  const f=nv.me,v=typeof garage!=='undefined'&&Array.isArray(garage)?garage.find(x=>x.id===(profile&&profile.vehicle_id)):null;
+  rd.ch.track({id:me.id,name:rdName(),av:(profile&&profile.avatar_url)||'',moto:vehName(v)||((profile&&((profile.moto_brand||'')+' '+(profile.moto_model||'')).trim())||''),
+    lat:f?+f.lat.toFixed(5):null,lon:f?+f.lon.toFixed(5):null,kmh:Math.round(nv.kmh||0),hdg:nv.hdg==null?null:Math.round(nv.hdg),t:f?f.t:now,
+    s:nv.R?Math.round(nv.s):null,dest:nv.dest?{lat:+nv.dest.lat.toFixed(5),lon:+nv.dest.lon.toFixed(5),name:nv.dest.name}:null}).catch(()=>{})}
+const rdCol=id=>{if(!rd.color[id])rd.color[id]=RD_COL[Object.keys(rd.color).length%RD_COL.length];return rd.color[id]};
+function rdDraw(){const Lf=window.L;if(!nv.map||!Lf)return;
+  for(const k in rd.mk)if(!rd.peers[k]||k===me.id){nv.map.removeLayer(rd.mk[k]);delete rd.mk[k]}
+  for(const k in rd.peers){if(k===me.id)continue;const p=rd.peers[k];if(p.lat==null)continue;
+    const old=Date.now()-p.t>120000,ic=Lf.divIcon({className:'',html:'<div class="rdMk'+(old?' old':'')+'" style="--c:'+rdCol(k)+'"><span>'+esc((p.name||'?').trim()[0].toUpperCase())+'</span><b>'+esc((p.name||'').split(' ')[0])+'</b></div>',iconSize:[34,34],iconAnchor:[17,17]});
+    if(!rd.mk[k])rd.mk[k]=Lf.marker([p.lat,p.lon],{icon:ic,zIndexOffset:800}).on('click',()=>rdFocus(k)).addTo(nv.map);else{rd.mk[k].setLatLng([p.lat,p.lon]);rd.mk[k].setIcon(ic)}}}
+function rdFocus(k){const p=rd.peers[k];if(!p||p.lat==null||!nv.map)return;nv.follow=false;$('nvAim').hidden=false;nv.map.setView([p.lat,p.lon],16);$('rdSh').className='';
+  toast(p.name+' · '+Math.round(p.kmh||0)+' km/h'+(nv.me?' · a '+nvM(dist(nv.me,p)):''))}
+/* dónde va cada uno respecto a ti: por la ruta si la hay, si no en línea recta */
+function rdRel(p){if(p.lat==null||!nv.me)return null;
+  if(nv.R){const pr=nvProj(nv.R,p,null);if(pr.d<120)return {d:pr.s-nv.s,road:true}}
+  return {d:dist(nv.me,p),road:false}}
+function rdCheck(){if(!rd.code||!me)return;const now=Date.now();
+  for(const k in rd.peers){if(k===me.id)continue;const p=rd.peers[k],a=rd.alerted[k]||(rd.alerted[k]={});
+    if(p.lat!=null&&now-p.t>180000&&!a.lost){a.lost=now;rdAlert(p.name+' no manda señal hace '+Math.round((now-p.t)/60000)+' min','warn')}
+    if(now-p.t<60000)a.lost=0;
+    if((p.kmh||0)<3&&nv.kmh>15){a.stop=a.stop||now;if(now-a.stop>90000&&!a.stopSaid){a.stopSaid=1;rdAlert(p.name+' está detenido','warn')}}else{a.stop=0;a.stopSaid=0}
+    const r=rdRel(p);if(r&&r.road&&r.d<-1500&&(!a.back||now-a.back>300000)){a.back=now;rdAlert(p.name+' se quedó atrás, va a '+nvM(-r.d),'warn')}}}
+function rdAlert(t,kind){const el=$('rdAl');el.className='on '+(kind||'');el.textContent=t;clearTimeout(rdAlert.t);rdAlert.t=setTimeout(()=>el.className='',6000);
+  if(kind==='warn'){nvSay(t);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+function rdDest(){if(!me)return null;for(const k in rd.peers){const p=rd.peers[k];if(k!==me.id&&p.dest)return p.dest}return null}
+function rdDestOffer(){const d=rd.code&&!nv.R?rdDest():null;return d?'<button type="button" class="nvOffer" id="nvDestGo">'+nvI('route')+'<span>La rodada va a <b>'+esc(d.name)+'</b><small>Toca para ir con ellos</small></span></button>':''}
+function rdSos(){if(!rd.ch||!nv.me){toast(rd.ch?'Esperando el GPS para mandar tu ubicación':'Entra a una rodada primero');return}
+  rd.ch.send({type:'broadcast',event:'sos',payload:{id:me.id,name:rdName(),lat:nv.me.lat,lon:nv.me.lon,t:Date.now()}});
+  $('rdSh').className='';rdAlert('Avisaste a la rodada que necesitas ayuda','warn');
+  $('rdSos').className='on mine';$('rdSos').innerHTML='<b>Pediste ayuda</b><span>Tu grupo ve dónde estás.</span><button type="button" id="rdSosOk">Ya estoy bien</button>';
+  $('rdSosOk').onclick=()=>{rd.ch.send({type:'broadcast',event:'sosok',payload:{id:me.id,name:rdName()}});$('rdSos').className=''}}
+function rdSosIn(p){rd.sos=p;try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500])}catch(e){}nvSay(p.name+' necesita ayuda');
+  const el=$('rdSos');el.className='on';el.innerHTML='<b>'+esc(p.name)+' necesita ayuda</b><span>'+(nv.me?'Está a '+nvM(dist(nv.me,p))+' de ti':'Mira su ubicación en el mapa')+'</span><div class="row" style="gap:8px;margin-top:10px"><button type="button" id="rdSosGo">Llevarme</button><button type="button" class="ghost" id="rdSosSee">Ver</button><button type="button" class="ghost" id="rdSosX">Cerrar</button></div>';
+  $('rdSosGo').onclick=()=>{el.className='';nvGo({lat:p.lat,lon:p.lon,name:p.name})};
+  $('rdSosSee').onclick=()=>{if(nv.map){nv.follow=false;$('nvAim').hidden=false;nv.map.setView([p.lat,p.lon],17)}};
+  $('rdSosX').onclick=()=>{el.className=''}}
+function rdSheet(){const s=$('rdSh');s.className='on';rdSheetUpd()}
+function rdSheetUpd(){const s=$('rdSh');if(!s||s.className!=='on')return;
+  if(!rd.code){s.innerHTML='<div class="rdIn"><div class="row"><h3 class="grow" style="margin:0">Rodada en grupo</h3><button type="button" class="ghost" id="rdC" aria-label="Cerrar">'+I('x')+'</button></div>'+
+    '<p class="small mut" style="margin:6px 0 14px">Ve en el mapa dónde va cada uno, en vivo. Te avisa si alguien se queda atrás, se detiene o pide ayuda.</p>'+
+    '<button type="button" class="hot" id="rdNew" style="width:100%">Crear rodada</button>'+
+    '<div class="row" style="gap:8px;margin-top:12px"><input id="rdCodeIn" class="grow" placeholder="Código de la rodada" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em"><button type="button" class="sec" id="rdJoinB">Unirme</button></div>'+
+    '<p class="small mut" style="margin:12px 0 0">Tu ubicación solo la ven quienes tienen el código, mientras estés en la rodada. No se guarda.</p></div>';
+    $('rdNew').onclick=()=>{rdJoin(rdCode(),true);rdSheetUpd();setTimeout(rdShare,300)};
+    $('rdJoinB').onclick=()=>{rdJoin($('rdCodeIn').value);rdSheetUpd()};
+    $('rdC').onclick=()=>{s.className=''};return}
+  const L=Object.keys(rd.peers).filter(k=>k!==me.id).map(k=>({k,p:rd.peers[k],r:rdRel(rd.peers[k])}));
+  L.sort((a,b)=>(b.r&&b.r.road?b.r.d:-1e9)-(a.r&&a.r.road?a.r.d:-1e9));
+  const now=Date.now();
+  s.innerHTML='<div class="rdIn"><div class="row"><h3 class="grow" style="margin:0">Rodada <span class="rdCode">'+rd.code+'</span></h3><button type="button" class="ghost" id="rdC" aria-label="Cerrar">'+I('x')+'</button></div>'+
+    '<div class="row" style="gap:8px;margin:12px 0"><button type="button" class="sec grow" id="rdShare">'+nvI('share')+' Invitar</button><button type="button" class="sos grow" id="rdSosB">'+nvI('sos')+' Necesito ayuda</button></div>'+
+    '<div class="list">'+(L.length?L.map(({k,p,r})=>{const old=now-p.t>120000;
+      return '<div class="li tap" data-rdk="'+esc(k)+'"><div class="rdDot" style="--c:'+rdCol(k)+'">'+esc((p.name||'?').trim()[0].toUpperCase())+'</div><div class="grow"><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc(p.moto||'')+(p.moto?' · ':'')+
+        (old?'<b style="color:var(--red)">sin señal hace '+Math.round((now-p.t)/60000)+' min</b>':p.lat==null?'sin GPS aún':(r?(r.road?(Math.abs(r.d)<80?'contigo':nvM(Math.abs(r.d))+(r.d>0?' adelante':' atrás')):'a '+nvM(r.d)):'en el mapa'))+'</div></div><b class="rdV">'+Math.round(p.kmh||0)+'<small> km/h</small></b></div>'}).join(''):'<div class="empty">Aún no hay nadie más. Comparte el código <b>'+rd.code+'</b> con tu grupo.</div>')+'</div>'+
+    '<button type="button" class="ghost" id="rdOut" style="width:100%;margin-top:12px">Salir de la rodada</button></div>';
+  $('rdC').onclick=()=>{s.className=''};$('rdShare').onclick=rdShare;$('rdSosB').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toca otra vez para avisar';setTimeout(()=>{if(b.isConnected)rdSheetUpd()},3500);return}rdSos()};
+  $('rdOut').onclick=()=>{rdLeave();s.className=''};
+  s.querySelectorAll('[data-rdk]').forEach(el=>el.onclick=()=>rdFocus(el.dataset.rdk))}
+function rdShare(){if(!rd.code)return;const url='https://trackpro.preflight350.sbs/#rodada='+rd.code,t='Únete a mi rodada en Track Pro. Código '+rd.code;
+  if(navigator.share)navigator.share({title:'Rodada Track Pro',text:t,url}).catch(()=>{});
+  else{try{navigator.clipboard.writeText(t+' '+url);toast('Invitación copiada')}catch(e){toast('Código: '+rd.code)}}}
+setInterval(()=>{if(rd.code){rdDraw();rdCheck();rdSheetUpd()}},15000);
+$('navGo').onclick=()=>{location.hash='navegar'};
+$('nvAim').onclick=()=>{nv.follow=true;$('nvAim').hidden=true;nvFollow()};
+$('nvLay').onclick=()=>{ls.set('tp.navSat',ls.get('tp.navSat',0)?0:1);nvBase()};
 function route(){
-  const v=(location.hash||'#inicio').slice(1);const ok=['inicio','correr','tramos','ranking','amigos','perfil'].includes(v)?v:'inicio';
+  let v=(location.hash||'#inicio').slice(1);
+  if(/^rodada=/.test(v)){const c=v.slice(7);history.replaceState(null,'','#navegar');v='navegar';setTimeout(()=>{if(me)rdJoin(c);else{ls.set('tp.rodada',{code:c.toUpperCase(),at:Date.now()});toast('Entra con tu cuenta para unirte a la rodada '+c.toUpperCase())}},600)}
+  const ok=['inicio','correr','tramos','ranking','amigos','perfil','navegar'].includes(v)?v:'inicio';
+  if(ok!=='navegar'&&nv.on)nvClose();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok||(ok==='correr'&&a.dataset.v==='tramos')));recUI();
-  if(ok==='inicio')renderHome();if(ok==='tramos'){if(phase==='run'){location.hash='correr';return}renderFeed()}if(ok==='ranking')renderRanking();if(ok==='amigos')renderFriends();if(ok==='perfil')renderPerfil();if(ok==='correr'){drawRoute();loadRef(shownSeg())}
+  if(ok==='inicio')renderHome();if(ok==='tramos'){if(phase==='run'){location.hash='correr';return}renderFeed()}if(ok==='ranking')renderRanking();if(ok==='amigos')renderFriends();if(ok==='perfil')renderPerfil();if(ok==='correr'){drawRoute();loadRef(shownSeg())}if(ok==='navegar'&&!nv.on)nvOpen();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);

@@ -343,10 +343,17 @@ nav.tabs{background:#070707ee;backdrop-filter:blur(10px);border-top:1px solid va
 nav.tabs a{font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#6a6865}
 nav.tabs a svg{stroke-width:1.5}
 nav.tabs a.on{color:var(--ink)}
-nav.tabs a.rec{top:-10px;color:var(--mut)}
+nav.tabs a.rec{top:0;margin-top:-22px;color:var(--mut)}
 nav.tabs .recb{width:54px;height:54px;background:#0a0a0a;border:1.5px solid var(--yel);box-shadow:0 0 22px #ff6b1a33}
 nav.tabs .recb i{width:20px;height:20px;background:var(--yel)}
 nav.tabs a.rec.on .recb{border-color:var(--yel);background:#160c06}
+/* Barra pegada abajo: los textos quedan justo encima de la raya de inicio del iPhone */
+nav.tabs{padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 14px))}
+nav.tabs a{align-content:end;padding-bottom:6px}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+/* iOS instalada: en pantallas cortas el alto útil sale recortado en lo que mide la barra de estado y sube el menú */
+@media (display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top))}}
+html.vshort nav.tabs{padding-bottom:0}
 #tabs a.new::after{background:var(--yel)}
 #toast{background:#ecebe8;border-radius:999px}
 .warn{background:#2a1a0c;color:#ffc79a;border:1px solid #ff6b1a44}
@@ -605,7 +612,7 @@ body.ecoOn #tele.clkin .tw[data-m="clk"] b{animation:tpClkIn .5s ease both!impor
 /* ===== Navegar + rodada en grupo ===== */
 body.nav nav.tabs{display:none}
 body.nav #camAl{top:calc(env(safe-area-inset-top,0px) + 150px)}
-body.nav #camAl:not(.on){visibility:hidden}
+#camAl:not(.on){visibility:hidden;transition:transform .35s ease-in,visibility 0s .35s}
 body.nav #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #v-navegar.on{position:fixed;inset:0;z-index:30;background:#0b0b0b;overflow:hidden}
 #nvMap{position:absolute;inset:0;background:#111}
@@ -2351,6 +2358,9 @@ function bindSheetNav(){
 }
 
 /* ===== Inicio: feed de pasadas tuyas y de tus amigos ===== */
+/* Respaldo iOS: si la pantalla útil sigue recortada, la raya de inicio ya queda fuera del menú y no hay que reservarle espacio */
+function vfit(){const g=screen.height-innerHeight;document.documentElement.classList.toggle('vshort',navigator.standalone===true&&innerHeight>innerWidth&&g>20&&g<=70)}
+['resize','orientationchange','hashchange','pageshow'].forEach(e=>addEventListener(e,()=>setTimeout(vfit,60)));vfit();
 function recUI(){const r=document.querySelector('#tabs a.rec');if(r)r.classList.toggle('live',phase==='run'||phase==='armed');
   const lb=$('liveBar');if(lb)lb.innerHTML=phase==='run'?'<a class="livebar" href="#correr">● Pasada en curso en '+esc(active?.name||'')+' · volver al cronómetro</a>':phase==='armed'?'<a class="livebar" style="background:#3ddc84;color:#0b0c0e" href="#correr">GPS activo esperando la salida · ver</a>':''}
 let homeCache=[],homePh={};

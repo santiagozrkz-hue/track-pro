@@ -1,12 +1,12 @@
 {
-  "build": 21,
-  "version": "1.0.21",
+  "build": 22,
+  "version": "1.0.22",
   "fecha": "22 dic 2026",
   "novedades": [
+    "Menú de abajo más compacto: más espacio para ver tu contenido",
     "Borra los avisos de actividad en Amigos y mira tus notificaciones con la campana",
     "Nuevo: Navegar. Busca tu destino y te guía con voz, giro por giro, con semáforos en la ruta",
     "Rodada en grupo en vivo: crea un código y ve a tu grupo en el mapa, con aviso si alguien se queda atrás o se detiene",
-    "Botón «Necesito ayuda»: tu grupo ve dónde estás y puede ir hasta ti",
-    "Avisos de cámaras de fotomulta de todo el país (listado oficial ANSV)"
+    "Botón «Necesito ayuda»: tu grupo ve dónde estás y puede ir hasta ti"
   ]
 }

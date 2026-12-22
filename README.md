@@ -9,3 +9,4 @@ Cronómetro automático por GPS para el tramo **Alto del Vino → La Vega** (Cun
 - `motos.js`: catálogo de marcas y referencias; la Kove 450 RR va destacada.
 
 Las pasadas se guardan primero en el teléfono y se suben al ranking cuando hay sesión y señal.
+- `conoce/`: página de presentación (https://trackpro.preflight350.sbs/conoce/). El código del recorrido 3D está en `conoce/src`; para regenerar `conoce/js/escena.js`: `cd conoce/src && npm install && npm run build`.

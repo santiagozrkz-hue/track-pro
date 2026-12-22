@@ -1,0 +1,1 @@
+{"name":"track-pro-conoce","private":true,"type":"module","scripts":{"build":"esbuild main.js --bundle --minify --format=iife --target=es2020 --outfile=../js/escena.js"},"devDependencies":{"esbuild":"^0.25.0"},"dependencies":{"three":"0.180.0"}}

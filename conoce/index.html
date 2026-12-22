@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Track Pro · Tu ruta, tu tiempo</title>
+<meta name="description" content="Track Pro cronometra tus rodadas por GPS: arranca solo en la salida, para solo en la meta y te muestra velocidad, inclinación y diferencia contra el récord. Gratis en Android y iPhone.">
+<link rel="canonical" href="https://trackpro.preflight350.sbs/conoce/">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Track Pro · Tu ruta, tu tiempo"><meta property="og:description" content="Cronómetro automático por GPS, telemetría en vivo y fantasmas para tus rodadas en carretera.">
+<meta property="og:url" content="https://trackpro.preflight350.sbs/conoce/"><meta property="og:image" content="https://trackpro.preflight350.sbs/conoce/img/portada.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="../icon-192.png">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Michroma;src:url(fonts/michroma.woff2) format("woff2");font-display:swap}
+:root{--neg:#080808;--tin:#f4f1ee;--mut:#a39e99;--or:#ff6b1a;--ver:#3ddc84;--cla:#eceae7;--gra:#141312;--gm:#625d58;--pad:clamp(20px,5vw,72px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--neg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{color:var(--tin);font:400 17px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+#lienzo{position:fixed;inset:0 0 auto 0;width:100%;height:100lvh;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
+.listo #lienzo{opacity:1}
+section{position:relative}
+.fijo{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;z-index:2}
+.t{position:relative;z-index:2}
+.claro{background:var(--cla);color:var(--gra)}
+h2,.gr{font-weight:300;letter-spacing:-.045em;line-height:1.02;font-size:clamp(42px,7.2vw,112px);text-wrap:balance}
+p.sub{font-size:clamp(17px,1.55vw,23px);line-height:1.42;letter-spacing:-.01em;color:var(--mut);max-width:34ch;text-wrap:pretty}
+.claro p.sub{color:var(--gm)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* barra */
+#barra{position:fixed;z-index:20;inset:0 0 auto 0;display:flex;align-items:center;gap:28px;padding:max(14px,env(safe-area-inset-top)) var(--pad) 14px;transition:color .4s}
+#barra::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#080808cc,#08080800);transition:opacity .4s}
+#barra.osc{color:var(--gra)}#barra.osc::before{background:linear-gradient(#eceae7f2 40%,#eceae700)}
+#barra .m{font:400 14px/1 Michroma,sans-serif;letter-spacing:.24em;text-decoration:none;text-transform:uppercase;white-space:nowrap}
+#barra .m span{color:var(--or)}
+#barra nav{margin-left:auto;display:flex;gap:26px;font-size:14px}
+#barra nav a{text-decoration:none}#barra nav a:not(.b){opacity:.75;padding:8px 0}#barra nav a:not(.b):hover{opacity:1}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:99px;background:var(--or);color:#120800;font-weight:600;font-size:17px;text-decoration:none;letter-spacing:-.01em;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s}
+.b:hover{background:#ff8540}.b:active{transform:scale(.97)}
+.b.l{background:#ffffff17;color:var(--tin);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.b.l:hover{background:#ffffff2b}
+#barra .b{min-height:40px;padding:0 18px;font-size:14px}
+:focus-visible{outline:2px solid var(--or);outline-offset:4px;border-radius:8px}
+@media(max-width:760px){#barra nav a:not(.b){display:none}}
+/* recorrido */
+#ruta{height:820vh;background:var(--neg)}
+.cap{position:absolute;left:var(--pad);right:var(--pad);top:12svh;opacity:0;will-change:transform,opacity}
+.cap h2{font-size:clamp(42px,6vw,96px)}.cap p.sub{margin-top:14px;color:#cfc8c2}
+.cap.c{text-align:center;display:grid;justify-items:center}
+#ini{top:auto;bottom:max(34px,calc(env(safe-area-inset-bottom) + 20px));opacity:1;display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+#ini p{font-size:clamp(21px,2vw,30px);line-height:1.18;letter-spacing:-.025em;max-width:22ch}
+#ini div{display:flex;gap:10px;flex-wrap:wrap}
+#fin b{display:block;font-weight:200;font-size:clamp(92px,19vw,300px);letter-spacing:-.065em;line-height:.9;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.cap{top:13svh}#ini{display:grid;justify-items:center;text-align:center}#ini div{justify-content:center}}
+/* manifiesto */
+#idea{height:250vh}
+#idea .t{padding:24vh var(--pad) 0;max-width:min(1180px,74vw)}
+#idea .gr{font-size:clamp(34px,4.9vw,78px);line-height:1.08;text-wrap:wrap}
+#idea .gr i{font-style:normal;opacity:.13}
+#idea dl{display:flex;gap:clamp(24px,5vw,80px);margin-top:12vh;flex-wrap:wrap}
+#idea dt{font-weight:200;font-size:clamp(48px,6vw,96px);letter-spacing:-.055em;line-height:1}
+#idea dd{color:var(--gm);max-width:20ch;margin-top:8px}
+@media(max-width:760px){#idea .t{max-width:none;padding-top:16vh}#idea dl{gap:26px 34px;margin-top:9vh}}
+/* telemetría */
+#tele{height:640vh}
+#tele h2{font-size:clamp(38px,5vw,80px);position:absolute;z-index:2;left:var(--pad);right:var(--pad);top:13svh;text-align:center}
+.pieza{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:6svh;text-align:center;opacity:0;display:grid;justify-items:center}
+.pieza b{font-weight:400;font-size:clamp(28px,3.4vw,52px);letter-spacing:-.04em;line-height:1.08}
+.pieza p{margin-top:10px;max-width:46ch!important}
+/* fantasma */
+#fan{height:560vh;background:var(--neg)}
+#fan h2{position:absolute;left:var(--pad);top:14svh;z-index:2;max-width:9ch}
+#fan .sub{position:absolute;left:var(--pad);z-index:2;bottom:10svh}
+#brecha{position:absolute;z-index:2;right:var(--pad);bottom:9svh;text-align:right;opacity:0}
+#brecha b{display:block;font-weight:200;font-size:clamp(76px,11vw,176px);letter-spacing:-.06em;line-height:.95;font-variant-numeric:tabular-nums;color:var(--ver)}
+#brecha span{text-shadow:0 0 10px #080808,0 0 10px #080808;color:var(--mut);font-size:15px}
+.et{position:absolute;z-index:2;left:0;top:0;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;text-shadow:0 1px 8px #000}
+@media(max-width:760px){#fan h2{max-width:none;right:var(--pad)}#fan .sub{bottom:auto;top:calc(14svh + 112px);font-size:16px}#brecha{left:0;right:0;text-align:center}}
+/* tablero de tiempos */
+#rank{background:var(--neg);padding:22vh var(--pad) 26vh}
+#rank h2{max-width:12ch}
+#tab{margin-top:9vh;display:grid;gap:clamp(8px,.8vw,12px);font:400 clamp(12px,1.46vw,25px)/1 Michroma,monospace;overflow:hidden}
+.fila{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(12px,2.6vw,46px);align-items:center}
+.fila .g{display:flex;gap:3px}
+.fila .g i{font-style:normal;display:grid;place-items:center;width:1.62em;height:2.3em;background:linear-gradient(#1d1c1b 49.2%,#000 49.2% 50.8%,#191817 50.8%);border-radius:4px;color:#eee8e2}
+.fila .g i.v{color:transparent}
+.fila .r i{color:var(--or)}.fila .yo i{color:var(--ver)}
+#rank .nota{margin-top:26px;color:#8b8580;font-size:14px}
+@media(max-width:900px){#tab{font-size:min(2.75vw,17px)}.fila{gap:2.4vw}.fila .g{gap:2px}.fila .g i{width:1.5em;height:2.7em;border-radius:3px}}
+@media(max-width:560px){#tab{font-size:2.62vw;gap:2.4vw}.fila .g i{height:3.3em}}
+/* más */
+#mas{height:620vh}
+.paso{position:absolute;z-index:2;left:var(--pad);top:50%;width:min(46vw,680px);opacity:0;will-change:transform,opacity}
+.paso h2{font-size:clamp(40px,5.6vw,88px)}
+.paso p.sub{margin-top:22px;max-width:36ch}
+@media(max-width:760px){.paso{top:12svh;width:auto;right:var(--pad)}.paso p.sub{margin-top:12px;font-size:16px;max-width:none}.paso h2{font-size:clamp(36px,10.4vw,52px)}}
+/* cierre */
+#baja{height:210vh;background:var(--neg)}
+#baja .t{position:absolute;inset:0;display:grid;justify-items:center;align-content:start;text-align:center;padding:15svh var(--pad) 0;gap:26px}
+#baja .bs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#baja p.sub{color:#cfc8c2;max-width:44ch}
+footer{position:relative;z-index:3;background:#050505;padding:56px var(--pad) max(40px,env(safe-area-inset-bottom));color:#8f8984;font-size:14px;display:grid;gap:18px}
+footer p{max-width:78ch}footer strong{color:var(--tin);font-weight:500}
+footer nav{display:flex;gap:22px;flex-wrap:wrap;color:var(--tin)}footer nav a{padding:6px 0}
+/* sin WebGL o con movimiento reducido, todo se lee igual */
+.plano #lienzo{display:none}
+.plano #ruta,.plano #tele,.plano #fan,.plano #mas,.plano #baja,.plano #idea{height:auto;padding-bottom:12vh}
+.plano .fijo{position:static;height:auto;overflow:visible;padding:14vh var(--pad) 0;display:grid;gap:9vh}
+.plano .cap,.plano .pieza,.plano .paso,.plano #brecha,.plano #tele h2,.plano #fan h2,.plano #fan .sub,.plano #baja .t{position:relative;inset:auto;opacity:1!important;transform:none!important;width:auto}
+.plano #ruta .fijo::before{content:"";aspect-ratio:1200/630;background:url(img/portada.jpg) center/cover;border-radius:18px}.plano .et{display:none}.plano #idea .gr i{opacity:1!important}
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<header id="barra"><a class="m" href="#ruta">Track <span>Pro</span></a><nav aria-label="Secciones"><a href="#tele">Telemetría</a><a href="#fan">Fantasma</a><a href="#rank">Ranking</a><a href="#mas">En la ruta</a><a class="b" href="#baja">Descargar</a></nav></header>
+<main>
+<section id="ruta"><div class="fijo">
+  <h1 class="sr">Track Pro, cronómetro GPS y telemetría para rodadas en carretera</h1>
+  <div class="cap t" id="ini" data-v="0,.55"><p>Tu ruta. Tu tiempo. Tu récord.</p><div><a class="b" href="../descargas/track-pro.apk">Descargar para Android</a><a class="b l" href="../">Abrir en iPhone</a></div></div>
+  <div class="cap c t" data-v="1,1.95"><h2>Pon el celular en&nbsp;la&nbsp;moto.</h2><p class="sub">Se convierte en tu tablero.</p></div>
+  <div class="cap c t" data-v="2,2.8"><h2>Cruza la salida.</h2><p class="sub">El reloj arranca solo, por GPS.</p></div>
+  <div class="cap c t" data-v="3.05,4.75"><h2>Cada curva, medida.</h2><p class="sub">Velocidad, inclinación y diferencia contra el récord, en vivo.</p></div>
+  <div class="cap c t" data-v="4.8,5.55"><h2>Cruza la meta.</h2><p class="sub">Se detiene y se guarda solo, haya señal o no.</p></div>
+  <div class="cap c t" id="fin" data-v="5.8,7.6"><b>21:18.0</b><p class="sub">Del Alto del Vino a La Vega.</p></div>
+</div></section>
+<section id="idea" class="claro"><div class="t">
+  <p class="gr" id="frase">Conoces la carretera de memoria. Ahora también sabes cuánto te tomó, dónde ganaste tiempo y dónde lo dejaste.</p>
+  <dl><div><dt>27,1 km</dt><dd>Del letrero del Alto del Vino a la recta antes de La Vega</dd></div><div><dt>0 toques</dt><dd>Para arrancar y parar el cronómetro</dd></div></dl>
+</div></section>
+<section id="tele" class="claro"><div class="fijo">
+  <h2 data-v="0,1.1">Un tablero completo. En tu celular.</h2>
+  <div class="pieza" data-n="centro"><b>Velocidad y tiempo</b><p class="sub">Lo primero que ves, en grande y sin distracciones.</p></div>
+  <div class="pieza" data-n="inclinacion"><b>Ángulo de inclinación</b><p class="sub">Cuánto acuestas la moto a cada lado, con los sensores del celular.</p></div>
+  <div class="pieza" data-n="marcha"><b>Marcha y RPM</b><p class="sub">En Android, con un adaptador OBD2 Bluetooth compatible con tu moto.</p></div>
+  <div class="pieza" data-n="mapa"><b>Tu posición en el tramo</b><p class="sub">La ruta completa y cuánto llevas recorrido.</p></div>
+  <div class="pieza" data-n="pie"><b>Contra el récord</b><p class="sub">Sabes si vas adelante o atrás antes de llegar a la meta.</p></div>
+</div></section>
+<section id="fan"><div class="fijo">
+  <h2 class="t">Corre contra un fantasma.</h2>
+  <p class="sub t">Compara tu pasada con la de otro piloto, metro a metro, sobre la misma ruta.</p>
+  <div class="et" id="e1">Tú</div><div class="et" id="e2">Fantasma</div>
+  <div id="brecha"><b>−0,0 s</b><span>Vas adelante. Pasada de ejemplo.</span></div>
+</div></section>
+<section id="rank"><div class="t"><h2>Cada tramo tiene su tabla.</h2><div id="tab" role="table" aria-label="Ranking de ejemplo del tramo Alto del Vino – La Vega"></div><p class="nota">Alto del Vino – La Vega. Pilotos y tiempos de ejemplo.</p></div></section>
+<section id="mas" class="claro"><div class="fijo">
+  <div class="paso"><h2>Te guía con voz.</h2><p class="sub">Busca tu destino y sigue la ruta giro por giro, con avisos de semáforos y cámaras de fotomulta.</p></div>
+  <div class="paso"><h2>Rueda con tu grupo.</h2><p class="sub">Comparte un código y mira a todos en el mapa. Si alguien se queda atrás o se detiene, la app te avisa.</p></div>
+  <div class="paso"><h2>Revive la pasada.</h2><p class="sub">Velocidad, altura y recorrido completos, con las fotos y el video de la rodada.</p></div>
+  <div class="paso"><h2>Papeles al día.</h2><p class="sub">SOAT, técnico-mecánica, impuesto y licencia. Te avisa antes de que se venzan y los abres sin señal.</p></div>
+</div></section>
+<section id="baja"><div class="fijo"><div class="t"><h2>Nos vemos en la salida.</h2><p class="sub">Track Pro es gratis. En Android descargas la app; en iPhone la abres en Safari y la agregas a tu pantalla de inicio.</p><div class="bs"><a class="b" href="../descargas/track-pro.apk">Descargar para Android</a><a class="b l" href="../">Abrir en iPhone</a></div></div></div></section>
+</main>
+<footer><nav aria-label="Enlaces"><a href="../">Abrir la app</a><a href="../privacidad.html">Política de privacidad</a><a href="mailto:privacidad@preflight350.sbs">Contacto</a></nav>
+<p>Track Pro registra tus recorridos; no es una invitación a competir en vía pública. Respeta los límites de velocidad y las normas de tránsito, y no manipules el celular mientras conduces.</p>
+<p>La ruta del mapa es la real; el relieve y la carretera en 3D son ilustrativos. Los pilotos y tiempos que aparecen son de ejemplo.</p>
+<p>Desarrollada por <strong>Santiago Sanabria Idarraga</strong></p></footer>
+<script src="js/escena.js" defer></script>
+</body>
+</html>

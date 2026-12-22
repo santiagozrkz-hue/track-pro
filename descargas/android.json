@@ -1,12 +1,12 @@
 {
-  "build": 23,
-  "version": "1.0.23",
+  "build": 25,
+  "version": "1.0.25",
   "fecha": "22 dic 2026",
   "novedades": [
+    "Pide entrar a un grupo: el creador acepta o rechaza y te llega el aviso",
+    "Compara los fantasmas de dos pilotos cualesquiera: elige el tramo, los dos pilotos y míralos correr en el mapa",
     "Toca cualquier pasada del Feed y mira sus estadísticas, con las fotos y el video abajo",
     "Menú de abajo más compacto: más espacio para ver tu contenido",
-    "Borra los avisos de actividad en Amigos y mira tus notificaciones con la campana",
-    "Nuevo: Navegar. Busca tu destino y te guía con voz, giro por giro, con semáforos en la ruta",
-    "Rodada en grupo en vivo: crea un código y ve a tu grupo en el mapa, con aviso si alguien se queda atrás o se detiene"
+    "Borra los avisos de actividad en Amigos y mira tus notificaciones con la campana"
   ]
 }

@@ -318,6 +318,8 @@ select,input{background:#111;border:1px solid var(--line)}
 .stats div,.met div{border-radius:14px;text-align:left;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
 .stats b,.met b{font-weight:300;font-size:28px;letter-spacing:-.02em;text-transform:none}
 .met b{font-size:24px}
+.met.run b{font-size:clamp(18px,5.6vw,24px)}.met.run small{font-size:12px;letter-spacing:0;color:var(--mut)}
+#phBox h3,#vidBox h3{margin:18px 0 8px}#socBox{margin-top:16px}.met.run~h3{margin:18px 0 8px}
 .li .pos,.top .pos{font-family:Michroma,Inter,sans-serif;font-weight:400;font-size:13px;color:var(--yel);transform:none}
 .top.r2 .pos,.top.r3 .pos{color:var(--ink)}
 .li .t,.top .t,.pod b,.cmpLeg b,.scard .nums b{font-weight:300;letter-spacing:-.02em}
@@ -1318,14 +1320,16 @@ function showRun(r,p,focusVid){
   $('shT').textContent=(r.finish_mode==='aprox'?'≈ ':'')+fmt(r.sec)+' · '+sg.name;
   let x=0;const xs=[],sp=[],al=[],xa=[];tr.forEach((q,i)=>{if(i)x+=dist({lat:tr[i-1][1],lon:tr[i-1][2]},{lat:q[1],lon:q[2]})/1000;xs.push(x);sp.push(q[4]);if(q[3]!=null){xa.push(x);al.push(q[3])}});
   $('shBody').innerHTML=(r.finish_mode==='aprox'?'<div class="warn" style="display:block;margin:6px 0">Llegada aproximada: el GPS no registró el paso exacto por la meta, así que el tiempo se tomó en el punto más cercano a ella.</div>':'')+'<div class="sub">'+esc(p?.name||p?.username||'')+' · '+esc(r.moto||'')+' · '+ago(r.created_at)+'</div>'+
-    '<div class="met"><div>Tiempo<b>'+fmt(r.sec)+'</b></div><div>Distancia<b>'+nf(r.km,2)+' km</b></div><div>Vel. media<b>'+nf(r.avg_kmh)+' km/h</b></div>'+
-    '<div>Vel. máxima<b>'+nf(r.max_kmh)+' km/h</b></div><div>Desnivel −<b>'+nf(r.elev_loss_m)+' m</b></div><div>Desnivel +<b>'+nf(r.elev_gain_m)+' m</b></div>'+
-    '<div>Altura máx.<b>'+nf(r.alt_max_m)+' m</b></div><div>Altura mín.<b>'+nf(r.alt_min_m)+' m</b></div><div>Muestras<b>'+(r.points??'–')+' · '+nf(r.sample_hz,1)+' Hz</b></div></div>'+
+    '<div class="met run"><div>Tiempo<b>'+fmt(r.sec)+'</b></div><div>Distancia<b>'+nf(r.km,2)+'<small> km</small></b></div><div>Vel. media<b>'+nf(r.avg_kmh)+'<small> km/h</small></b></div>'+
+    '<div>Vel. máxima<b>'+nf(r.max_kmh)+'<small> km/h</small></b></div><div>Desnivel −<b>'+nf(r.elev_loss_m)+'<small> m</small></b></div><div>Desnivel +<b>'+nf(r.elev_gain_m)+'<small> m</small></b></div>'+
+    '<div>Altura máx.<b>'+nf(r.alt_max_m)+'<small> m</small></b></div><div>Altura mín.<b>'+nf(r.alt_min_m)+'<small> m</small></b></div><div>Muestras<b>'+(r.points??'–')+'<small> · '+nf(r.sample_hz,1)+' Hz</small></b></div></div>'+
     (tr.length>1?'<h3>Velocidad</h3><div class="chart" id="cSp"><svg></svg></div>'+(al.length>1?'<h3>Elevación</h3><div class="chart" id="cAl"><svg></svg></div>':''):'<p class="mut">'+(r.track_scope==='hidden'?I('lock')+' Este piloto solo comparte sus recorridos con sus amigos.':'Esta pasada no tiene recorrido guardado.')+'</p>');
   const own=r.id&&me&&r.user_id===me.id;
   if(own&&r.has_track){const pv=profile?.track_visibility==='friends'?'solo amigos':'todos';
     $('shBody').querySelector('.met').insertAdjacentHTML('afterend','<label style="display:block;margin-top:12px">¿Quién ve el recorrido de esta pasada?<select id="runVis" style="margin-top:6px"><option value="">Como mi perfil ('+pv+')</option><option value="all"'+(r.visibility==='all'?' selected':'')+'>Todos los pilotos</option><option value="friends"'+(r.visibility==='friends'?' selected':'')+'>Solo mis amigos</option></select></label>');
     $('runVis').onchange=async e=>{const v=e.target.value||null;const {error}=await sb.rpc('set_run_visibility',{rid:+r.id,vis:v});if(error){toast('No se pudo guardar');return}r.visibility=v;toast('Listo')}}
+  /* Cada bloque se inserta justo debajo de las cifras, así que el orden final es: cifras, fotos, video, comentarios */
+  if(r.id&&me&&!me.offline){$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="socBox"></div>');loadSocial(r)}
   if(vidUrl(r.video_url)||own){
     $('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="vidBox"><h3>Video de la pasada</h3>'+(vidUrl(r.video_url)?'<a class="vid" style="font-size:15px;padding:8px 16px" href="'+esc(r.video_url)+'" target="_blank" rel="noopener noreferrer">'+I('play')+' Ver video</a>':'<p class="mut">Sube tu video a TikTok, Instagram o YouTube y pega aquí el link.</p>')+
       (own?'<div class="row" style="gap:8px;margin-top:10px"><input id="vidIn" class="grow" style="width:auto" type="url" inputmode="url" maxlength="500" placeholder="https://www.tiktok.com/…" aria-label="Link del video" value="'+esc(r.video_url||'')+'"><button class="hot" id="vidSave">Guardar</button></div><p class="small mut" style="margin:6px 0 0">Puedes ponerlo o cambiarlo cuando quieras, por ejemplo después de editar el video.</p>':'')+'</div>');
@@ -1333,7 +1337,7 @@ function showRun(r,p,focusVid){
       const {error}=await sb.rpc('set_run_video',{rid:+r.id,url:u||null});if(error){toast('No se pudo guardar el video');return}
       r.video_url=u||null;toast(u?'Video guardado':'Video quitado');showRun(r,p);renderMine();if(typeof renderRanking==='function'&&location.hash==='#ranking')renderRanking()};
   }
-  if(r.id&&me&&!me.offline){$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="socBox"></div>');loadSocial(r);$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="phBox"></div>');loadPhotos(r)}
+  if(r.id&&me&&!me.offline){$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<div id="phBox"></div>');loadPhotos(r)}
   if(r.pend!=null)$('shBody').querySelector('.met').insertAdjacentHTML('afterend','<p class="small mut">Cuando esta pasada se suba al ranking podrás agregarle el link del video.</p>');
   $('sheet').className='on';
   if(focusVid==='fotos')setTimeout(()=>{const b=$('phBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},700);
@@ -1347,7 +1351,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').className
 const RUNCOLS='id,user_id,segment,sec,km,moto,created_at,max_kmh,avg_kmh,elev_gain_m,elev_loss_m,alt_max_m,alt_min_m,points,sample_hz,video_url,finish_mode';
 /* El recorrido solo llega por public_run: completo, si es tuyo o si el piloto lo comparte (todos o solo amigos) */
 async function getRun(id){const {data:pub}=await sb.rpc('public_run',{rid:+id});return pub||null}
-async function openRun(id){const data=await getRun(id);if(data)showRun(data,data.profiles);else toast('No se pudo abrir esta pasada')}
+async function openRun(id){const data=await getRun(id);if(data){showRun(data,data.profiles);$('sheet').querySelector('.sh').scrollTop=0}else toast('No se pudo abrir esta pasada')}
 
 let mineCache=[];
 async function renderMine(){
@@ -2363,7 +2367,7 @@ function vfit(){const g=screen.height-innerHeight;document.documentElement.class
 ['resize','orientationchange','hashchange','pageshow'].forEach(e=>addEventListener(e,()=>setTimeout(vfit,60)));vfit();
 function recUI(){const r=document.querySelector('#tabs a.rec');if(r)r.classList.toggle('live',phase==='run'||phase==='armed');
   const lb=$('liveBar');if(lb)lb.innerHTML=phase==='run'?'<a class="livebar" href="#correr">● Pasada en curso en '+esc(active?.name||'')+' · volver al cronómetro</a>':phase==='armed'?'<a class="livebar" style="background:#3ddc84;color:#0b0c0e" href="#correr">GPS activo esperando la salida · ver</a>':''}
-let homeCache=[],homePh={};
+let homeCache=[];
 async function renderHome(){recUI();
   if(me)loadDocs().then(()=>{if($('docsAlert'))$('docsAlert').innerHTML=docsHomeHtml()});else if($('docsAlert'))$('docsAlert').innerHTML='';
   if(sb&&me&&!me.offline&&navigator.onLine)loadSugs(false).then(paintSugs);else if($('homeSugs'))$('homeSugs').innerHTML='';
@@ -2371,10 +2375,10 @@ async function renderHome(){recUI();
   if(me.offline||!navigator.onLine){$('homeFeed').innerHTML='<div class="empty">Sin conexión. El feed se carga cuando vuelva la señal; puedes grabar igual con el botón ● de abajo.</div>';return}
   const {data,error}=await sb.from('runs').select(RUNCOLS+',profiles!runs_user_id_fkey(username,name,avatar_url)').order('created_at',{ascending:false}).limit(30);
   if(error){$('homeFeed').innerHTML='<div class="empty">No se pudo cargar el feed.</div>';return}
-  homeCache=data||[];const [sm,pm]=await Promise.all([socMap(homeCache.map(r=>r.id)),photosOf(homeCache.map(r=>r.id))]);homePh=pm;
+  homeCache=data||[];const [sm,pm]=await Promise.all([socMap(homeCache.map(r=>r.id)),photosOf(homeCache.map(r=>r.id))]);
   $('homeFeed').innerHTML=homeCache.length?homeCache.map((r,i)=>{const n=r.user_id===me.id?'Tú':(r.profiles?.name||r.profiles?.username||'Piloto'),x=sm[r.id]||{likes:0,comments:0,liked:false},sg=segById(r.segment)||{name:r.segment};
     return '<article class="pcard"><div class="hd" data-prof="'+esc(r.user_id)+'">'+av(n,0,r.profiles?.avatar_url)+'<div class="grow"><div class="nm">'+esc(n)+'</div><div class="sub">'+esc(r.moto||'')+' · '+ago(r.created_at)+'</div></div></div>'+
-      '<div class="ban" '+(pm[r.id]?'data-hph="'+i+'"':'data-hrun="'+i+'"')+'>'+(pm[r.id]?'<img class="ph own" loading="lazy" src="'+esc(pm[r.id][0].url)+'" alt="Foto de la rodada">'+(pm[r.id].length>1?'<span class="phn">'+I('cam')+' '+pm[r.id].length+'</span>':''):segPhoto(r.segment))+'<div class="tm"><b>'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+'</b><span>'+esc(sg.name)+'</span> <span class="mut" style="font-weight:400">· '+nf(r.avg_kmh)+' km/h</span></div></div>'+
+      '<div class="ban" data-hopen="'+i+'">'+(pm[r.id]?'<img class="ph own" loading="lazy" src="'+esc(pm[r.id][0].url)+'" alt="Foto de la rodada">'+(pm[r.id].length>1?'<span class="phn">'+I('cam')+' '+pm[r.id].length+'</span>':''):segPhoto(r.segment))+'<div class="tm"><b>'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+'</b><span>'+esc(sg.name)+'</span> <span class="mut" style="font-weight:400">· '+nf(r.avg_kmh)+' km/h</span></div></div>'+
       '<div class="ft"><button type="button" class="ghost lk'+(x.liked?' on':'')+'" data-hlk="'+i+'">'+I('heart')+' '+x.likes+'</button><button type="button" class="ghost" data-hrun="'+i+'">'+I('chat')+' '+x.comments+'</button><button type="button" class="ghost" data-hrep="'+i+'">Ver recorrido</button>'+vidA(r.video_url).replace('class="vid"','class="vid" style="margin:0"')+'</div></article>'}).join('')
    :'<div class="empty">Aún no hay pasadas. Agrega amigos en <a href="#amigos" style="color:var(--yel)">Amigos</a> o toca el botón ● para grabar la primera.</div>';
 }
@@ -2382,7 +2386,7 @@ $('homeFeed').onclick=async e=>{if(e.target.closest('a'))return;
   const lk=e.target.closest('[data-hlk]');if(lk){const r=homeCache[+lk.dataset.hlk];const on=lk.classList.contains('on');
     const {error}=on?await sb.from('run_likes').delete().eq('run_id',r.id).eq('user_id',me.id):await sb.from('run_likes').insert({run_id:r.id});
     if(error){toast('Solo los amigos de este piloto pueden dar like');return}const n=parseInt(lk.textContent.replace(/\D/g,''))||0;lk.classList.toggle('on',!on);lk.innerHTML=I('heart')+' '+(on?n-1:n+1);return}
-  const hp=e.target.closest('[data-hph]');if(hp){const L=homePh[homeCache[+hp.dataset.hph].id]||[];if(L.length)lightbox(L.map(x=>x.url),0);return}
+  const op=e.target.closest('[data-hopen]');if(op){openRun(homeCache[+op.dataset.hopen].id);return}
   const rp=e.target.closest('[data-hrep]');if(rp){openReplay(homeCache[+rp.dataset.hrep].id);return}
   const rn=e.target.closest('[data-hrun]');if(rn){const r=homeCache[+rn.dataset.hrun];openRun(r.id).then(()=>setTimeout(()=>{const b=$('socBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},600));return}
   const pf=e.target.closest('[data-prof]');if(pf){if(pf.dataset.prof===me.id)location.hash='perfil';else openProfile(pf.dataset.prof)}};

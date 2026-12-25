@@ -58,6 +58,10 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .pcard .ban .tm{position:absolute;left:14px;bottom:10px;z-index:1}
 .pcard .ban .tm b{display:block;font-family:Inter;font-weight:800;font-size:46px;line-height:.9;transform:skewX(-9deg)}
 .pcard .ban .tm span{font-size:14px;font-weight:700}
+.pgrid .pt .pl{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff}.pgrid .pt .pl svg,.scard .sh0 .pl svg{width:44px;height:44px;padding:11px;border-radius:50%;background:#000a}
+.pgrid .pt.nop{background:linear-gradient(135deg,#2a2d31,#121315)}
+.scard .sh0[data-cov]{cursor:pointer}.scard .sh0 .phn{position:absolute;right:10px;bottom:10px;z-index:1;background:#000a;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.scard .sh0 .pl{position:absolute;inset:0;z-index:1;display:grid;place-items:center;color:#fff}
+.upb{margin-top:10px;font-size:13px;color:var(--mut)}.upb i{display:block;height:6px;border-radius:9px;background:var(--bg3);overflow:hidden;margin-top:6px}.upb i b{display:block;height:100%;width:0;background:var(--yel);transition:width .2s}
 .pcard .ban .phn{position:absolute;right:10px;bottom:10px;z-index:1;background:#000a;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
 .pcard .ban img.own{filter:saturate(1.1) contrast(1.05) brightness(.9)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
@@ -70,7 +74,7 @@ nav.tabs a.rec.on .recb{border-color:var(--yel)}nav.tabs a.rec.live .recb i{bord
 .phb{position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid #ffffff2a;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
 .phb input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;width:100%}
 #lbx{position:fixed;inset:0;z-index:90;background:#000e;display:none;align-items:center;justify-content:center}#lbx.on{display:flex}
-#lbx img{max-width:100%;max-height:100%;object-fit:contain}
+#lbx img,#lbx video{max-width:100%;max-height:100%;object-fit:contain}#lbx [hidden]{display:none}
 #lbx button{position:absolute;background:#0008;color:#fff;border:0;border-radius:50%;width:44px;height:44px;min-height:0;padding:0;font-size:22px}
 #lbx .c{top:max(12px,env(safe-area-inset-top));right:12px}#lbx .p{left:8px;top:50%}#lbx .n{right:8px;top:50%}
 #lbx .k{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fffc;font-size:13px}
@@ -241,7 +245,7 @@ input[type=range]{width:100%;accent-color:var(--yel);min-height:36px;padding:0;b
 .scard .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;text-align:center;font-size:12px;color:var(--mut)}
 .scard .nums b{display:block;font-family:Inter;font-size:20px;color:var(--ink);white-space:nowrap}
 .scard .acts{display:flex;gap:8px;flex-wrap:wrap}
-.scard .acts button{flex:1}
+.scard .acts button{flex:1 1 auto;white-space:nowrap}.scard .acts [data-run-seg]{flex-basis:100%}
 .coordrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .okc{font-size:13px;color:var(--ok);min-height:1.3em}
 .badc{font-size:13px;color:var(--red)}
@@ -890,7 +894,7 @@ button.sos{background:#e8231a;color:#fff;border-color:#e8231a}
   <a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></svg>Perfil</a>
 </nav>
 <div id="toast" role="status"></div>
-<div id="lbx" role="dialog" aria-label="Foto"><img alt="Foto de la rodada"><button class="p" aria-label="Anterior">‹</button><button class="n" aria-label="Siguiente">›</button><button class="c" aria-label="Cerrar">✕</button><div class="k"></div></div>
+<div id="lbx" role="dialog" aria-label="Foto o video"><img alt="Foto"><video controls playsinline preload="metadata" hidden></video><button class="p" aria-label="Anterior">‹</button><button class="n" aria-label="Siguiente">›</button><button class="c" aria-label="Cerrar">✕</button><div class="k"></div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><div class="row"><h2 class="grow" id="shT">Pasada</h2><button class="sec" id="shX" aria-label="Cerrar">✕</button></div><div id="shBody"></div></div></div>
 
 <script src="motos.js"></script>
@@ -1801,11 +1805,16 @@ async function addRunPhotos(rid,files,done){files=[...(files||[])].filter(f=>/^i
 async function delRunPhoto(ph,done){const {error}=await sb.from('run_photos').delete().eq('id',ph.id);if(error){toast('No se pudo borrar');return}
   const op=(ph.url.split('/object/public/fotos/')[1]||'');if(op)sb.storage.from('fotos').remove([decodeURIComponent(op)]);toast('Foto borrada');if(done)done()}
 let lbL=[],lbI=0;
+/* Cada elemento es la url de una foto o {url,video:true,poster} */
 function lightbox(urls,i){lbL=urls;lbI=i||0;lbShow();$('lbx').className='on'}
-function lbShow(){const b=$('lbx');b.querySelector('img').src=lbL[lbI];b.querySelector('.k').textContent=lbL.length>1?(lbI+1)+' / '+lbL.length:'';b.querySelector('.p').hidden=b.querySelector('.n').hidden=lbL.length<2}
-$('lbx').onclick=e=>{if(e.target.closest('.p')){lbI=(lbI+lbL.length-1)%lbL.length;lbShow();return}if(e.target.closest('.n')){lbI=(lbI+1)%lbL.length;lbShow();return}$('lbx').className=''};
-{let sx=null;$('lbx').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('lbx').addEventListener('touchend',e=>{if(sx==null||lbL.length<2)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50){lbI=(lbI+(d<0?1:lbL.length-1))%lbL.length;lbShow()}})}
-document.addEventListener('keydown',e=>{if(!$('lbx').classList.contains('on'))return;if(e.key==='Escape'){$('lbx').className='';e.stopImmediatePropagation()}if(e.key==='ArrowRight'&&lbL.length>1){lbI=(lbI+1)%lbL.length;lbShow()}if(e.key==='ArrowLeft'&&lbL.length>1){lbI=(lbI+lbL.length-1)%lbL.length;lbShow()}},true);
+function lbStop(){const v=$('lbx').querySelector('video');v.pause();if(v.getAttribute('src')){v.removeAttribute('src');v.load()}}
+function lbClose(){lbStop();$('lbx').className=''}
+function lbShow(){const b=$('lbx'),x=lbL[lbI],im=b.querySelector('img'),v=b.querySelector('video');lbStop();im.hidden=!!x.video;v.hidden=!x.video;
+  if(x.video){if(okUrl(x.poster))v.poster=x.poster;else v.removeAttribute('poster');v.src=x.url;v.play().catch(()=>{})}else im.src=x;
+  b.querySelector('.k').textContent=lbL.length>1?(lbI+1)+' / '+lbL.length:'';b.querySelector('.p').hidden=b.querySelector('.n').hidden=lbL.length<2}
+$('lbx').onclick=e=>{if(e.target.closest('video'))return;if(e.target.closest('.p')){lbI=(lbI+lbL.length-1)%lbL.length;lbShow();return}if(e.target.closest('.n')){lbI=(lbI+1)%lbL.length;lbShow();return}lbClose()};
+{let sx=null;$('lbx').addEventListener('touchstart',e=>{sx=e.target.closest('video')?null:e.touches[0].clientX},{passive:true});$('lbx').addEventListener('touchend',e=>{if(sx==null||lbL.length<2)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50){lbI=(lbI+(d<0?1:lbL.length-1))%lbL.length;lbShow()}})}
+document.addEventListener('keydown',e=>{if(!$('lbx').classList.contains('on'))return;if(e.key==='Escape'){lbClose();e.stopImmediatePropagation()}if(e.key==='ArrowRight'&&lbL.length>1){lbI=(lbI+1)%lbL.length;lbShow()}if(e.key==='ArrowLeft'&&lbL.length>1){lbI=(lbI+lbL.length-1)%lbL.length;lbShow()}},true);
 async function loadPhotos(r){const box=$('phBox');if(!box)return;const L=(await photosOf([r.id]))[r.id]||[];const own=r.user_id===me.id;
   if(!$('phBox'))return;if(!L.length&&!own){box.innerHTML='';return}
   box.innerHTML='<h3>Fotos de la rodada'+(L.length?' <span class="mut small">('+L.length+')</span>':'')+'</h3><div class="pgrid">'+L.map((x,i)=>'<div class="pt" data-lb="'+i+'"><img loading="lazy" src="'+esc(x.url)+'" alt="Foto '+(i+1)+'">'+(own?'<button type="button" class="x" data-delp="'+i+'" aria-label="Borrar foto">✕</button>':'')+'</div>').join('')+
@@ -1948,7 +1957,7 @@ async function onSession(session,username){
   return ok;
 }
 /* ===== Privacidad (Ley 1581 de 2012) ===== */
-const PRIV_V='2026-12-15c';let privOk=false;
+const PRIV_V='2026-12-25';let privOk=false;
 const needPriv=()=>!!(me&&!me.offline&&profile&&profile.id===me.id&&profile.privacy_version!==PRIV_V);
 function openConsent(done){
   $('onbAuth').innerHTML='<div class="auth"><h2>Tus datos, bajo tu control</h2><p class="mut" style="margin:0">Actualizamos la política de privacidad de Track Pro. Para seguir usando la app necesitamos tu autorización.</p>'+
@@ -1967,7 +1976,7 @@ function openConsent(done){
 }
 async function deleteAccount(){
   $('shBody').onclick=null;$('shT').textContent='Borrar mi cuenta';
-  $('shBody').innerHTML='<div class="card" style="border:1px solid var(--red)"><b style="color:var(--red)">Esto no se puede deshacer.</b><p class="small" style="margin:6px 0 0">Se borran tu perfil, todas tus pasadas con sus recorridos, tus fotos, tus likes, tus comentarios, tus amistades y los tramos que creaste en los que nadie más ha corrido. Tus tiempos desaparecen del ranking.</p></div>'+
+  $('shBody').innerHTML='<div class="card" style="border:1px solid var(--red)"><b style="color:var(--red)">Esto no se puede deshacer.</b><p class="small" style="margin:6px 0 0">Se borran tu perfil, todas tus pasadas con sus recorridos, tus fotos y videos, tus likes, tus comentarios, tus amistades y los tramos que creaste en los que nadie más ha corrido. Tus tiempos desaparecen del ranking.</p></div>'+
    '<label style="display:block;margin-top:14px">Para confirmar escribe tu usuario <b>@'+esc(profile?.username||'')+'</b><input id="delU" autocapitalize="none" autocomplete="off" style="margin-top:6px"></label>'+
    '<button class="danger" id="delGo" style="width:100%;margin-top:12px">Borrar mi cuenta para siempre</button><div class="warn" id="delErr" style="margin-top:10px"></div>';
   $('sheet').className='on';
@@ -1978,6 +1987,8 @@ async function deleteAccount(){
     try{/* 1) fotos del bucket (carpeta = tu id) */
       for(let k=0;k<20;k++){const {data:fl}=await sb.storage.from('fotos').list(me.id,{limit:100});if(!fl||!fl.length)break;
         const {error:re}=await sb.storage.from('fotos').remove(fl.map(f=>me.id+'/'+f.name));if(re)break}
+      for(let k=0;k<5;k++){const {data:fl}=await sb.storage.from('videos').list(me.id,{limit:100});if(!fl||!fl.length)break;
+        const {error:re}=await sb.storage.from('videos').remove(fl.map(f=>me.id+'/'+f.name));if(re)break}
       for(let k=0;k<5;k++){const {data:fl}=await sb.storage.from('papeles').list(me.id,{limit:100});if(!fl||!fl.length)break;
         const {error:re}=await sb.storage.from('papeles').remove(fl.map(f=>me.id+'/'+f.name));if(re)break}
       try{await caches.delete(DOC_CACHE)}catch(e){}
@@ -2227,7 +2238,7 @@ function cityGroups(L){const g={};L.forEach(s=>{const n=segCity(s),k=cityKey(n);
 $('feedSort').onclick=e=>{const b=e.target.closest('button');if(!b)return;feedSort=b.dataset.o;ls.set('tp.feedSort',feedSort);[...$('feedSort').children].forEach(x=>x.classList.toggle('on',x===b));drawFeed()};
 async function renderFeed(){
   if(!needAuth('segFeed'))return;
-  const {data,error}=await sb.rpc('segment_feed');
+  const [{data,error}]=await Promise.all([sb.rpc('segment_feed'),loadSegMedia()]);
   if(error){$('segFeed').innerHTML='<div class="empty">No se pudo cargar el feed de tramos.</div>';return}
   feedCache=data||[];drawFeed();
   if(feedSort==='city'&&!SEGS.some(x=>'city' in x))loadSegs().then(drawFeed).catch(()=>{});
@@ -2237,17 +2248,18 @@ function heatSvg(){return '<svg viewBox="0 0 24 24" width="14" height="14" fill=
 const PHOTOS=[{f:'Knee_Down_on_Bungalow_Bend_-_geograph.org.uk_-_505961.jpg',pos:'center 55%',a:'Barry Daniels',l:'CC BY-SA 2.0'},
   {f:'Motorcycle_Lean_PPIHC.jpg',pos:'center 62%',a:'Hustvedt',l:'CC BY-SA 3.0'}];
 const photoUrl=p=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+p.f+'?width=800';
-function segPhoto(id){const p=PHOTOS[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%PHOTOS.length];
+function segPhoto(id){const c=segCover(id);if(c)return '<img class="ph own" src="'+esc(c)+'" alt="Foto del tramo" loading="lazy">';
+  const p=PHOTOS[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%PHOTOS.length];
   return '<img class="ph" src="'+photoUrl(p)+'" alt="" loading="lazy" style="object-position:'+p.pos+'"><a class="cr" href="https://commons.wikimedia.org/wiki/File:'+p.f+'" target="_blank" rel="noopener">Foto: '+p.a+' · '+p.l+'</a>'}
 function miniRoute(id){let sd=[...id].reduce((a,c)=>a+c.charCodeAt(0),0)||7;const r=()=>(sd=sd*16807%2147483647)/2147483647;let d='M10 '+(70+r()*15);for(let i=1;i<=6;i++)d+=' Q'+(i*55-25)+' '+(20+r()*60)+' '+(i*55)+' '+(25+r()*55);
   return '<svg viewBox="0 0 340 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 96 L0 60 L40 40 L80 58 L130 30 L180 52 L230 24 L280 48 L340 34 L340 96Z" fill="#0b0b0d" opacity=".55"/><path d="'+d+'" stroke="#111" stroke-width="9" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="#ff6b1a" stroke-width="2" stroke-dasharray="7 6" fill="none"/></svg>'}
 function segCard(s){const km=dist({lat:s.start_lat,lon:s.start_lon},{lat:s.finish_lat,lon:s.finish_lon})/1000;const cr=s.creator_name||s.creator_username||'Piloto';
-    return '<article class="scard"><div class="sh0">'+segPhoto(s.id)+'<span class="heat">'+heatSvg()+nf(s.score)+'</span></div><div class="bd">'+
+    return '<article class="scard"><div class="sh0"'+(mediaOf(s.id).length?' data-cov="'+esc(s.id)+'"':'')+'>'+segPhoto(s.id)+'<span class="heat">'+heatSvg()+nf(s.score)+'</span>'+segBadge(s.id)+'</div><div class="bd">'+
      '<h3>'+esc(s.name)+'</h3><div class="by">'+av(cr,0,s.creator_avatar)+'<span>por @'+esc(s.creator_username||'piloto')+' · '+ago(s.created_at)+(s.region?' · '+esc(s.region):(segCity(s)!=='Sin ciudad'?' · '+esc(segCity(s)):''))+'</span></div>'+
      (s.description?'<p class="small" style="margin:4px 0">'+esc(s.description)+'</p>':'')+
      '<div class="nums"><div>Pilotos<b>'+s.riders+'</b></div><div>Pasadas<b>'+s.runs+'</b></div><div>Esta semana<b>'+s.runs_week+'</b></div><div>Récord<b>'+(s.best_sec?fmt(s.best_sec):'–')+'</b></div></div>'+
      '<div class="small mut" style="margin-bottom:10px">'+nf(km,1)+' km en línea recta · <a style="color:var(--yel)" href="https://www.google.com/maps/dir/'+s.start_lat+','+s.start_lon+'/'+s.finish_lat+','+s.finish_lon+'" target="_blank" rel="noopener">Ver en Google Maps</a></div>'+
-     '<div class="acts"><button data-run-seg="'+esc(s.id)+'">Correr este tramo</button><button class="sec" data-segd-b="'+esc(s.id)+'">Pilotos</button><button class="sec" data-rk-seg="'+esc(s.id)+'">Ranking</button>'+(s.created_by===me.id?'<button class="ghost" data-del-seg="'+esc(s.id)+'">Borrar</button>':'')+'</div></div></article>'}
+     '<div class="acts"><button data-run-seg="'+esc(s.id)+'">Correr este tramo</button><button class="sec" data-segd-b="'+esc(s.id)+'">Pilotos</button><button class="sec" data-rk-seg="'+esc(s.id)+'">Ranking</button>'+(s.created_by===me.id?'<button class="sec" data-edit-seg="'+esc(s.id)+'">Editar y subir fotos</button><button class="ghost" data-del-seg="'+esc(s.id)+'">Borrar</button>':'')+'</div></div></article>'}
 function drawFeed(){
   let L=feedCache.slice();
   if(feedSort==='hot')L.sort((a,b)=>b.score-a.score);
@@ -2261,13 +2273,15 @@ function drawFeed(){
    :'<div class="empty">'+(feedSort==='mine'?'Aún no has publicado tramos. Crea el primero.':'Todavía no hay tramos.')+'</div>';
 }
 $('recAuto').onclick=async()=>{await loadSegs().catch(()=>{});segPick='auto';ls.set('tp.segPick',segPick);renderSegChips();location.hash='correr';setTimeout(()=>{if(watch===null)$('on').click()},300)};
-$('segFeed').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+$('segFeed').onclick=async e=>{const cv=e.target.closest('[data-cov]');if(cv){openMedia(mediaOf(cv.dataset.cov),0);return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.editSeg){segEdit(b.dataset.editSeg);return}
   if(b.dataset.runSeg){await loadSegs();segPick=b.dataset.runSeg;ls.set('tp.segPick',segPick);renderSegChips();location.hash='correr'}
   if(b.dataset.segdB){openSegment(b.dataset.segdB);return}
   if(b.dataset.rkSeg){rkSeg=b.dataset.rkSeg;ls.set('tp.rkSeg',rkSeg);location.hash='ranking'}
   if(b.dataset.delSeg){const s=feedCache.find(x=>x.id===b.dataset.delSeg);if(s&&s.runs>0){toast('No se puede borrar: ya tiene pasadas de pilotos');return}
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez';return}
-    const {error}=await sb.from('segments').delete().eq('id',b.dataset.delSeg);toast(error?'No se pudo borrar':'Tramo borrado');loadSegs();renderFeed()}
+    const M=await segMediaDb(b.dataset.delSeg);const {error}=await sb.from('segments').delete().eq('id',b.dataset.delSeg);if(!error)rmMediaFiles(M);toast(error?'No se pudo borrar':'Tramo borrado');loadSegs();renderFeed()}
 };
 /* Coordenadas: acepta "4.8735, -74.293" o "4°52'24.6"N 74°17'34.9"W" */
 function parseCoord(t){t=String(t||'').trim();
@@ -2293,14 +2307,14 @@ function segForm(){
      '<div class="coordrow"><label>Coordenadas<input id="'+k+'C" placeholder="4.873500, -74.293028" required autocomplete="off"></label><button type="button" class="sec" data-here="'+k+'">Usar mi ubicación</button></div>'+
      '<div class="okc" id="'+k+'Ok"></div></div>').join('')+
    '<div class="small mut" id="sDist"></div>'+
-   '<button type="submit">Publicar tramo</button><div class="warn" id="sErr"></div></form></div>';
+   '<p class="small mut" style="margin:0">Al publicarlo podrás subirle fotos y videos.</p><button type="submit">Publicar tramo</button><div class="warn" id="sErr"></div></form></div>';
   $('sheet').className='on';$('sheet').querySelector('.sh').scrollTop=0;
   const check=()=>{const a=parseCoord($('sC').value),b=parseCoord($('fC').value);
     [['s',a],['f',b]].forEach(([k,c])=>{const el=$(k+'Ok');if(!$(k+'C').value){el.textContent='';return}el.className=c?'okc':'badc';el.innerHTML=c?'Punto válido · <a style="color:var(--yel)" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+c.lat.toFixed(6)+','+c.lon.toFixed(6)+'">verlo en el mapa</a>':'No entiendo ese formato. Usa 4.8735, -74.2930'});
     $('sDist').textContent=a&&b?'Distancia en línea recta: '+nf(dist(a,b)/1000,2)+' km':'';return [a,b]};
   let cityAuto=true,cityAt='';$('sCity').oninput=()=>{cityAuto=!$('sCity').value};
-  const fillCity=async()=>{const a=parseCoord($('sC').value);if(!a||!cityAuto)return;const k=a.lat.toFixed(3)+','+a.lon.toFixed(3);if(k===cityAt)return;cityAt=k;
-    const c=await cityAt_(a);if(c&&cityAuto&&cityAt===k){$('sCity').value=c}};
+  const fillCity=async()=>{if(!$('sC'))return;const a=parseCoord($('sC').value);if(!a||!cityAuto)return;const k=a.lat.toFixed(3)+','+a.lon.toFixed(3);if(k===cityAt)return;cityAt=k;
+    const c=await cityAt_(a);if(c&&cityAuto&&cityAt===k&&$('sCity')){$('sCity').value=c}};
   $('sC').oninput=()=>{check();clearTimeout(fillCity.t);fillCity.t=setTimeout(fillCity,600)};$('fC').oninput=check;
   $('sheet').querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>{const k=b.dataset.here;b.textContent='Buscando…';
     navigator.geolocation.getCurrentPosition(p=>{$(k+'C').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);b.textContent='Usar mi ubicación';$(k+'Ok').textContent='';check();if(k==='s')fillCity();if(p.coords.accuracy>15)toast('Precisión ±'+Math.round(p.coords.accuracy)+' m. Espera unos segundos y vuelve a tocar para mejorarla.')},
@@ -2318,7 +2332,7 @@ function segForm(){
     const {error}=await sb.from('segments').insert(row);
     if(error){const m=/DUPLICADO:([^:]+):(.*)/.exec(error.message||'');if(m){$('sErr').style.display='block';$('sErr').innerHTML='Ese tramo ya existe: <b>'+esc(m[2])+'</b>. <a href="#" style="color:var(--yel)" id="dupL">Ver el tramo</a>';$('dupL').onclick=ev=>{ev.preventDefault();openSegment(m[1])};return}
       err('No se pudo publicar: '+error.message);return}
-    $('sheet').className='';toast('¡Tramo publicado!');await loadSegs();feedSort='new';[...$('feedSort').children].forEach(x=>x.classList.toggle('on',x.dataset.o==='new'));renderFeed()};
+    toast('¡Tramo publicado!');await loadSegs();feedSort='new';[...$('feedSort').children].forEach(x=>x.classList.toggle('on',x.dataset.o==='new'));renderFeed();segEdit(slug,true)};
 }
 /* Ciudad/municipio de un punto (OpenStreetMap). Photon primero; Nominatim de respaldo */
 async function cityAt_(a){
@@ -2329,6 +2343,145 @@ async function cityAt_(a){
   return ''}
 $('newSeg').onclick=()=>{if(!me){openOnb();return}segForm()};
 
+/* ===== Fotos y videos de los tramos (los sube quien creó el tramo) ===== */
+const MAXSF=10,MAXSV=3,VID_MAX=50*1024*1024,VID_SECS=120;
+let segMedia=ls.get('tp.segMedia',{});
+const okVid=u=>typeof u==='string'&&u.startsWith(SUPA_URL+'/storage/v1/object/public/videos/');
+const mediaOf=id=>segMedia[id]||[];
+/* Portada: la primera foto; si no hay, la imagen del primer video */
+function segCover(id){const M=mediaOf(id),f=M.find(x=>x.kind==='photo'&&okUrl(x.url))||M.find(x=>okUrl(x.thumb_url));return f?(f.kind==='photo'?f.url:f.thumb_url):null}
+function segBadge(id){const M=mediaOf(id);if(!M.length)return '';const v=M.filter(x=>x.kind==='video').length,f=M.length-v;
+  return (f?'':'<span class="pl">'+I('play')+'</span>')+'<span class="phn">'+(f?I('cam')+' '+f:'')+(v?(f?' · ':'')+I('play')+' '+v:'')+'</span>'}
+const medClean=L=>(L||[]).filter(x=>x.kind==='video'?okVid(x.url):okUrl(x.url)).sort((a,b)=>(a.kind==='video')-(b.kind==='video')||new Date(a.created_at)-new Date(b.created_at));
+async function loadSegMedia(){if(!sb||!me||me.offline)return;
+  const {data,error}=await sb.from('segment_media').select('id,segment_id,user_id,kind,url,thumb_url,created_at').order('created_at').limit(1000);if(error)return;
+  const m={};data.forEach(x=>(m[x.segment_id]=m[x.segment_id]||[]).push(x));Object.keys(m).forEach(k=>m[k]=medClean(m[k]));segMedia=m;ls.set('tp.segMedia',m)}
+async function segMediaDb(id){const {data}=await sb.from('segment_media').select('id,segment_id,user_id,kind,url,thumb_url,created_at').eq('segment_id',id);return medClean(data)}
+function rmMediaFiles(M){const path=(u,b)=>{const p=String(u||'').split('/object/public/'+b+'/')[1];return p?decodeURIComponent(p):null};
+  const f=M.flatMap(x=>[x.kind==='photo'?path(x.url,'fotos'):null,path(x.thumb_url,'fotos')]).filter(Boolean),v=M.filter(x=>x.kind==='video').map(x=>path(x.url,'videos')).filter(Boolean);
+  if(f.length)sb.storage.from('fotos').remove(f);if(v.length)sb.storage.from('videos').remove(v)}
+function openMedia(M,i){if(M.length)lightbox(M.map(x=>x.kind==='video'?{url:x.url,video:true,poster:x.thumb_url}:x.url),i)}
+function medGrid(M,edit){if(!M.length&&!edit)return '';const nf_=M.filter(x=>x.kind==='photo').length,nv=M.length-nf_;
+  return '<div class="pgrid">'+M.map((x,i)=>{const im=x.kind==='photo'?x.url:x.thumb_url;
+    return '<div class="pt'+(okUrl(im)?'':' nop')+'" data-med="'+i+'" data-mseg="'+esc(x.segment_id)+'">'+(okUrl(im)?'<img loading="lazy" src="'+esc(im)+'" alt="'+(x.kind==='video'?'Video':'Foto')+' '+(i+1)+' del tramo">':'')+(x.kind==='video'?'<span class="pl">'+I('play')+'</span>':'')+
+      (edit?'<button type="button" class="x" data-delm="'+x.id+'" aria-label="Borrar '+(x.kind==='video'?'video':'foto')+'">✕</button>':'')+'</div>'}).join('')+
+    (edit&&nf_<MAXSF?'<label class="add">'+I('cam','width:22px;height:22px')+'Agregar fotos<input type="file" accept="image/*" multiple data-addm="photo" aria-label="Agregar fotos del tramo"></label>':'')+
+    (edit&&nv<MAXSV?'<label class="add">'+I('play','width:22px;height:22px')+'Agregar video<input type="file" accept="video/*" data-addm="video" aria-label="Agregar video del tramo"></label>':'')+'</div>'}
+
+/* La cámara guarda la ubicación dentro del video (moov/udta y moov/meta). Se borra en el celular, sin tocar la imagen. */
+async function mp4Clean(file){
+  const hdr=async o=>{const b=new DataView(await file.slice(o,o+16).arrayBuffer());if(b.byteLength<8)return null;let n=b.getUint32(0),h=8;const t=String.fromCharCode(b.getUint8(4),b.getUint8(5),b.getUint8(6),b.getUint8(7));
+    if(n===1){if(b.byteLength<16)return null;n=b.getUint32(8)*4294967296+b.getUint32(12);h=16}else if(n===0)n=file.size-o;return n<h||o+n>file.size?null:{o,n,h,t}};
+  const BAD=['udta','meta','uuid'],parts=[];let o=0,moov=false,first=true;
+  while(o<file.size){const b=await hdr(o);if(!b||(first&&!['ftyp','wide','moov','mdat','free','skip'].includes(b.t)))throw new Error('mp4');first=false;
+    if(b.t==='moov'||BAD.includes(b.t)){if(b.n>30e6)throw new Error('mp4');const u=new Uint8Array(await file.slice(o,o+b.n).arrayBuffer()),dv=new DataView(u.buffer);
+      const wipe=(p,n,h)=>{u.set([102,114,101,101],p+4);u.fill(0,p+h,p+n)};                       // la caja queda como "free" y en ceros: mismo tamaño
+      const walk=(p,end)=>{while(p+8<=end){let n=dv.getUint32(p),h=8;const t=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);if(n===0)n=end-p;if(n===1){n=dv.getUint32(p+8)*4294967296+dv.getUint32(p+12);h=16}
+        if(n<h||p+n>end)throw new Error('mp4');if(BAD.includes(t))wipe(p,n,h);else if(t==='trak')walk(p+h,p+n);p+=n}};
+      if(b.t==='moov'){moov=true;walk(b.h,b.n)}else wipe(0,b.n,b.h);parts.push(u)}
+    else parts.push(file.slice(o,o+b.n));
+    o+=b.n}
+  if(!moov)throw new Error('mp4');
+  return new Blob(parts,{type:/quicktime/.test(file.type)||/\.mov$/i.test(file.name||'')?'video/quicktime':'video/mp4'})}
+/* Abre el video en el celular para leer duración y sacar la portada. null si el navegador no lo puede abrir. */
+function vidOpen(file){return new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(file);v.muted=true;v.playsInline=true;v.preload='auto';v._u=u;
+  const t=setTimeout(()=>end(null),12000),end=r=>{clearTimeout(t);v.onloadeddata=v.onerror=null;if(!r)URL.revokeObjectURL(u);res(r)};
+  v.onloadeddata=()=>end(v.videoWidth?v:null);v.onerror=()=>end(null);v.src=u;v.load()})}
+const vidClose=v=>{if(v){v.pause();URL.revokeObjectURL(v._u);v.removeAttribute('src');v.load()}};
+function vidFrame(v,max){return new Promise(res=>{const t=setTimeout(()=>res(null),6000);
+  v.onseeked=()=>{v.onseeked=null;const k=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+    try{c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>{clearTimeout(t);res(b)},'image/jpeg',.82)}catch(e){clearTimeout(t);res(null)}};
+  v.currentTime=Math.min(1,(isFinite(v.duration)?v.duration:2)/2)})}
+/* Videos de más de 50 MB (o que no son mp4): se vuelven a grabar a 720p en el celular. Tarda lo que dura el video. */
+async function vidShrink(file,onP){
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('GRANDE');
+  const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));if(!type)throw new Error('GRANDE');
+  const v=await vidOpen(file);if(!v)throw new Error('GRANDE');let ac=null,wl=null,raf=0;
+  try{
+    if(isFinite(v.duration)&&v.duration>VID_SECS)throw new Error('LARGO');
+    const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;const x=c.getContext('2d');
+    const st=c.captureStream(30);
+    try{ac=new (window.AudioContext||window.webkitAudioContext)();await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,1000))]);
+      if(ac.state==='running'){const d=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(d);d.stream.getAudioTracks().forEach(t=>st.addTrack(t));v.muted=false}}catch(e){v.muted=true}
+    try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+    const mr=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:2500000,audioBitsPerSecond:96000}),ch=[];mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+    await new Promise((ok,no)=>{let last=-1,lastAt=Date.now();mr.onstop=ok;mr.onerror=()=>no(new Error('GRANDE'));
+      const iv=setInterval(()=>{if(v.currentTime!==last){last=v.currentTime;lastAt=Date.now()}else if(document.hidden)lastAt=Date.now();else if(!v.ended){if(v.paused)v.play().catch(()=>{});if(Date.now()-lastAt>10000){clearInterval(iv);no(new Error('GRANDE'))}}},1000);
+      const fr=()=>{x.drawImage(v,0,0,c.width,c.height);if(isFinite(v.duration))onP(v.currentTime/v.duration);raf=requestAnimationFrame(fr)};
+      v.onended=()=>{clearInterval(iv);if(mr.state!=='inactive')mr.stop()};v.onerror=()=>{clearInterval(iv);no(new Error('GRANDE'))};
+      v.currentTime=0;mr.start(1000);fr();v.play().catch(()=>{v.muted=true;v.play().catch(()=>{clearInterval(iv);no(new Error('GRANDE'))})})});
+    return new Blob(ch,{type:type.split(';')[0]})
+  }finally{cancelAnimationFrame(raf);if(ac)ac.close().catch(()=>{});if(wl)wl.release().catch(()=>{});vidClose(v)}}
+
+let medBusy=false;
+async function addSegMedia(id,kind,files,say){
+  files=[...(files||[])].filter(f=>kind==='photo'?/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name):/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name));
+  if(!files.length){toast(kind==='photo'?'Elige una imagen':'Elige un video');return}
+  if(!navigator.onLine){toast('Necesitas señal para subir fotos y videos');return}
+  const max=kind==='photo'?MAXSF:MAXSV,room=max-(await segMediaDb(id)).filter(x=>x.kind===kind).length;
+  if(room<=0){toast('Este tramo ya tiene '+max+(kind==='photo'?' fotos':' videos')+'. Borra alguno para subir otro.');return}
+  if(files.length>room){toast('Solo cabe'+(room===1?'':'n')+' '+room+' más; subo las primeras.');files=files.slice(0,room)}
+  let ok=0,why='';medBusy=true;
+  const put=async(bucket,blob,ext)=>{const path=me.id+'/tramo-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+    const {error}=await sb.storage.from(bucket).upload(path,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl};
+  for(let i=0;i<files.length;i++){const f=files[i],row={segment_id:id,kind};
+    try{
+      if(kind==='photo'){say('Subiendo foto '+(i+1)+' de '+files.length+'…',(i+.5)/files.length);row.url=await put('fotos',await shrink(f,1600),'jpg')}
+      else{say('Revisando el video…',.02);let blob=null;
+        if(f.size<=VID_MAX)try{blob=await mp4Clean(f)}catch(e){}
+        if(!blob)blob=await vidShrink(f,p=>say('Preparando el video para que pese menos: '+Math.round(p*100)+' %. No cierres la app.',p*.8));
+        if(blob.size>VID_MAX)throw new Error('GRANDE');
+        const v=await vidOpen(blob);let th=null;if(v){th=await vidFrame(v,1000);vidClose(v)}
+        say('Subiendo el video ('+nf(blob.size/1048576,1)+' MB)…',.85);
+        if(th)row.thumb_url=await put('fotos',th,'jpg');
+        row.url=await put('videos',blob,/webm/.test(blob.type)?'webm':/quicktime/.test(blob.type)?'mov':'mp4')}
+      const {error}=await sb.from('segment_media').insert(row);if(error)throw error;ok++}
+    catch(err){why=err&&err.message||'';rmMediaFiles([row])}}
+  medBusy=false;say('');
+  toast(ok===files.length?(kind==='video'?'Video subido':ok===1?'Foto subida':ok+' fotos subidas')
+    :why==='LARGO'?'El video dura más de 2 minutos. Recórtalo en tu galería y vuelve a intentar.'
+    :why==='GRANDE'?'El video pesa más de 50 MB y tu celular no pudo reducirlo. Recórtalo y vuelve a intentar.'
+    :ok?ok+' subidas y '+(files.length-ok)+' no se pudieron subir':'No se pudo subir. Revisa la señal o prueba con otro archivo.');
+  await loadSegMedia();drawFeed()}
+
+/* Editar un tramo propio. La salida y la llegada no se mueven: los tiempos ya grabados dependen de esos puntos. */
+async function segEdit(id,isNew){
+  if(!navigator.onLine){toast('Necesitas señal para editar el tramo');return}
+  const [{data:s}]=await Promise.all([sb.from('segments').select('*').eq('id',id).single(),loadSegMedia()]);
+  if(!s||s.created_by!==me.id){toast('Solo quien creó el tramo puede editarlo');return}
+  $('shT').textContent=isNew?'Agrega fotos y videos':'Editar tramo';
+  $('shBody').innerHTML='<div class="tut">'+(isNew?'<p style="margin:4px 0 0"><b>'+esc(s.name)+'</b> ya está publicado. Muéstrales a los demás cómo es la vía; también puedes hacerlo después.</p>':'')+
+   '<h3>Fotos y videos</h3><p class="small mut" style="margin:0">La primera foto queda de portada. Hasta '+MAXSF+' fotos y '+MAXSV+' videos de máximo 2 minutos.</p><div id="seMed"></div><div class="upb" id="seUp" hidden><span></span><i><b></b></i></div>'+
+   '<h3 style="margin-top:20px">Datos del tramo</h3><form id="se" style="display:grid;gap:12px">'+
+   '<label>Nombre del tramo<input id="eName" minlength="3" maxlength="60" required value="'+esc(s.name)+'"></label>'+
+   '<label>Ciudad o municipio<input id="eCity" maxlength="40" required value="'+esc(s.city||'')+'"></label>'+
+   '<label>Zona (opcional)<input id="eReg" maxlength="40" value="'+esc(s.region||'')+'"></label>'+
+   '<label>Descripción (opcional)<input id="eDesc" maxlength="280" value="'+esc(s.description||'')+'"></label>'+
+   '<label>Nombre de la salida<input id="eS" maxlength="60" required value="'+esc(s.start_name)+'"></label>'+
+   '<label>Nombre de la llegada<input id="eF" maxlength="60" required value="'+esc(s.finish_name)+'"></label>'+
+   '<p class="small mut" style="margin:0">Los puntos de salida y llegada no se pueden mover, para no dañar los tiempos ya grabados.</p>'+
+   '<button type="submit">Guardar cambios</button><div class="warn" id="eErr"></div></form>'+
+   '<button type="button" class="sec" id="seOk" style="width:100%;margin-top:10px">'+(isNew?'Listo':'Ver el tramo')+'</button></div>';
+  const box=$('seMed'),paint=()=>{if(box.isConnected)box.innerHTML=medGrid(mediaOf(id),true)};paint();
+  const say=(m,p)=>{const u=$('seUp');if(!u||!box.isConnected)return;u.hidden=!m;u.querySelector('span').textContent=m||'';u.querySelector('b').style.width=Math.round((p||0)*100)+'%';box.querySelectorAll('input,button').forEach(x=>x.disabled=!!m)};
+  $('shBody').onclick=null;
+  box.onchange=async e=>{const k=e.target.dataset.addm;if(!k)return;if(medBusy){toast('Espera a que termine la subida anterior');return}
+    const f=[...e.target.files];await addSegMedia(id,k,f,say);paint()};
+  box.onclick=async e=>{const d=e.target.closest('[data-delm]');
+    if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.style.background='var(--red)';toast('Toca otra vez la ✕ para borrar');return}
+      const x=mediaOf(id).find(m=>m.id===+d.dataset.delm);if(!x)return;d.disabled=true;const {error}=await sb.from('segment_media').delete().eq('id',x.id);
+      if(error){toast('No se pudo borrar');d.disabled=false;return}rmMediaFiles([x]);toast(x.kind==='video'?'Video borrado':'Foto borrada');await loadSegMedia();paint();drawFeed();return}
+    const t=e.target.closest('[data-med]');if(t)openMedia(mediaOf(id),+t.dataset.med)};
+  $('seOk').onclick=()=>{if(isNew)$('sheet').className='';else openSegment(id)};
+  $('se').onsubmit=async e=>{e.preventDefault();const er=m=>{$('eErr').style.display=m?'block':'none';$('eErr').textContent=m||''};er('');
+    const v=k=>$(k).value.trim(),row={name:v('eName'),city:v('eCity'),region:v('eReg')||null,description:v('eDesc')||null,start_name:v('eS'),finish_name:v('eF')};
+    if(row.name.length<3||!row.city||!row.start_name||!row.finish_name){er('Completa el nombre, la ciudad, la salida y la llegada.');return}
+    const {data,error}=await sb.from('segments').update(row).eq('id',id).select('id');
+    if(error||!data||!data.length){er('No se pudo guardar. Revisa la señal e intenta de nuevo.');return}
+    toast('Cambios guardados');await loadSegs();renderFeed()};
+  $('sheet').className='on';$('sheet').querySelector('.sh').scrollTop=0;
+}
+
 /* ===== Tramos de un piloto y detalle de un tramo ===== */
 async function tramosDe(uid){
   const {data}=await sb.rpc('segment_feed');const L=(data||[]).filter(s=>s.created_by===uid).sort((a,b)=>b.score-a.score);
@@ -2336,12 +2489,13 @@ async function tramosDe(uid){
    :'<div class="empty">Todavía no ha publicado tramos.</div>';
 }
 async function openSegment(id){
-  const [{data:f},{data:rd}]=await Promise.all([sb.rpc('segment_feed'),sb.rpc('segment_riders',{seg:id})]);
+  const [{data:f},{data:rd}]=await Promise.all([sb.rpc('segment_feed'),sb.rpc('segment_riders',{seg:id}),loadSegMedia()]);
   const s=(f||[]).find(x=>x.id===id);if(!s){toast('No se encontró el tramo');return}
   const R=rd||[];const cr=s.creator_name||s.creator_username||'Piloto';
   $('shT').textContent=s.name;
   $('shBody').innerHTML='<div class="by row small mut" style="margin:4px 0 10px;cursor:pointer" data-prof="'+esc(s.created_by||'')+'">'+av(cr,28,s.creator_avatar)+'<span>Creado por @'+esc(s.creator_username||'piloto')+' · '+ago(s.created_at)+'</span></div>'+
     (s.description?'<p style="margin:0 0 8px">'+esc(s.description)+'</p>':'')+
+    '<div id="segMed">'+medGrid(mediaOf(s.id),false)+'</div>'+(s.created_by===me.id?'<button type="button" class="sec" data-edit-seg="'+esc(s.id)+'" style="width:100%;margin:10px 0">Editar y subir fotos o videos</button>':'')+
     '<div class="met"><div class="tap" data-goto="segRid">Pilotos<b>'+s.riders+' ›</b></div><div class="tap" data-goto="segRid">Pasadas<b>'+s.runs+' ›</b></div><div>Récord<b>'+(s.best_sec?fmt(s.best_sec):'–')+'</b></div></div>'+
     '<div class="small mut">Salida: '+esc(s.start_name)+' · Llegada: '+esc(s.finish_name)+'</div>'+
     '<div class="row" style="margin:12px 0"><button class="grow" data-run-seg2="'+esc(s.id)+'">Correr este tramo</button></div>'+
@@ -2353,6 +2507,8 @@ async function openSegment(id){
 function bindSheetNav(){
   $('shBody').onclick=async e=>{
     const rs=e.target.closest('[data-run-seg2]');if(rs){await loadSegs();segPick=rs.dataset.runSeg2;ls.set('tp.segPick',segPick);renderSegChips();$('sheet').className='';location.hash='correr';return}
+    const ed=e.target.closest('[data-edit-seg]');if(ed){segEdit(ed.dataset.editSeg);return}
+    const md=e.target.closest('#segMed [data-med]');if(md){const M=mediaOf(md.dataset.mseg);openMedia(M,+md.dataset.med);return}
     const sg=e.target.closest('[data-segd]');if(sg){openSegment(sg.dataset.segd);return}
     const gt=e.target.closest('[data-goto]');if(gt){const t=$(gt.dataset.goto);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
     const pp=e.target.closest('[data-prep]');if(pp){$('sheet').className='';openReplay(pp.dataset.prep);return}

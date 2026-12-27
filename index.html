@@ -370,6 +370,9 @@ html.vshort nav.tabs{padding-bottom:0}
 .apkc h4{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pgrid .add{border:1px dashed #ffffff33;color:var(--yel);gap:4px}
 .phb{border:1px solid var(--line)}
+.ruta summary{list-style:none;cursor:pointer}.ruta summary::-webkit-details-marker{display:none}
+.ruta summary::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 0 12px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg);transition:transform .2s}.ruta[open] summary::after{transform:rotate(225deg)}
+.ruta>.list{margin:8px 0 6px 12px}.ruta .rb{text-align:right;font-size:18px;white-space:nowrap}.ruta .rb span{display:block;font-size:11px;color:var(--mut)}
 .cBtn{background:var(--carb);border:1px solid var(--line);border-radius:999px;display:flex;gap:8px;align-items:center;justify-content:center}
 .tut .tip{background:var(--carb);border-left:2px solid var(--yel)}
 #onb{background:radial-gradient(90% 50% at 80% 0%,#ff6b1a2e 0%,transparent 60%),var(--carb),#0a0a0a}
@@ -986,9 +989,11 @@ function paintMotoCard(){
   const p=profile||{};const k=isKove(p.moto_brand,p.moto_model);
   $('motoCard').className='card moto'+(k?' feat':'');
   if(okUrl(p.moto_url)){$('motoCard').className='card'+(k?' feat':'');$('motoCard').innerHTML='<img class="motophoto" src="'+esc(p.moto_url)+'" alt="Tu moto"><div style="margin-top:10px"><span class="small mut">'+(p.vehicle_type==='carro'?'Tu carro':'Tu moto')+'</span><b style="display:block;font-family:Inter;font-size:22px">'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'')+modsHtml(p)+'</div>';return}
-  if(!p.moto_brand){$('motoCard').innerHTML=vehSvg(p.vehicle_type,'#ff6b1a')+'<div class="grow"><span class="small mut">Todavía no tienes vehículo</span><a href="#perfil" style="display:inline-block;margin-top:6px;background:var(--hot);color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;text-decoration:none">+ Agregar tu moto o carro</a></div>';return}
-  $('motoCard').innerHTML=vehSvg(p.vehicle_type,k?'#ff6b1a':'#ff6b1a')+'<div class="grow"><span class="small mut">'+(p.vehicle_type==='carro'?'Tu carro':'Tu moto')+'</span><b>'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'<a href="#perfil" class="small" style="color:var(--yel)">Cambiar vehículo</a>')+'</div>';
+  if(!p.moto_brand){$('motoCard').innerHTML=vehSvg(p.vehicle_type,'#ff6b1a')+'<div class="grow"><span class="small mut">Todavía no tienes vehículo</span><a href="#perfil" data-pedit="1" style="display:inline-block;margin-top:6px;background:var(--hot);color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;text-decoration:none">+ Agregar tu moto o carro</a></div>';return}
+  $('motoCard').innerHTML=vehSvg(p.vehicle_type,k?'#ff6b1a':'#ff6b1a')+'<div class="grow"><span class="small mut">'+(p.vehicle_type==='carro'?'Tu carro':'Tu moto')+'</span><b>'+esc(motoTxt(p))+'</b>'+(k?'<span class="badge">Moto del grupo</span>':'<a href="#perfil" data-pedit="1" class="small" style="color:var(--yel)">Cambiar vehículo</a>')+'</div>';
 }
+
+$('motoCard').addEventListener('click',e=>{if(e.target.closest('[data-pedit]'))perfEdit=true});
 
 /* ===== Dibujo del segmento ===== */
 const svg=$('route');let progress=0;
@@ -1569,6 +1574,8 @@ async function openGroup(g,addOpen){if(!g)return;
 
 /* ===== Mi garaje: varios vehículos por piloto. El perfil guarda el vehículo EN USO (marca, foto…) para ranking/feed/pasadas ===== */
 let garage=[],garageOn=false,garNew=false;
+/* El formulario de perfil y vehículo solo se ve la primera vez (sin vehículo) o al tocar Editar */
+let perfEdit=false,rutTab='hechas';
 const vehName=v=>v?((v.brand||'')+' '+(v.model||'')).trim()||(v.vehicle_type==='carro'?'Carro':'Moto'):'';
 const profFromVeh=v=>({vehicle_id:v.id,vehicle_type:v.vehicle_type||'moto',moto_brand:v.brand||null,moto_model:v.model||null,vehicle_stage:v.stage||null,vehicle_mods:v.mods||[],vehicle_mods_note:v.mods_note||null,moto_url:v.photo_url||null});
 const vehFromProf=p=>({vehicle_type:p.vehicle_type||'moto',brand:p.moto_brand||null,model:p.moto_model||null,stage:p.vehicle_stage||null,mods:p.vehicle_mods||[],mods_note:p.vehicle_mods_note||null,photo_url:p.moto_url||null});
@@ -1596,7 +1603,7 @@ async function useVehicle(id){
   renderMotoCard();if(location.hash==='#perfil')renderPerfil();
   toast('Ahora vas en '+vehName(v))}
 function garageHtml(){
-  if(!garageOn)return '';
+  if(!garageOn||(!garage.length&&!garNew))return '';
   const cur=profile&&profile.vehicle_id;
   return '<h3 style="margin:4px 0 8px">Mi garaje</h3><div class="gar">'+garage.map(v=>'<button type="button" class="gv'+(v.id===cur&&!garNew?' on':'')+'" data-veh="'+v.id+'">'+
     (okUrl(v.photo_url)?'<img src="'+esc(v.photo_url)+'" alt="">':'<span class="gi">'+vehSvg(v.vehicle_type,v.id===cur?'#ff6b1a':'#9aa1a8')+'</span>')+
@@ -1608,13 +1615,22 @@ const CAT=t=>t==='carro'?(window.CARROS||{}):MOTOS;
 const OTRA_M='Otra marca (escríbela)',OTRA_R='Otra referencia (escríbela)';
 function brandOpts(sel,t){const C=CAT(t);const ks=Object.keys(C).sort((a,b)=>a.localeCompare(b));return '<option value="">Elige marca</option><option value="__otra"'+(sel&&!C[sel]?' selected':'')+'>'+OTRA_M+'</option>'+ks.map(k=>'<option'+(k===sel?' selected':'')+'>'+esc(k)+'</option>').join('')}
 function modelOpts(b,sel,t){const C=CAT(t);const l=C[b]||[];return '<option value="">Elige referencia</option><option value="__otra"'+(sel&&b&&C[b]&&!l.includes(sel)?' selected':'')+'>'+OTRA_R+'</option>'+l.map(m=>'<option value="'+esc(m)+'"'+(m===sel?' selected':'')+'>'+esc(m)+'</option>').join('')}
+/* Vehículo en uso, solo para ver: se cambia desde Editar */
+function vehCardHtml(p){return '<div class="card" id="pVeh">'+(okUrl(p.moto_url)?'<img class="motophoto" src="'+esc(p.moto_url)+'" alt="'+(p.vehicle_type==='carro'?'Tu carro':'Tu moto')+'" style="margin-bottom:10px">':'')+
+  '<span class="small mut">'+(p.vehicle_type==='carro'?'Tu carro':'Tu moto')+'</span><b style="display:block;font-size:20px">'+esc(vehName({brand:p.moto_brand,model:p.moto_model}))+'</b>'+modsHtml(p)+'</div>'}
+/* Mis rutas: las que ha hecho (pasadas agrupadas por ruta) y las que ha creado */
+function rutasHtml(){return '<h3 id="misRutas" style="margin:22px 0 0">Mis rutas</h3><div class="seg" id="rutTabs" role="tablist"><button type="button" role="tab" data-rt="hechas">Hechas</button><button type="button" role="tab" data-rt="creadas">Creadas por mí</button></div>'+
+  '<div id="rutHechas"><p class="small mut" style="margin:0 0 8px">Toca una ruta para ver tus pasadas y subir fotos.</p><div id="misRod"><div class="empty">Cargando…</div></div></div>'+
+  '<div id="rutCreadas" hidden><div id="misTramos"><div class="empty">Cargando…</div></div><button type="button" class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear ruta</button></div>'}
+function setRutTab(t){rutTab=t;const tb=$('rutTabs');if(!tb)return;[...tb.children].forEach(b=>{b.classList.toggle('on',b.dataset.rt===t);b.setAttribute('aria-selected',b.dataset.rt===t)});$('rutHechas').hidden=t!=='hechas';$('rutCreadas').hidden=t!=='creadas'}
 function renderPerfil(){
   const box=$('perfilBox');
   if(!sb){box.innerHTML='<h2>Perfil</h2><p class="mut">No se pudo cargar la conexión con el servidor.</p>';return}
   if(!me){box.innerHTML='<h2>Perfil</h2><p class="mut">Crea tu cuenta o entra para guardar tus tiempos y agregar amigos.</p><button id="openOnb" style="width:100%">Crear cuenta o entrar</button><button class="ghost" id="tutB" style="width:100%;margin-top:10px">Cómo evitar que el celular se bloquee</button><button class="ghost" id="vidB" style="width:100%;margin-top:10px">Ver videos tutoriales</button>';$('openOnb').onclick=openOnb;$('tutB').onclick=showTutorial;$('vidB').onclick=()=>playTuts();return}
   const p=garNew?{...(profile||{}),vehicle_type:'moto',moto_brand:null,moto_model:null,vehicle_stage:null,vehicle_mods:[],vehicle_mods_note:null,moto_url:null}:(profile||{});
-  box.innerHTML='<div class="seg" id="pTabs" role="tablist"><button type="button" data-pt="perfil" role="tab">Mi perfil</button><button type="button" data-pt="notif" role="tab">Notificaciones<span class="nfC" id="nfC" hidden></span></button></div><div id="pNotif" hidden></div><div id="pMain"><div class="phero"><label class="upl pring" title="Cambiar foto de perfil">'+av(p.name||p.username||'?',88,p.avatar_url)+'<span class="cam">+</span><input type="file" id="avFile" accept="image/*" aria-label="Subir foto de perfil"></label>'+'<h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut small">@'+esc(p.username||'')+(p.moto_brand?' · '+esc(motoTxt(p)):'')+'</div><div class="pkpi" id="pKpi"><div><b>–</b>Pasadas</div><div><b>–</b>Km</div><div><b>–</b>Tramos</div></div></div>'+
-   '<form id="pf" style="display:grid;gap:12px">'+
+  const edit=perfEdit||garNew||!p.moto_brand;
+  box.innerHTML='<div class="seg" id="pTabs" role="tablist"><button type="button" data-pt="perfil" role="tab">Mi perfil</button><button type="button" data-pt="notif" role="tab">Notificaciones<span class="nfC" id="nfC" hidden></span></button></div><div id="pNotif" hidden></div><div id="pMain"><div class="phero"><label class="upl pring" title="Cambiar foto de perfil">'+av(p.name||p.username||'?',88,p.avatar_url)+'<span class="cam">+</span><input type="file" id="avFile" accept="image/*" aria-label="Subir foto de perfil"></label>'+'<h2>'+esc(p.name||'Tu perfil')+'</h2><div class="mut small">@'+esc(p.username||'')+(p.moto_brand?' · '+esc(motoTxt(p)):'')+'</div><div class="pkpi" id="pKpi"><div><b>–</b>Pasadas</div><div><b>–</b>Km</div><div><b>–</b>Tramos</div></div>'+(edit?'':'<button type="button" class="sec" id="pEdit" style="margin-top:16px;width:100%">Editar perfil y vehículo</button>')+'</div>'+
+   (edit?'<form id="pf" style="display:grid;gap:12px">'+(perfEdit?'<h3 style="margin:0">Editar perfil y vehículo</h3>':'<div><h3 style="margin:0 0 4px">Configura tu moto o carro</h3><p class="small mut" style="margin:0">Solo lo haces una vez. Después lo cambias desde Editar.</p></div>')+
    '<label>Nombre<input id="pName" maxlength="40" value="'+esc(p.name||'')+'"></label>'+
    '<label>Usuario (así te encuentran tus amigos)<input id="pUser" maxlength="20" pattern="[a-z0-9_.]{3,20}" value="'+esc(p.username||'')+'" autocapitalize="none"></label>'+
    '<div id="garBox">'+garageHtml()+'</div>'+
@@ -1629,10 +1645,9 @@ function renderPerfil(){
    '<p class="small mut" style="margin:-4px 0 0">Stage 1: reprogramación, filtro o escape. Stage 2: además admisión, downpipe o más piezas. Stage 3: turbo, internos o cambios grandes de motor.</p>'+
    '<div><span class="small mut">Modificaciones (toca las que tenga)</span><div class="chips" id="pMods" style="margin-top:6px"></div></div>'+
    '<label>Otras modificaciones o detalles<input id="pModsN" maxlength="300" value="'+esc(p.vehicle_mods_note||'')+'" placeholder="Ej. escape Akrapovič, mapa Dynojet, 15 hp más"></label>'+
-   '<button type="submit">'+(garNew?'Guardar vehículo nuevo':'Guardar perfil')+'</button>'+(garNew?'<button type="button" class="ghost" id="garCancel">Cancelar</button>':(garageOn&&p.vehicle_id?'<button type="button" class="ghost" id="garDel">Quitar este vehículo del garaje</button>':''))+'</form>'+
+   '<button type="submit">'+(garNew?'Guardar vehículo nuevo':'Guardar perfil')+'</button>'+(garNew?'<button type="button" class="ghost" id="garCancel">Cancelar</button>':(perfEdit?'<button type="button" class="ghost" id="pfCancel">Cancelar</button>':'')+(garageOn&&p.vehicle_id?'<button type="button" class="ghost" id="garDel">Quitar este vehículo del garaje</button>':''))+'</form>':vehCardHtml(p))+
+   '<div id="pRest"'+(perfEdit||garNew?' hidden':'')+'>'+rutasHtml()+
    '<h3 style="margin:22px 0 8px">Papeles y vencimientos</h3><div id="docsBox"></div>'+
-   '<h3 style="margin:22px 0 8px">Mis tramos</h3><div id="misTramos"><div class="empty">Cargando…</div></div><button class="sec" id="newSeg2" style="width:100%;margin-top:10px">Crear tramo</button>'+
-   '<h3 style="margin:22px 0 4px">Mis rodadas</h3><p class="small mut" style="margin:0 0 8px">Sube fotos de cada rodada (hasta 10 por pasada). Se ven en el Feed y en la pasada.</p><div id="misRod"><div class="empty">Cargando…</div></div>'+
    (NATIVE?'':(IS_ANDROID?'<button id="apkB" style="margin-top:20px;width:100%">'+I('down')+' Descargar app Android · graba con pantalla bloqueada</button>':'')+'<button class="ghost" id="tutB" style="margin-top:'+(IS_ANDROID?10:20)+'px;width:100%">Cómo evitar que el celular se bloquee</button>')+'<button class="ghost" id="vidB" style="margin-top:10px;width:100%">Ver videos tutoriales</button>'+
    '<button class="sec" id="mapasB" style="margin-top:10px;width:100%">'+I('down')+' Mapas sin conexión · descarga una ruta</button>'+
    '<button class="ghost" id="logout" style="margin-top:10px;width:100%">Cerrar sesión</button>'+
@@ -1640,11 +1655,24 @@ function renderPerfil(){
    '<p class="small mut" style="margin:8px 0 0">Tu tiempo, moto y foto siguen en el ranking. Puedes cambiarlo en cada pasada.</p>'+
    '<a class="plink small" href="privacidad.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">Política de privacidad</a>'+(p.privacy_accepted_at?'<span class="small mut"> · aceptada el '+new Date(p.privacy_accepted_at).toLocaleDateString('es-CO')+'</span>':'')+'</div>'+
    '<button class="danger" id="delAcc" style="margin-top:12px;width:100%">Borrar mi cuenta</button>'+
-   (isAdmin()?'<div id="adminBox" style="margin-top:26px"></div>':'')+'</div>';
+   (isAdmin()?'<div id="adminBox" style="margin-top:26px"></div>':'')+'</div></div>';
   $('pTabs').onclick=e=>{const b=e.target.closest('[data-pt]');if(b)setPTab(b.dataset.pt)};setPTab(pTab);
   $('pVis').onchange=async e=>{const v=e.target.value;const {error}=await sb.from('profiles').update({track_visibility:v}).eq('id',me.id);
     if(error){toast('No se pudo guardar');return}profile={...profile,track_visibility:v};ls.set('tp.profile',profile);toast(v==='friends'?'Tus recorridos ahora solo los ven tus amigos':'Tus recorridos los ven todos los pilotos')};
   $('delAcc').onclick=deleteAccount;
+  if($('pEdit'))$('pEdit').onclick=()=>{perfEdit=true;renderPerfil();window.scrollTo(0,0)};
+  if(edit)bindPerfilForm(p);
+  if(!garageOn||!garage.length)loadGarage().then(()=>{if($('garBox')&&garageOn&&!$('garBox').innerHTML)$('garBox').innerHTML=garageHtml()});
+  if($('tutB'))$('tutB').onclick=showTutorial;if($('apkB'))$('apkB').onclick=()=>{location.href=APK_URL};$('vidB').onclick=()=>playTuts();$('mapasB').onclick=openMapas;$('newSeg2').onclick=segForm;
+  tramosDe(me.id,'Todavía no has creado rutas.').then(x=>{if($('misTramos'))$('misTramos').innerHTML=x});
+  $('rutTabs').onclick=e=>{const b=e.target.closest('[data-rt]');if(b)setRutTab(b.dataset.rt)};setRutTab(rutTab);
+  $('misTramos').onclick=e=>{const sg=e.target.closest('[data-segd]');if(sg)openSegment(sg.dataset.segd)};
+  paintDocsBox();loadDocs().then(paintDocsBox);
+  renderRodadas();if(isAdmin())renderAdmin();
+  fillKpi();$('avFile').onchange=e=>uploadPhoto(e.target.files[0],'avatar',512);
+  $('logout').onclick=async()=>{await sb.auth.signOut();ls.set('tp.docs',null);ls.set('tp.docsAll',null);ls.set('tp.garage',null);ls.set('tp.placa',null);ls.set('tp.placas',null);docs=null;docsAll=[];garage=[];try{await caches.delete(DOC_CACHE)}catch(e){}paintDocsDot();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
+}
+function bindPerfilForm(p){
   let vt=p.vehicle_type==='carro'?'carro':'moto';
   const upd=()=>{const b=$('pBrand').value;$('pBrandO').style.display=b==='__otra'?'block':'none';$('pModel').innerHTML=b==='__otra'?'<option value="__otra">'+OTRA_R+'</option>':modelOpts(b,p.moto_brand===b?p.moto_model:'',vt);$('pModelO').style.display=$('pModel').value==='__otra'?'block':'none'};
   let mods=new Set(Array.isArray(p.vehicle_mods)?p.vehicle_mods:[]);
@@ -1670,26 +1698,19 @@ function renderPerfil(){
         if(ve){toast(String(ve.message).includes('MAX_VEHICULOS')?'Máximo 10 vehículos':'No se pudo agregar el vehículo');return}
         garage.push(v);await sb.from('profiles').update({vehicle_id:v.id}).eq('id',me.id);profile.vehicle_id=v.id}
       else{await sb.from('vehicles').update(vr).eq('id',profile.vehicle_id);garage=garage.map(x=>x.id===profile.vehicle_id?{...x,...vr}:x)}
-      ls.set('tp.garage',{u:me.id,v:garage});garNew=false;if(typeof pickDocs==='function')pickDocs()}ls.set('tp.profile',profile);toast('Perfil guardado');renderPerfil();renderMotoCard();
+      ls.set('tp.garage',{u:me.id,v:garage});garNew=false;if(typeof pickDocs==='function')pickDocs()}ls.set('tp.profile',profile);toast('Perfil guardado');perfEdit=false;renderPerfil();renderMotoCard();window.scrollTo(0,0);
     if(row.moto_brand){await loadSugs(true);paintSugs();const n=(sugCache||[]).filter(x=>x.same_model).length;if(n)setTimeout(()=>toast(n+' piloto'+(n===1?' tiene':'s tienen')+' tu mism'+(vt==='carro'?'o carro':'a moto')+': míralos en Amigos'),1600)}};
   $('garBox').onclick=e=>{const g=e.target.closest('[data-veh]');if(g){if(+g.dataset.veh===profile.vehicle_id&&!garNew)return;garNew=false;useVehicle(g.dataset.veh);return}
-    if(e.target.closest('#garAdd')){garNew=true;renderPerfil();$('garBox').scrollIntoView({behavior:'smooth',block:'start'})}};
+    if(e.target.closest('#garAdd')){garNew=true;perfEdit=true;renderPerfil();$('garBox').scrollIntoView({behavior:'smooth',block:'start'})}};
+  if($('motoFile'))$('motoFile').onchange=e=>uploadPhoto(e.target.files[0],'moto',1200);
+  if($('pfCancel'))$('pfCancel').onclick=()=>{perfEdit=false;renderPerfil();window.scrollTo(0,0)};
   if($('garCancel'))$('garCancel').onclick=()=>{garNew=false;renderPerfil()};
   if($('garDel'))$('garDel').onclick=async()=>{const b=$('garDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Toca otra vez para quitar '+vehName(garage.find(x=>x.id===profile.vehicle_id));return}
     const id=profile.vehicle_id;const {error}=await sb.from('vehicles').delete().eq('id',id);if(error){toast('No se pudo quitar');return}
     garage=garage.filter(x=>x.id!==id);ls.set('tp.garage',{u:me.id,v:garage});docsAll=docsAll.filter(d=>d.vehicle_id!==id);ls.set('tp.docsAll',docsAll);
     if(garage.length)await useVehicle(garage[0].id);
-    else{const row={vehicle_id:null,moto_brand:null,moto_model:null,vehicle_stage:null,vehicle_mods:[],vehicle_mods_note:null,moto_url:null};await sb.from('profiles').update(row).eq('id',me.id);profile={...profile,...row};ls.set('tp.profile',profile);pickDocs();renderPerfil();renderMotoCard()}
+    else{const row={vehicle_id:null,moto_brand:null,moto_model:null,vehicle_stage:null,vehicle_mods:[],vehicle_mods_note:null,moto_url:null};await sb.from('profiles').update(row).eq('id',me.id);profile={...profile,...row};ls.set('tp.profile',profile);pickDocs();perfEdit=false;renderPerfil();renderMotoCard()}
     toast('Vehículo quitado del garaje')};
-  if(!garageOn||!garage.length)loadGarage().then(()=>{if($('garBox')&&garageOn&&!$('garBox').innerHTML)$('garBox').innerHTML=garageHtml()});
-  if($('tutB'))$('tutB').onclick=showTutorial;if($('apkB'))$('apkB').onclick=()=>{location.href=APK_URL};$('vidB').onclick=()=>playTuts();$('mapasB').onclick=openMapas;$('newSeg2').onclick=segForm;
-  tramosDe(me.id).then(x=>{if($('misTramos'))$('misTramos').innerHTML=x});
-  $('misTramos').onclick=e=>{const sg=e.target.closest('[data-segd]');if(sg)openSegment(sg.dataset.segd)};
-  paintDocsBox();loadDocs().then(paintDocsBox);
-  renderRodadas();if(isAdmin())renderAdmin();
-  fillKpi();$('avFile').onchange=e=>uploadPhoto(e.target.files[0],'avatar',512);
-  if($('motoFile'))$('motoFile').onchange=e=>uploadPhoto(e.target.files[0],'moto',1200);
-  $('logout').onclick=async()=>{await sb.auth.signOut();ls.set('tp.docs',null);ls.set('tp.docsAll',null);ls.set('tp.garage',null);ls.set('tp.placa',null);ls.set('tp.placas',null);docs=null;docsAll=[];garage=[];try{await caches.delete(DOC_CACHE)}catch(e){}paintDocsDot();me=null;profile=null;ls.set('tp.profile',null);renderPerfil();renderMotoCard();openOnb()};
 }
 /* Fotos: se reducen en el teléfono antes de subirlas (máx. ~1200 px, JPEG). Al redibujarlas en un canvas se pierden los metadatos EXIF (ubicación GPS, modelo del celular, fecha): al bucket público solo llegan los píxeles. */
 /* ===== Panel de control (solo el administrador; el servidor también lo verifica) ===== */
@@ -1812,15 +1833,20 @@ async function loadPhotos(r){const box=$('phBox');if(!box)return;const L=(await 
     (own&&L.length<MAXF?'<label class="add">'+I('cam','width:22px;height:22px')+'Agregar fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos de la rodada"></label>':'')+'</div>';
   box.onclick=e=>{const d=e.target.closest('[data-delp]');if(d){e.stopPropagation();delRunPhoto(L[+d.dataset.delp],()=>loadPhotos(r));return}const t=e.target.closest('[data-lb]');if(t)lightbox(L.map(x=>x.url),+t.dataset.lb)};
   const inp=box.querySelector('.add input');if(inp)inp.onchange=e=>{const f=e.target.files;addRunPhotos(r.id,f,()=>{loadPhotos(r);renderRodadas()})}}
-let rodCache=[];
+let rodCache=[],rodOpen=new Set();
 async function renderRodadas(){const box=$('misRod');if(!box||!me)return;
-  if(me.offline||!navigator.onLine){box.innerHTML='<div class="empty">Conéctate para subir fotos de tus rodadas.</div>';return}
-  const {data}=await sb.from('runs').select('id,user_id,segment,sec,created_at,finish_mode').eq('user_id',me.id).order('created_at',{ascending:false}).limit(30);
+  if(me.offline||!navigator.onLine){box.innerHTML='<div class="empty">Conéctate para ver tus rutas y subir fotos.</div>';return}
+  const {data,error}=await sb.from('runs').select('id,user_id,segment,sec,created_at,finish_mode').eq('user_id',me.id).order('created_at',{ascending:false}).limit(200);
+  if(error){if($('misRod'))box.innerHTML='<div class="empty">No se pudieron cargar tus rutas.</div>';return}
   rodCache=data||[];const pm=await photosOf(rodCache.map(r=>r.id));if(!$('misRod'))return;
-  box.innerHTML=rodCache.length?'<div class="list">'+rodCache.map((r,i)=>{const L=pm[r.id]||[];return '<div class="li"><div class="grow tap" data-rod="'+i+'" style="min-width:0"><div class="nm">'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+' · '+esc((segById(r.segment)||{name:r.segment}).name)+'</div><div class="sub">'+ago(r.created_at)+(L.length?' · '+L.length+' foto'+(L.length===1?'':'s'):'')+'</div>'+
+  const fila=(r,i)=>{const L=pm[r.id]||[];return '<div class="li"><div class="grow tap" data-rod="'+i+'" style="min-width:0"><div class="nm">'+(r.finish_mode==='aprox'?'≈':'')+fmt(r.sec)+'</div><div class="sub">'+ago(r.created_at)+(L.length?' · '+L.length+' foto'+(L.length===1?'':'s'):'')+'</div>'+
     (L.length?'<div class="rstrip">'+L.slice(0,6).map(x=>'<img loading="lazy" src="'+esc(x.url)+'" alt="">').join('')+'</div>':'')+'</div>'+
-    (L.length<MAXF?'<label class="phb">'+I('cam')+' '+(L.length?'Más':'Fotos')+'<input type="file" accept="image/*" multiple data-rodf="'+i+'" aria-label="Subir fotos de esta rodada"></label>':'')+'</div>'}).join('')+'</div>'
-   :'<div class="empty">Aún no tienes rodadas guardadas.</div>';
+    (L.length<MAXF?'<label class="phb">'+I('cam')+' '+(L.length?'Más':'Fotos')+'<input type="file" accept="image/*" multiple data-rodf="'+i+'" aria-label="Subir fotos de esta pasada"></label>':'')+'</div>'};
+  const G=new Map();rodCache.forEach((r,i)=>{if(!G.has(r.segment))G.set(r.segment,[]);G.get(r.segment).push(i)});
+  box.innerHTML=G.size?'<div class="list">'+[...G].map(([id,ix])=>{const best=ix.reduce((a,i)=>+rodCache[i].sec<+rodCache[a].sec?i:a,ix[0]),b=rodCache[best];
+    return '<details class="ruta" data-ruta="'+esc(id)+'"'+(rodOpen.has(id)?' open':'')+'><summary class="li tap"><div class="grow" style="min-width:0"><div class="nm">'+esc((segById(id)||{name:id}).name)+'</div><div class="sub">'+ix.length+' pasada'+(ix.length===1?'':'s')+' · última '+ago(rodCache[ix[0]].created_at)+'</div></div><div class="rb"><span>Mejor</span>'+(b.finish_mode==='aprox'?'≈':'')+fmt(b.sec)+'</div></summary><div class="list">'+ix.map(i=>fila(rodCache[i],i)).join('')+'</div></details>'}).join('')+'</div>'
+   :'<div class="empty">Aún no has hecho ninguna ruta. Toca Grabar para empezar.</div>';
+  box.querySelectorAll('.ruta').forEach(d=>d.ontoggle=()=>{d.open?rodOpen.add(d.dataset.ruta):rodOpen.delete(d.dataset.ruta)});
   box.onclick=e=>{if(e.target.closest('label'))return;const el=e.target.closest('[data-rod]');if(el){const r=rodCache[+el.dataset.rod];getRun(r.id).then(d=>{if(d)showRun(d,d.profiles,'fotos')})}};
   box.onchange=e=>{const i=e.target.dataset.rodf;if(i==null)return;addRunPhotos(rodCache[+i].id,e.target.files,renderRodadas)}}
 function authHtml(){return '<div class="auth"><h2>Únete a Track Pro</h2><p class="mut" style="margin:0">Crea tu cuenta para agregar amigos y comparar tiempos.</p>'+
@@ -2330,10 +2356,10 @@ async function cityAt_(a){
 $('newSeg').onclick=()=>{if(!me){openOnb();return}segForm()};
 
 /* ===== Tramos de un piloto y detalle de un tramo ===== */
-async function tramosDe(uid){
+async function tramosDe(uid,vacio){
   const {data}=await sb.rpc('segment_feed');const L=(data||[]).filter(s=>s.created_by===uid).sort((a,b)=>b.score-a.score);
   return L.length?'<div class="list">'+L.map(s=>'<div class="li tap" data-segd="'+esc(s.id)+'"><div class="grow"><div class="nm">'+esc(s.name)+'</div><div class="sub">'+s.riders+' piloto'+(s.riders===1?'':'s')+' · '+s.runs+' pasada'+(s.runs===1?'':'s')+(s.best_sec?' · récord '+fmt(s.best_sec):'')+'</div></div><span class="heat" style="display:flex;gap:4px;align-items:center;font-weight:700">'+heatSvg()+nf(s.score)+'</span></div>').join('')+'</div>'
-   :'<div class="empty">Todavía no ha publicado tramos.</div>';
+   :'<div class="empty">'+(vacio||'Todavía no ha publicado tramos.')+'</div>';
 }
 async function openSegment(id){
   const [{data:f},{data:rd}]=await Promise.all([sb.rpc('segment_feed'),sb.rpc('segment_riders',{seg:id})]);
@@ -2459,7 +2485,7 @@ document.addEventListener('click',async e=>{const box=$('pNotif');if(!box||!box.
   const a=e.target.closest('[data-nacc]');if(a){a.disabled=true;await sb.from('friendships').update({status:'accepted'}).eq('id',a.dataset.nacc);toast('Ahora son amigos');renderNotif();return}
   const r=e.target.closest('[data-nrej]');if(r){r.disabled=true;await sb.from('friendships').delete().eq('id',r.dataset.nrej);renderNotif();return}
   const row=e.target.closest('.nf');if(!row||e.target.closest('button'))return;const x=nfList.find(y=>y.key===row.dataset.k);if(!x)return;
-  if(x.run)openRun(x.run);else if(x.prof)openProfile(x.prof);else if(x.docs){setPTab('perfil');setTimeout(()=>{const d=$('docsBox');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
+  if(x.run)openRun(x.run);else if(x.prof)openProfile(x.prof);else if(x.docs){if(perfEdit||garNew){perfEdit=garNew=false;renderPerfil()}setPTab('perfil');setTimeout(()=>{const d=$('docsBox');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 function setPTab(t){pTab=t==='notif'?'notif':'perfil';const tb=$('pTabs');if(!tb)return;[...tb.children].forEach(b=>{b.classList.toggle('on',b.dataset.pt===pTab);b.setAttribute('aria-selected',b.dataset.pt===pTab)});
   $('pMain').hidden=pTab!=='perfil';$('pNotif').hidden=pTab!=='notif';if(pTab==='notif')renderNotif();else nfBuild()}
 setInterval(()=>{if(me&&navigator.onLine&&!document.hidden)nfBuild()},120000);
@@ -3292,6 +3318,7 @@ function route(){
   if(/^rodada=/.test(v)){const c=v.slice(7);history.replaceState(null,'','#navegar');v='navegar';setTimeout(()=>{if(me)rdJoin(c);else{ls.set('tp.rodada',{code:c.toUpperCase(),at:Date.now()});toast('Entra con tu cuenta para unirte a la rodada '+c.toUpperCase())}},600)}
   const ok=['inicio','correr','tramos','ranking','amigos','perfil','navegar'].includes(v)?v:'inicio';
   if(ok!=='navegar'&&nv.on)nvClose();
+  if(ok!=='perfil'){perfEdit=false;garNew=false}
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok||(ok==='correr'&&a.dataset.v==='tramos')));recUI();
   if(ok==='inicio')renderHome();if(ok==='tramos'){if(phase==='run'){location.hash='correr';return}renderFeed()}if(ok==='ranking')renderRanking();if(ok==='amigos')renderFriends();if(ok==='perfil')renderPerfil();if(ok==='correr'){drawRoute();loadRef(shownSeg())}if(ok==='navegar'&&!nv.on)nvOpen();

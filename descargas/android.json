@@ -1,11 +1,12 @@
 {
-  "build": 26,
-  "version": "1.0.26",
-  "fecha": "25 dic 2026",
+  "build": 28,
+  "version": "1.0.28",
+  "fecha": "27 dic 2026",
   "novedades": [
-    "Sube fotos y videos a los tramos que creaste: aparecen en la portada y al abrir el tramo",
-    "Edita tus tramos cuando quieras: nombre, ciudad, descripción y nombres de la salida y la llegada",
-    "Los videos pesados se reducen solos en tu celular antes de subirlos",
-    "Toca la portada de un tramo para ver sus fotos y videos en pantalla completa"
+    "Sube fotos y videos a las rutas que creaste: aparecen en la portada y al abrir la ruta",
+    "Edita tus rutas cuando quieras: nombre, ciudad, descripción y nombres de la salida y la llegada",
+    "Toca la portada de una ruta para ver sus fotos y videos en pantalla completa",
+    "Perfil más limpio: tu moto o carro se configura una vez y después solo se cambia desde Editar",
+    "Nueva sección Mis rutas en tu Perfil: las que has hecho y las que has creado"
   ]
 }

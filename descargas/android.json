@@ -1,11 +1,11 @@
 {
-  "build": 28,
-  "version": "1.0.28",
+  "build": 29,
+  "version": "1.0.29",
   "fecha": "27 dic 2026",
   "novedades": [
-    "Sube fotos y videos a las rutas que creaste: aparecen en la portada y al abrir la ruta",
+    "Sube fotos a las rutas que creaste y pega links de tus videos de TikTok, Instagram o YouTube",
     "Edita tus rutas cuando quieras: nombre, ciudad, descripción y nombres de la salida y la llegada",
-    "Toca la portada de una ruta para ver sus fotos y videos en pantalla completa",
+    "Toca la portada de una ruta para ver sus fotos en pantalla completa",
     "Perfil más limpio: tu moto o carro se configura una vez y después solo se cambia desde Editar",
     "Nueva sección Mis rutas en tu Perfil: las que has hecho y las que has creado"
   ]
